@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Классный час: Дропперство — лёгкие деньги или уголовная ответственность?</title>
+<style>
+  :root {
+    --dark: #28300E;
+    --olive: #99A75F;
+    --green: #C0D46D;
+    --light-green: #C4D869;
+    --lime: #B2CB3C;
+    --cream: #F5FBD5;
+    --white: #FFFFFF;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', 'Georgia', sans-serif;
+    background: var(--cream);
+    color: var(--dark);
+    line-height: 1.7;
+  }
+  .page { max-width: 880px; margin: 0 auto; padding: 24px 20px 60px; }
+
+  /* ===== ШАПКА ===== */
+  header {
+    background: linear-gradient(135deg, var(--dark) 0%, #3d4a1c 100%);
+    color: var(--cream);
+    border-radius: 0 0 28px 28px;
+    padding: 48px 36px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before, header::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(178, 203, 60, 0.12);
+  }
+  header::before { width: 220px; height: 220px; top: -80px; left: -60px; }
+  header::after  { width: 160px; height: 160px; bottom: -60px; right: -40px; }
+  .badge {
+    display: inline-block;
+    background: var(--lime);
+    color: var(--dark);
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 7px 18px;
+    border-radius: 30px;
+    margin-bottom: 18px;
+    position: relative; z-index: 1;
+  }
+  h1 {
+    font-size: clamp(26px, 4.5vw, 38px);
+    line-height: 1.25;
+    position: relative; z-index: 1;
+    margin-bottom: 12px;
+  }
+  .subtitle { font-size: 16px; opacity: .85; position: relative; z-index: 1; }
+  .timing {
+    margin-top: 20px;
+    display: inline-flex; gap: 10px; flex-wrap: wrap; justify-content: center;
+    position: relative; z-index: 1;
+  }
+  .timing span {
+    background: rgba(245,251,213,.15);
+    border: 1px solid rgba(245,251,213,.35);
+    padding: 5px 14px; border-radius: 20px; font-size: 13.5px;
+  }
+
+  /* ===== ЗАМЕТКА ДЛЯ ВЕДУЩЕГО ===== */
+  .lead-note {
+    background: var(--white);
+    border-left: 5px solid var(--lime);
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin: 26px 0 8px;
+    box-shadow: 0 4px 14px rgba(40,48,14,.07);
+    font-style: italic;
+    color: #4a5425;
+  }
+
+  /* ===== РАЗДЕЛЫ ===== */
+  section {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 30px 30px 26px;
+    margin-top: 26px;
+    box-shadow: 0 4px 18px rgba(40,48,14,.08);
+    border-top: 5px solid var(--green);
+  }
+  .sec-head {
+    display: flex; align-items: center; gap: 14px; margin-bottom: 18px; flex-wrap: wrap;
+  }
+  .sec-num {
+    flex-shrink: 0;
+    width: 46px; height: 46px; border-radius: 50%;
+    background: var(--dark); color: var(--lime);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 800;
+  }
+  .sec-title { font-size: clamp(19px, 3vw, 24px); line-height: 1.3; }
+  .sec-title small {
+    display: block; font-size: 13px; font-weight: 600;
+    color: var(--olive); letter-spacing: .5px; text-transform: uppercase; margin-top: 2px;
+  }
+  p { margin-bottom: 14px; }
+  p:last-child { margin-bottom: 0; }
+  .speech {
+    font-size: 17px;
+    padding: 4px 0 4px 16px;
+    border-left: 3px solid var(--light-green);
+  }
+
+  /* ===== ВСТАВКИ ===== */
+  .quote-box {
+    background: var(--cream);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin: 16px 0;
+    border: 1.5px dashed var(--olive);
+    font-size: 16.5px;
+  }
+  .teacher-tip {
+    background: #EAF3C8;
+    border-radius: 12px;
+    padding: 15px 20px;
+    margin: 16px 0 4px;
+    font-size: 15px;
+  }
+  .teacher-tip b { color: var(--dark); }
+  .tip-label {
+    font-weight: 700; font-size: 12.5px; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--olive);
+    display: block; margin-bottom: 5px;
+  }
+
+  /* ===== ЗАКОН ===== */
+  .law-list { list-style: none; margin: 14px 0; }
+  .law-list li {
+    background: var(--cream);
+    border-left: 4px solid var(--lime);
+    border-radius: 10px;
+    padding: 13px 18px;
+    margin-bottom: 10px;
+    font-size: 16px;
+  }
+  .law-list b { color: var(--dark); }
+  .highlight {
+    background: linear-gradient(transparent 55%, var(--green) 55%);
+    font-weight: 700;
+  }
+  .warning-line {
+    text-align: center;
+    font-weight: 700; font-size: 17px;
+    background: var(--dark); color: var(--cream);
+    border-radius: 12px; padding: 14px 20px; margin-top: 16px;
+  }
+
+  /* ===== ПРИЗНАКИ ВЕРБОВКИ ===== */
+  .sign-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin: 16px 0; }
+  @media (min-width: 640px) { .sign-grid { grid-template-columns: repeat(3, 1fr); } }
+  .sign-card {
+    background: var(--cream);
+    border: 2px solid var(--light-green);
+    border-radius: 14px;
+    padding: 18px 16px;
+    text-align: center;
+    font-size: 14.5px;
+  }
+  .sign-card .sign-num {
+    display: inline-block;
+    width: 34px; height: 34px; line-height: 34px;
+    border-radius: 50%;
+    background: var(--lime); color: var(--dark);
+    font-weight: 800; margin-bottom: 8px;
+  }
+  .sign-card b { display: block; margin-bottom: 4px; font-size: 15.5px; }
+
+  /* ===== ПРАВИЛА ===== */
+  .rules { counter-reset: rule; list-style: none; margin: 16px 0; }
+  .rules li {
+    position: relative;
+    background: var(--white);
+    border: 2px solid var(--green);
+    border-radius: 14px;
+    padding: 16px 18px 14px 62px;
+    margin-bottom: 12px;
+    font-size: 16px;
+  }
+  .rules li::before {
+    counter-increment: rule;
+    content: counter(rule);
+    position: absolute; left: 14px; top: 16px;
+    width: 34px; height: 34px; line-height: 34px;
+    border-radius: 50%;
+    background: var(--dark); color: var(--lime);
+    font-weight: 800; text-align: center;
+  }
+  .rules b { font-size: 16.5px; }
+
+  /* ===== ФИНАЛ ===== */
+  .finale {
+    background: linear-gradient(135deg, var(--dark), #3d4a1c);
+    color: var(--cream);
+    border-radius: 20px;
+    padding: 32px 30px;
+    margin-top: 26px;
+    text-align: center;
+    border-top: none;
+    box-shadow: 0 6px 20px rgba(40,48,14,.25);
+  }
+  .finale p { font-size: 18px; }
+  .finale .big {
+    font-size: clamp(19px, 3vw, 24px);
+    font-weight: 700;
+    color: var(--lime);
+    margin-top: 10px;
+  }
+
+  /* ===== ПРИЁМЫ ===== */
+  .tips-list { list-style: none; margin-top: 12px; }
+  .tips-list li {
+    padding: 12px 0 12px 30px;
+    position: relative;
+    border-bottom: 1.5px dashed var(--light-green);
+    font-size: 15.5px;
+  }
+  .tips-list li:last-child { border-bottom: none; }
+  .tips-list li::before {
+    content: '✓';
+    position: absolute; left: 0; top: 12px;
+    width: 22px; height: 22px; line-height: 22px;
+    background: var(--lime); color: var(--dark);
+    border-radius: 6px; text-align: center; font-weight: 800; font-size: 13px;
+  }
+  .tips-list b { color: var(--dark); }
+
+  footer {
+    text-align: center;
+    margin-top: 34px;
+    color: var(--olive);
+    font-size: 13.5px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="badge">Классный час</div>
+  <h1>Дропперство: лёгкие деньги или уголовная ответственность?</h1>
+  <div class="subtitle">Сценарий выступления для классного руководителя</div>
+  <div class="timing">
+    <span>⏱ Хронометраж: 10 минут</span>
+    <span>📖 3 истории</span>
+    <span>⚖️ Ст. 187 УК РФ</span>
+  </div>
+</header>
+
+<div class="page">
+
+  <div class="lead-note">
+    Начинать не с закона, а с истории — закон дети дослушают, только если сначала «поверили» героям.
+  </div>
+
+  <!-- 1 -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-num">1</div>
+      <div class="sec-title">Крючок — история Димы<small>2 минуты</small></div>
+    </div>
+    <p class="speech">Ребята, начну с истории. Жил-был Дима, 17 лет, обычный школьник. Увидел в чате объявление: «Нужны люди с картой. Сидишь дома — получаешь 5 000 рублей в день». Он подумал: карта-то моя, денег я не краду, просто снимаю их в банкомате, когда «куратор» говорит. Снял 300 тысяч — чужих, украденных у пенсионера из другого города. Вернул «куратору», получил свои 5 тысяч.</p>
+    <p class="speech">Через месяц — звонок из полиции. Через год — суд. Дима — фигурант уголовного дела, у него судимость, и вся семья теперь отвечает за те 300 тысяч, которые придётся возместить потерпевшему. А «куратор», кстати, его даже не знает по фамилии — и не отвечает ни за что.</p>
+    <div class="teacher-tip">
+      <span class="tip-label">Пауза для диалога</span>
+      Спросите: <b>«Ребята, где именно Дима совершил ошибку? На каком шаге всё сломалось?»</b> Дайте 2–3 ответа.
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-num">2</div>
+      <div class="sec-title">Кто такой дроппер<small>1,5 минуты</small></div>
+    </div>
+    <p class="speech">Дроппер — от английского «drop» — бросить, передать. Это человек, который отдаёт мошенникам свою банковскую карту или доступ к ней, чтобы через неё прошли чужие, краденые деньги. Он — живой «перевалочный пункт»: деньги преступников проходят через его счёт и становятся неуловимыми для полиции.</p>
+    <p class="speech">Почему это важно именно вам? Потому что мошенникам нужны именно молодые: карты чистые, у взрослых банк быстро блокирует. Ежемесячно в схемы попадают десятки тысяч новых людей, и очень многие — школьники.</p>
+  </section>
+
+  <!-- 3 -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-num">3</div>
+      <div class="sec-title">Что говорит закон<small>2 минуты</small></div>
+    </div>
+    <p class="speech">До лета 2025 года дропперство наказывали слабо. Теперь — нет. С 5 июля 2025 года работает статья 187 УК РФ:</p>
+    <ul class="law-list">
+      <li>Отдал свою карту «куратору» за деньги — штраф от 100 до 300 тысяч рублей или <span class="highlight">до трёх лет лишения свободы</span>.</li>
+      <li>Снял и перевёл чужие деньги по чужой указке — то же самое.</li>
+      <li>Купил и передал чужую карту мошенникам — штраф от 300 тысяч до миллиона, <span class="highlight">до шести лет</span>.</li>
+    </ul>
+    <p class="speech">Уголовная ответственность — с 16 лет. Но и младше не «спрячешься»: банк заблокирует карту, семья будет возмещать ущерб пострадавшим, а информация о человеке попадает в базу Банка России — потом даже простую карту не откроют и переводы ограничат суммой до 100 тысяч в месяц.</p>
+    <div class="warning-line">И главное: судимость останется навсегда — в анкетах на работу, армию, учёбу её не стереть.</div>
+  </section>
+
+  <!-- 4 -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-num">4</div>
+      <div class="sec-title">Вторая история — как вербуют<small>2 минуты</small></div>
+    </div>
+    <p class="speech">Теперь вторая история. Настя, 15 лет. В соцсетях пишет «доброжелатель»: «Скинь скрин карты, просто проверим, подходит ли она. Ничего делать не надо». Настя скинула. Через неделю: «Сними деньги, отдай половину — это твоё вознаграждение». Она отказалась — и получила: «Мы всё знаем о тебе и твоей школе, скажем родителям, что ты в схеме. Отвечай быстро».</p>
+    <p class="speech"><b>Запомните три признака вербовки:</b></p>
+    <div class="sign-grid">
+      <div class="sign-card">
+        <span class="sign-num">1</span>
+        <b>Обещают лёгкие деньги</b>
+        за простое действие с картой, счётом, «пустой» SIM-картой.
+      </div>
+      <div class="sign-card">
+        <span class="sign-num">2</span>
+        <b>Торопят</b>
+        «решай сейчас, место уйдёт».
+      </div>
+      <div class="sign-card">
+        <span class="sign-num">3</span>
+        <b>Давят и шантажируют</b>
+        когда вы уже втянулись.
+      </div>
+    </div>
+    <div class="quote-box">Насте повезло: она пришла к маме. Дима не пришёл — и получил судимость.</div>
+  </section>
+
+  <!-- 2,5 -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-num">+</div>
+      <div class="sec-title">Третья история — обратная сторона<small>2 минуты</small></div>
+    </div>
+    <p class="speech">А теперь перевернём историю. Помните 300 тысяч, которые Дима снял в банкомате? Эти деньги принадлежали пенсионерке Тамаре Ивановне из другого города. 74 года, пенсия, накопления «на похороны и внукам».</p>
+    <p class="speech">Ей позвонил «сотрудник банка»: «С вашей карты пытаются списать деньги, срочно назовите код из СМС, мы вас защитим». Она перепугалась — и за 20 минут перевела мошенникам всё, что копила три года.</p>
+    <p class="speech">Деньги за ночь проскочили через пять карт — и одна из них была Димина. Именно карта Димы сделала воров невидимыми: полиция вышла на него быстро, а вот настоящий организатор — нет. Тамара Ивановне деньги вернули лишь частично, да и то через суд — и долго.</p>
+    <div class="quote-box">Получается цепочка: мошенник → Настин «доброжелатель» → Дима с картой → слёзы Тамары Ивановны. В этой цепочке нет ни одного «просто помогавшего». Каждый, кто дал карту или снял деньги, — соучастие в чужом горе.</div>
+    <div class="teacher-tip">
+      <span class="tip-label">Пауза для диалога</span>
+      Спросите: <b>«Ребята, кем в этой цепочке оказался Дима — жертвой или преступником?»</b> Правильный и честный ответ: и тем и другим. Он тоже терял — свободу и будущее, но начал с маленького «просто снять деньги».
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-num">5</div>
+      <div class="sec-title">Что делать каждому<small>2 минуты</small></div>
+    </div>
+    <p class="speech">Три правила, которые стоят дороже любых «лёгких денег»:</p>
+    <ol class="rules">
+      <li><b>Карта — только ваша.</b> Не даёте её никому: ни другу, ни «знакомому», ни «куратору». Даже на пять минут. Даже за тысячи рублей.</li>
+      <li><b>Если уже передал карту — не жди.</b> Придите к родителям, классному руководителю и напишите заявление в полицию. В законе есть выход: тот, кто совершил это впервые, добровольно сообщил и активно помог следствию, освобождается от уголовной ответственности. Это ваш реальный второй шанс.</li>
+      <li><b>Увидел такое объявление — покажи взрослому.</b> Вы не «стукач», вы — человек, который не дал попасть в ловушку другим.</li>
+    </ol>
+  </section>
+
+  <!-- 6 -->
+  <div class="finale">
+    <p>Настоящие лёгкие деньги не обещают через личку. Настоящие — зарабатывают. Дима заплатил за 5 тысяч рублей судимостью на всю жизнь. Не повторяйте его путь.</p>
+    <div class="big">А теперь — вопросы. Спрашивайте, что непонятно.</div>
+  </div>
+
+  <!-- Приёмы -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-num">★</div>
+      <div class="sec-title">Как донести — маленькие приёмы<small>шпаргалка для ведущего</small></div>
+    </div>
+    <ul class="tips-list">
+      <li><b>Не читайте лекцию — ведите диалог.</b> После первой истории спросите «где ошибся Дима?». Дети сами выведут мораль — так материал запоминается в разы лучше.</li>
+      <li><b>Цифры пишите на доске:</b> «5 000 ₽ — 300 000 ₽ — судимость». Визуальный контраст «заработал/потерял» бьёт сильнее слов.</li>
+      <li><b>Про Настю спрашивайте:</b> «Что ей сделать прямо сейчас?» — пусть сами назовут «рассказать взрослому». Тогда финальные правила будут их собственным выводом.</li>
+      <li><b>Подстройка под возраст:</b> 6–7 классы — смягчите блок про статьи, усильте историю Димы; 8–11 — можно добавить, что по новым делам уже идут реальные приговоры, а под угрозой дела, по оценкам МВД, до двух миллионов человек.</li>
+    </ul>
+  </section>
+
+  <footer>Классный час «Дропперство: лёгкие деньги или уголовная ответственность?» · Подо-Калиновская школа</footer>
+</div>
+</body>
+</html>
