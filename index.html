@@ -2,238 +2,166 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<title>Рабочий лист по теме «Проценты». 6 класс</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>И дым Отечества нам сладок и приятен… — урок для 6 класса</title>
 <style>
-  @media print { body { background: #fff; } .page { box-shadow: none; margin: 0; } .no-print { display: none; } }
-  * { box-sizing: border-box; }
-  body { font-family: 'PT Sans', 'Segoe UI', Arial, sans-serif; background: #eef1f5; margin: 0; padding: 20px; color: #222; }
-  .page { max-width: 820px; margin: 0 auto 24px; background: #fff; border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,.12); padding: 34px 44px; }
-  h1 { font-size: 22px; margin: 0 0 6px; color: #1a4f8b; text-align: center; }
-  .subtitle { text-align: center; color: #555; margin: 0 0 18px; font-size: 14px; }
-  .head-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 14px; }
-  .head-table td { border: 1px solid #9bb3cc; padding: 8px 10px; }
-  .head-table .label { background: #e8f0f8; width: 30%; font-weight: bold; color: #1a4f8b; }
-  h2 { font-size: 17px; color: #fff; background: #1a4f8b; padding: 7px 14px; border-radius: 6px; margin: 26px 0 14px; }
-  h2 .tag { font-size: 12px; font-weight: normal; opacity: .85; float: right; margin-top: 3px; }
-  .theory { background: #f2f8f2; border-left: 5px solid #3d8b4f; padding: 10px 16px; margin: 10px 0; border-radius: 0 8px 8px 0; font-size: 15px; line-height: 1.55; }
-  .theory b { color: #2a6b3b; }
-  .formula { text-align: center; font-size: 16px; margin: 6px 0; color: #111; }
-  .task { margin: 16px 0; padding: 12px 16px; border: 1px solid #d4dde6; border-radius: 8px; background: #fbfcfe; }
-  .task-num { font-weight: bold; color: #1a4f8b; }
-  .task p { margin: 4px 0; line-height: 1.5; }
-  .answer { margin: 8px 0 2px; font-size: 14px; color: #444; }
-  .line { border-bottom: 1.5px dotted #888; display: block; height: 24px; }
-  .line.short { width: 45%; }
-  .cols { display: flex; gap: 18px; flex-wrap: wrap; }
-  .cols > div { flex: 1 1 30%; }
-  table.fill { width: 100%; border-collapse: collapse; margin: 10px 0; text-align: center; font-size: 14px; }
-  table.fill th, table.fill td { border: 1px solid #8aa6c1; padding: 8px 6px; height: 34px; }
-  table.fill th { background: #e8f0f8; color: #1a4f8b; }
-  .frac { display: inline-block; text-align: center; vertical-align: middle; line-height: 1.1; }
-  .frac .top { display: block; border-bottom: 1px solid #333; padding: 0 4px; }
-  .frac .bot { display: block; padding: 0 4px; }
-  .footer { text-align: center; color: #777; font-size: 12px; margin-top: 20px; }
+  :root{
+    --lime:#B2CB3C; --salat:#C4D869; --green:#C0D46D; --olive:#99A75F;
+    --dark:#28300E; --cream:#F5FBD5;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:"PT Sans", "Segoe UI", Verdana, sans-serif;
+    color:var(--dark); background:#ffffff; line-height:1.55;
+  }
+  .wrap{max-width:900px; margin:0 auto; padding:28px 22px 60px;}
+  header{
+    border:3px solid var(--dark); border-radius:18px;
+    background:var(--cream); padding:26px 28px; text-align:center;
+  }
+  header h1{font-size:1.7rem; letter-spacing:.5px;}
+  header .quote{font-style:italic; font-size:1.15rem; margin-top:10px;}
+  header .meta{margin-top:12px; font-size:.95rem; color:var(--dark);}
+  .badge{
+    display:inline-block; background:var(--lime); color:#fff;
+    border-radius:20px; padding:3px 14px; font-size:.85rem; margin:6px 4px 0;
+  }
+  h2{
+    margin:34px 0 14px; font-size:1.3rem;
+    border-bottom:3px solid var(--lime); padding-bottom:6px;
+  }
+  h3{margin:18px 0 8px; font-size:1.05rem;}
+  .card{
+    border:2px solid var(--olive); border-radius:14px;
+    background:var(--cream); padding:16px 18px; margin:12px 0;
+  }
+  .card.green{background:var(--green);}
+  .card.salat{background:var(--salat);}
+  table{width:100%; border-collapse:collapse; margin:12px 0; font-size:.92rem;}
+  th,td{border:1.5px solid var(--dark); padding:7px 9px; vertical-align:top; text-align:left;}
+  th{background:var(--lime); color:#fff;}
+  tr:nth-child(even) td{background:var(--cream);}
+  .time{white-space:nowrap; font-weight:bold;}
+  .lines{border-bottom:1.5px dotted var(--dark); height:26px;}
+  .lines.tall{height:52px;}
+  .house{
+    border:2.5px solid var(--dark); border-radius:14px 14px 4px 4px;
+    padding:16px 18px 10px; margin:14px auto; max-width:560px; background:#fff;
+  }
+  .house::before{
+    content:""; display:block; margin:-26px auto 10px; width:0; height:0;
+    border-left:280px solid transparent; border-right:280px solid transparent;
+    border-bottom:46px solid var(--olive);
+  }
+  .house .title{font-weight:bold; text-align:center; margin-bottom:10px;}
+  .house .lines{max-width:440px; margin:0 auto 12px;}
+  ul{margin:8px 0 8px 22px;}
+  li{margin-bottom:5px;}
+  .teacher-say{
+    font-style:italic; border-left:4px solid var(--lime);
+    padding:6px 12px; margin:10px 0; background:#fff;
+  }
+  .footer-note{margin-top:40px; font-size:.85rem; color:var(--olive); text-align:center;}
+  @media print{
+    body{background:#fff;}
+    .wrap{padding:10px 0;}
+    header,h2,.card,table,.house{page-break-inside:avoid;}
+  }
 </style>
 </head>
 <body>
+<div class="wrap">
 
-<div class="page">
-  <h1>Рабочий лист по теме «Проценты»</h1>
-  <p class="subtitle">08.12 &nbsp;•&nbsp; Математика, 6 класс</p>
-  <table class="head-table">
-    <tr><td class="label">Фамилия, имя</td><td></td></tr>
-    <tr><td class="label">Класс</td><td>6 «___»</td></tr>
-    <tr><td class="label">Дата</td><td>08 декабря</td></tr>
-  </table>
+<header>
+  <h1>«И дым Отечества нам сладок и приятен…»</h1>
+  <div class="quote">Денис Давыдов, поэт и партизан войны 1812 года</div>
+  <div class="meta">6 класс · Урок к Дню Героев Отечества (9 декабря) · 20 минут</div>
+  <span class="badge">Класс: 6 «___»</span>
+  <span class="badge">Дата: ___________</span>
+</header>
 
-  <h2>Теория</h2>
-  <div class="theory"><b>Процент</b> — это сотая часть числа (величины). Её обозначают знаком <b>%</b>:</div>
-  <div class="formula">1&nbsp;%&nbsp;=&nbsp;<span class="frac"><span class="top">1</span><span class="bot">100</span></span>&nbsp;=&nbsp;0,01</div>
-  <div class="theory">Чтобы найти <b>1&nbsp;% величины</b>, надо её значение <b>разделить на 100</b>. Так как 1&nbsp;% равен сотой части величины, то вся величина равна <b>100&nbsp;%</b>.</div>
-  <div class="theory">Чтобы <b>перевести проценты в число</b>, надо число процентов <b>разделить на 100</b>:<br>
-  a&nbsp;%&nbsp;=&nbsp;<span class="frac"><span class="top">a</span><span class="bot">100</span></span>.<br>
-  Чтобы <b>перевести число в проценты</b>, надо его <b>умножить на 100</b>:<br>
-  b&nbsp;=&nbsp;b&nbsp;·&nbsp;100&nbsp;%.</div>
-  <div class="theory"><b>Например:</b><br>
-  Выразим проценты десятичной дробью: 34&nbsp;%&nbsp;=&nbsp;<span class="frac"><span class="top">34</span><span class="bot">100</span></span>&nbsp;=&nbsp;0,34;&nbsp;&nbsp; 7&nbsp;%&nbsp;=&nbsp;<span class="frac"><span class="top">7</span><span class="bot">100</span></span>&nbsp;=&nbsp;0,07.<br>
-  Выразим десятичную дробь в процентах: 0,87&nbsp;=&nbsp;0,87&nbsp;×&nbsp;100&nbsp;%&nbsp;=&nbsp;87&nbsp;%; &nbsp;&nbsp;0,7&nbsp;=&nbsp;0,70&nbsp;=&nbsp;0,70&nbsp;×&nbsp;100&nbsp;%&nbsp;=&nbsp;70&nbsp;%.</div>
-  <div class="theory"><b>1&nbsp;% от числа a:</b>&nbsp;&nbsp;a&nbsp;:&nbsp;100 или&nbsp;&nbsp;0,01·a</div>
+<h2>Тайминг урока — 20 минут</h2>
+<table>
+  <tr><th>№</th><th>Этап</th><th>Время</th><th>Что происходит</th></tr>
+  <tr><td>1</td><td>Крючок «Запах дома»</td><td class="time">0–3 мин</td>
+      <td>Ученики называют запахи, которые «пахнут домом». Учитель читает строку Давыдова — класс догадывается, о чём она</td></tr>
+  <tr><td>2</td><td>Мини-открытие «Загадка строки»</td><td class="time">3–7 мин</td>
+      <td>Кто автор фразы? Портрет Д. Давыдова: поэт и партизан 1812 года. Строка перестаёт быть просто милой — она о любви, за которую сражались</td></tr>
+  <tr><td>3</td><td>«Кто они — Герои Отечества»</td><td class="time">7–12 мин</td>
+      <td>Три коротких судьбы-мозаики: герой 1812 года, герой Великой Отечественной войны, современный Герой РФ. Между примерами — вопросы классу</td></tr>
+  <tr><td>4</td><td>Практикум «Наш дым»</td><td class="time">12–17 мин</td>
+      <td>Работа в парах: заполняют «домик» — чем гордятся в семье, селе, школе. 2–3 пары зачитывают вслух</td></tr>
+  <tr><td>5</td><td>Рефлексия «Свеча»</td><td class="time">17–19 мин</td>
+      <td>Каждый — одним словом: «Родина — это…». Учитель собирает слова в общую «свечу» на доске</td></tr>
+  <tr><td>6</td><td>Финал</td><td class="time">19–20 мин</td>
+      <td>Строка Давыдова звучит ещё раз — дети объясняют её сами. Анонс: 9 декабря — День Героев Отечества</td></tr>
+</table>
+
+<h2>Этап 1. Крючок «Запах дома» (3 минуты)</h2>
+<div class="card">
+  <p><b>Слова учителя:</b></p>
+  <p class="teacher-say">«Закройте глаза. Представьте: вы идёте по чужому городу, чужой улице. И вдруг — запах… Какой запах вы бы узнали с закрытыми глазами, где угодно?»</p>
+  <p>Запишите 3 запаха, которые для вас «пахнут домом»:</p>
+  <div class="lines"></div>
+  <div class="lines"></div>
+  <div class="lines"></div>
+  <p class="teacher-say">«А теперь откройте глаза. Двести лет назад поэт Денис Давыдов писал о том же самом: <b>„И дым Отечества нам сладок и приятен!“</b> Как вы думаете, что он имел в виду?»</p>
 </div>
 
-<div class="page">
-  <h2>Практика <span class="tag">часть 1</span></h2>
-
-  <div class="task">
-    <p><span class="task-num">1.</span> Переведи проценты в десятичную дробь:</p>
-    <div class="cols">
-      <div><p>а) 25&nbsp;%</p><span class="line"></span></div>
-      <div><p>б) 3&nbsp;%</p><span class="line"></span></div>
-      <div><p>в) 120&nbsp;%</p><span class="line"></span></div>
-    </div>
-  </div>
-
-  <div class="task">
-    <p><span class="task-num">2.</span> Переведи десятичные дроби в проценты:</p>
-    <div class="cols">
-      <div><p>а) 0,15</p><span class="line"></span></div>
-      <div><p>б) 0,07</p><span class="line"></span></div>
-      <div><p>в) 1,05</p><span class="line"></span></div>
-    </div>
-  </div>
-
-  <div class="task">
-    <p><span class="task-num">3.</span> Заполни пропуски в таблице:</p>
-    <table class="fill">
-      <tr><th>Дробь</th><td></td><td></td><td></td><td><span class="frac"><span class="top">1</span><span class="bot">2</span></span></td><td></td><td><span class="frac"><span class="top">1</span><span class="bot">4</span></span></td><td></td></tr>
-      <tr><th>Десятичная дробь</th><td></td><td></td><td>0,05</td><td></td><td>0,35</td><td></td><td></td></tr>
-      <tr><th>Проценты</th><td></td><td>23&nbsp;%</td><td></td><td></td><td></td><td></td><td>175&nbsp;%</td></tr>
-    </table>
-  </div>
+<h2>Этап 2. Мини-открытие «Загадка строки» (4 минуты)</h2>
+<div class="card green">
+  <p><b>Денис Васильевич Давыдов (1784–1839)</b> — поэт-гусар, герой Отечественной войны 1812 года, командир партизанского отряда.</p>
+  <ul>
+    <li>Начал военную службу в 17 лет, участвовал в самых известных сражениях 1812 года.</li>
+    <li>Организовал партизанское движение — малые отряды, которые неожиданно нападали на тыл врага.</li>
+    <li>Его стихи знали наизусть офицеры и солдаты; Пушкин называл его «поэтом-партизаном».</li>
+  </ul>
+  <p class="teacher-say">«Для Давыдова „дым Отечества“ — это не просто красивые слова. Он видел горящие деревни своей страны. Дым был сладким, потому что за этот дым — за дом — он был готов умереть. Согласны ли вы, что дом можно любить настолько сильно?»</p>
 </div>
 
-<div class="page">
-  <h2>Практика <span class="tag">часть 2</span></h2>
-
-  <div class="task">
-    <p><span class="task-num">4.</span> Найди 1&nbsp;% от числа:</p>
-    <div class="cols">
-      <div><p>а) 1&nbsp;% от 200</p><span class="line"></span></div>
-      <div><p>б) 1&nbsp;% от 850</p><span class="line"></span></div>
-      <div><p>в) 1&nbsp;% от 50</p><span class="line"></span></div>
-    </div>
-  </div>
-
-  <div class="task">
-    <p><span class="task-num">5.</span> Найди число, если:</p>
-    <div class="cols">
-      <div><p>а) 10&nbsp;% от него равны 30</p><span class="line"></span></div>
-      <div><p>б) 25&nbsp;% от него равны 75</p><span class="line"></span></div>
-      <div><p>в) 5&nbsp;% от него равны 12</p><span class="line"></span></div>
-    </div>
-  </div>
-
-  <div class="task">
-    <p><span class="task-num">6.</span> Сравни:</p>
-    <p>а) 15&nbsp;% от 200 и 3&nbsp;% от 1000</p><span class="line"></span>
-    <p>б) 40&nbsp;% от 500&nbsp;000 и 200&nbsp;% от 40&nbsp;000</p><span class="line"></span>
-    <p>в) 5&nbsp;% от 8,4 и 0,5&nbsp;% от 840</p><span class="line"></span>
-  </div>
-
-  <div class="task">
-    <p><span class="task-num">7.</span> Реши задачу:</p>
-    <p>В классе 30 учеников. 20&nbsp;% из них учатся на «отлично». Сколько отличников в классе?</p>
-    <span class="answer">Ответ:</span><span class="line"></span>
-  </div>
-
-  <div class="task">
-    <p><span class="task-num">8.</span> Задача на нахождение числа по проценту:</p>
-    <p>Ученик решил 36 задач, что составляет 24&nbsp;% от всех задач в сборнике. Сколько всего задач в сборнике?</p>
-    <span class="answer">Ответ:</span><span class="line"></span>
-  </div>
-
-  <div class="task">
-    <p><span class="task-num">9.</span> Задача на исключение процента:</p>
-    <p>В парк привезли саженцы деревьев, но 12&nbsp;% из них оказались повреждены и не подошли для посадки. Сколько саженцев привезли, если посадили 440 деревьев?</p>
-    <span class="answer">Ответ:</span><span class="line"></span>
-  </div>
+<h2>Этап 3. Кто они — Герои Отечества (5 минут)</h2>
+<div class="card salat">
+  <p>Три судьбы — три времени. Одна любовь: к своему дым Отечества.</p>
+  <ul>
+    <li><b>1812 год</b> — Денис Давыдов и партизаны: защищали родную землю без мундиров и парадов.</li>
+    <li><b>1941–1945 годы</b> — Герои Великой Отечественной войны: [вставьте имя героя вашего села/района].</li>
+    <li><b>Наши дни</b> — Герои Российской Федерации: [вставьте имя современного Героя по вашему выбору].</li>
+  </ul>
+  <p class="teacher-say">«Что объединяет этих людей, живших в разные эпохи?»</p>
 </div>
 
-<div class="page">
-  <h2>Практика <span class="tag">часть 3</span></h2>
-
-  <div class="task">
-    <p><span class="task-num">10.</span> Задача на проценты от общего количества:</p>
-    <p>В школьном хоре поют 12 девочек, а мальчиков на 6 больше. Сколько процентов всех участников хора составляют мальчики, а сколько — девочки?</p>
-    <span class="answer">Ответ:</span><span class="line"></span>
-  </div>
-
-  <div class="task">
-    <p><span class="task-num">11.</span> Задача на проценты с остатком:</p>
-    <p>В саду растут красные, жёлтые и зелёные яблоки. Красные составляют 30&nbsp;% всех яблок, жёлтые — 50&nbsp;% остальных, а зелёных яблок 140. Сколько всего яблок в саду?</p>
-    <span class="answer">Ответ:</span><span class="line"></span>
-  </div>
-
-  <div class="task">
-    <p><span class="task-num">12.</span> Задача на содержание вещества:</p>
-    <p>Сколько граммов сахара содержится в 500&nbsp;г варенья с 45&nbsp;% содержанием сахара?</p>
-    <span class="answer">Ответ:</span><span class="line"></span>
-  </div>
+<h2>Этап 4. Практикум «Наш дым» (5 минут)</h2>
+<p>Работа в парах. Впишите в «домик» то, чем вы гордитесь: в своей семье, в своём селе, в своей школе. Это и есть ваш «сладкий дым Отечества».</p>
+<div class="house">
+  <div class="title">МОЙ ДОМ ОТЧЕСТВА</div>
+  <div class="lines"></div>
+  <div class="lines"></div>
+  <div class="lines"></div>
+  <div class="lines"></div>
 </div>
 
-<div class="page">
-  <h2>Домашняя работа <span class="tag">часть 1</span></h2>
-
-  <div class="task">
-    <p><span class="task-num">1.</span> Переведи десятичную дробь в проценты:</p>
-    <div class="cols">
-      <div><p>а) 0,6</p><span class="line"></span></div>
-      <div><p>б) 2,7</p><span class="line"></span></div>
-      <div><p>в) 0,518</p><span class="line"></span></div>
-    </div>
-  </div>
-
-  <div class="task">
-    <p><span class="task-num">2.</span> Представь проценты в виде десятичной дроби:</p>
-    <div class="cols">
-      <div><p>а) 5&nbsp;%</p><span class="line"></span></div>
-      <div><p>б) 318&nbsp;%</p><span class="line"></span></div>
-      <div><p>в) 4,5&nbsp;%</p><span class="line"></span></div>
-    </div>
-  </div>
-
-  <div class="task">
-    <p><span class="task-num">3.</span> Какие из утверждений верны?</p>
-    <p>а) 1&nbsp;мм составляет 1&nbsp;% от 1&nbsp;дм &nbsp;&nbsp;&nbsp; б) 1&nbsp;м составляет 1&nbsp;% от 1&nbsp;км &nbsp;&nbsp;&nbsp; в) 100&nbsp;см² составляют 1&nbsp;% от 1&nbsp;м²</p>
-    <p>г) 1&nbsp;ар (1&nbsp;а) составляет 1&nbsp;% от 1&nbsp;га &nbsp;&nbsp;&nbsp; д) 1&nbsp;мм² составляет 1&nbsp;% от 1&nbsp;дм² &nbsp;&nbsp;&nbsp; е) 1&nbsp;см³ составляет 1&nbsp;% от 1&nbsp;м³</p>
-    <span class="answer">Ответ:</span><span class="line"></span>
-  </div>
-
-  <div class="task">
-    <p><span class="task-num">4.</span> Найди:</p>
-    <p>а) 5&nbsp;% от 20 &nbsp;&nbsp;&nbsp;&nbsp; б) 0,15&nbsp;% от 6 &nbsp;&nbsp;&nbsp;&nbsp; в) 140&nbsp;% от 3,5</p>
-    <p>г) 30&nbsp;% от 2&nbsp;580&nbsp;р. &nbsp;&nbsp;&nbsp;&nbsp; д) 0,8&nbsp;% от 50&nbsp;кг &nbsp;&nbsp;&nbsp;&nbsp; е) 3&nbsp;% от 3&nbsp;ч&nbsp;20&nbsp;мин</p>
-    <span class="answer">Ответ:</span><span class="line"></span>
-  </div>
-
-  <div class="task">
-    <p><span class="task-num">5.</span> Реши задачу:</p>
-    <p>Сколько человек было в кинотеатре, если 4&nbsp;% всех зрителей составляли 12 человек?</p>
-    <span class="answer">Ответ:</span><span class="line"></span>
-  </div>
-
-  <div class="task">
-    <p><span class="task-num">6.</span> В саду 1800 деревьев. 40&nbsp;% всех деревьев — яблони, а 15&nbsp;% всех яблонь посажены учениками.</p>
-    <p>а) Сколько яблонь в саду?</p><span class="line"></span>
-    <p>б) Сколько яблонь посадили ученики?</p><span class="line"></span>
-    <p>в) Какой процент составляют яблони, посаженные учениками, от числа всех деревьев в саду?</p><span class="line"></span>
-  </div>
+<h2>Этап 5. Рефлексия «Свеча» (2 минуты)</h2>
+<div class="card">
+  <p>Закончите одним словом или фразой: <b>«Родина — это…»</b></p>
+  <div class="lines"></div>
+  <p class="teacher-say">Учитель записывает ответы на доске в форме большого пламени свечи — получается общая «свеча класса».</p>
 </div>
 
-<div class="page">
-  <h2>Домашняя работа <span class="tag">часть 2</span></h2>
-
-  <div class="task">
-    <p><span class="task-num">7.</span> Сравни:</p>
-    <p>а) 30&nbsp;% от 200 и 6&nbsp;% от 1000</p><span class="line"></span>
-    <p>б) 60&nbsp;% от 400&nbsp;000 и 200&nbsp;% от 30&nbsp;000</p><span class="line"></span>
-    <p>в) 20&nbsp;% от 4,2 и 0,2&nbsp;% от 420</p><span class="line"></span>
-  </div>
-
-  <div class="task">
-    <p><span class="task-num">8.</span> Найди число, если:</p>
-    <p>а) 25&nbsp;% его равны 150</p><span class="line"></span>
-    <p>б) 0,12&nbsp;% его равны 6</p><span class="line"></span>
-    <p>в) 4,8&nbsp;% его равны 24</p><span class="line"></span>
-  </div>
-
-  <div class="task">
-    <p><span class="task-num">9.</span> Найди величину, если 4,2&nbsp;% от неё равны:</p>
-    <p>а) 21&nbsp;км&nbsp;400&nbsp;м</p><span class="line"></span>
-    <p>б) 2&nbsp;ч&nbsp;6&nbsp;мин</p><span class="line"></span>
-  </div>
-
-  <p class="footer">Рабочий лист по теме «Проценты» • 6 класс • 08.12</p>
+<h2>Этап 6. Финал (1 минута)</h2>
+<div class="card green">
+  <p class="teacher-say">«Сегодня вы поняли строку Давыдова лучше, чем многие взрослые. <b>9 декабря</b> в России отмечают День Героев Отечества. Улыбнитесь дому, который у вас есть, — и не забудьте сказать об этом родным сегодня вечером».</p>
 </div>
 
+<h2>Речевые опоры для учителя</h2>
+<table>
+  <tr><th>Момент урока</th><th>Ключевая фраза</th></tr>
+  <tr><td>Крючок</td><td>«Дым бывает сладким, когда за спиной — дом»</td></tr>
+  <tr><td>Открытие</td><td>«Дым его Отечества — настоящий. Он видел, как горит его земля»</td></tr>
+  <tr><td>Практикум</td><td>«Герои защищали своё. А чем вы уже гордитесь?»</td></tr>
+  <tr><td>Финал</td><td>«Сегодня вы поняли строку классика лучше, чем многие взрослые»</td></tr>
+</table>
+
+<p class="footer-note">Урок рассчитан на 20 минут · 6 класс · День Героев Отечества · 9 декабря</p>
+</div>
 </body>
 </html>
