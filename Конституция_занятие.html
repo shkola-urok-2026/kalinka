@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Конституция — главный закон страны</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Segoe UI', 'PT Sans', Arial, sans-serif;
+    background: linear-gradient(160deg,#1c2740 0%,#243352 55%,#2c3e63 100%);
+    color:#eef2fa; line-height:1.65; padding-bottom:60px;
+  }
+  .wrap { max-width: 960px; margin:0 auto; padding:0 22px; }
+
+  /* ── Шапка: триколор ── */
+  header {
+    border-radius:0 0 26px 26px; overflow:hidden;
+    background:linear-gradient(135deg,#1a2338,#22304e);
+    box-shadow:0 10px 34px rgba(0,0,0,.4);
+  }
+  .tricolor { height:14px; display:flex; }
+  .tricolor div { flex:1; }
+  .tricolor .w { background:#f5f5f5; }
+  .tricolor .b { background:#2b57a8; }
+  .tricolor .r { background:#d5342c; }
+  .head-in { padding:44px 30px 36px; text-align:center; }
+  .head-in .coat {
+    font-size:64px; display:inline-block;
+    filter:drop-shadow(0 6px 14px rgba(0,0,0,.45));
+    margin-bottom:12px;
+  }
+  h1 {
+    font-size: clamp(28px, 4.5vw, 42px); font-weight:800; letter-spacing:.5px;
+    background:linear-gradient(90deg,#ffd76e,#ffefc2,#ffd76e);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .quote-open {
+    margin:20px auto 0; max-width:680px;
+    font-size: clamp(17px, 2.4vw, 21px); font-style:italic;
+    color:#f6f9ff;
+    background:rgba(213,52,44,.16);
+    border:1px solid rgba(213,52,44,.45);
+    border-radius:14px; padding:16px 24px;
+  }
+  .quote-open b { color:#ffd76e; font-style:normal; }
+  .meta {
+    display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:22px;
+  }
+  .meta span {
+    background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18);
+    border-radius:999px; padding:7px 18px; font-size:14px;
+  }
+  .ring-note {
+    margin-top:18px; font-size:14px; color:#aebbd6; font-style:italic;
+  }
+
+  /* ── Секции ── */
+  section { margin-top:34px; }
+  .stage {
+    background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:20px; overflow:hidden;
+    box-shadow:0 8px 26px rgba(0,0,0,.25);
+  }
+  .stage-head {
+    display:flex; align-items:center; gap:14px;
+    padding:16px 22px; border-bottom:1px solid rgba(255,255,255,.1);
+    background:rgba(255,255,255,.045);
+  }
+  .num {
+    min-width:46px; height:46px; border-radius:14px;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:19px; color:#1c2740;
+    background:linear-gradient(135deg,#ffd76e,#ffb347);
+    box-shadow:0 4px 12px rgba(255,183,71,.35);
+  }
+  .stage-head h2 { font-size: clamp(18px,2.6vw,23px); }
+  .time {
+    margin-left:auto; background:rgba(43,87,168,.35);
+    border:1px solid rgba(120,160,230,.4); color:#cfe0ff;
+    border-radius:999px; padding:5px 14px; font-size:13px; white-space:nowrap;
+  }
+  .stage-body { padding:20px 24px 24px; }
+  .stage-body p { margin-bottom:12px; }
+  .speech {
+    border-left:4px solid #ffd76e; background:rgba(255,215,110,.07);
+    border-radius:0 12px 12px 0; padding:13px 18px; margin:12px 0;
+  }
+  .hint { color:#9fb0cd; font-style:italic; font-size:14.5px; }
+  .say { color:#f2f6ff; }
+  ol.qs, ul.qs { padding-left:22px; margin:10px 0; }
+  ol.qs li, ul.qs li { margin-bottom:9px; }
+  .answer { color:#7fd79f; font-weight:600; }
+  .answer.lie { color:#ff8f86; }
+  .article-tag {
+    display:inline-block; background:rgba(43,87,168,.35); border:1px solid rgba(120,160,230,.4);
+    color:#cfe0ff; border-radius:8px; padding:2px 10px; font-size:13px; margin-left:6px;
+  }
+
+  /* Викторина-карточки */
+  .quiz-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
+  @media (max-width:640px){ .quiz-grid{grid-template-columns:1fr;} }
+  .quiz-card {
+    background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.13);
+    border-radius:14px; padding:14px 16px;
+  }
+  .quiz-card .qn { color:#ffd76e; font-weight:700; font-size:13px; letter-spacing:1px; }
+  .quiz-card .qq { margin-top:4px; }
+  .quiz-card .qa { margin-top:6px; font-size:14px; color:#9fb0cd; }
+  .quiz-card .qa b { color:#7fd79f; }
+
+  /* Кнопка викторины */
+  .quiz-cta { text-align:center; margin-top:22px; }
+  .btn {
+    display:inline-block; text-decoration:none; font-weight:800; font-size:18px;
+    color:#1c2740; background:linear-gradient(135deg,#ffd76e,#ffb347);
+    padding:16px 38px; border-radius:999px;
+    box-shadow:0 8px 24px rgba(255,183,71,.4);
+    transition:transform .15s, box-shadow .15s;
+  }
+  .btn:hover { transform:translateY(-3px); box-shadow:0 12px 30px rgba(255,183,71,.55); }
+  .btn-sub { margin-top:10px; font-size:14px; color:#aebbd6; }
+
+  /* Конституция класса */
+  .rules5 { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin-top:12px; }
+  .rule {
+    background:rgba(213,52,44,.12); border:1px solid rgba(213,52,44,.4);
+    border-radius:12px; padding:12px 14px; text-align:center; font-weight:600; font-size:14.5px;
+  }
+
+  /* Свеча-финал */
+  .final {
+    margin-top:34px; text-align:center;
+    background:linear-gradient(180deg,rgba(213,52,44,.14),rgba(28,39,64,.2));
+    border:1px solid rgba(213,52,44,.45); border-radius:22px; padding:34px 24px;
+  }
+  .final .flame { font-size:44px; }
+  .final h2 { color:#ffd76e; margin:10px 0 14px; font-size:clamp(20px,3vw,26px); }
+  .final .quote {
+    font-style:italic; font-size:clamp(17px,2.3vw,20px); max-width:640px; margin:0 auto;
+  }
+  .final .small { margin-top:14px; color:#aebbd6; font-size:14px; }
+
+  footer {
+    margin-top:40px; padding-top:20px; border-top:1px solid rgba(255,255,255,.12);
+    text-align:center; color:#8fa0bf; font-size:13.5px;
+  }
+  footer a { color:#ffd76e; text-decoration:none; font-weight:700; }
+
+  /* Печать */
+  @media print {
+    body { background:#fff; color:#222; padding-bottom:0; }
+    header { box-shadow:none; border-radius:0; background:#fff; }
+    .head-in .coat{display:none;}
+    h1 { color:#1c2740 !important; -webkit-text-fill-color:#1c2740; background:none; }
+    .quote-open, .stage, .final { background:#fff; color:#222; border:1px solid #bbb; box-shadow:none; }
+    .num { background:#ffd76e; color:#1c2740; }
+    .time, .article-tag { background:#eef2fa; color:#1c2740; border-color:#bbb; }
+    .speech { background:#fffbe8; }
+    .hint { color:#666; } .say { color:#222; }
+    .answer{color:#1a7d47;} .answer.lie{color:#b3261e;}
+    .quiz-card, .rule { background:#fff; border-color:#bbb; color:#222; }
+    .quiz-card .qn{color:#8a6100;} .quiz-card .qa{color:#555;}
+    .btn { color:#1c2740 !important; }
+    .btn-sub, .ring-note, .final .small { color:#555; }
+    footer { color:#555; border-color:#bbb; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="tricolor"><div class="w"></div><div class="b"></div><div class="r"></div></div>
+  <div class="head-in">
+    <span class="coat">🏛️</span>
+    <h1>Конституция — главный закон страны</h1>
+    <div class="quote-open">«<b>Человек, его права и свободы являются высшей ценностью</b>»<br><span style="font-size:14px; color:#c9d4ea;">— запомните эту фразу. К ней мы ещё вернёмся…</span></div>
+    <div class="meta">
+      <span>👦👧 5–7 классы</span>
+      <span>💻 Видеоконференция</span>
+      <span>⏱️ 20 минут</span>
+      <span>📅 10 декабря 2026</span>
+    </div>
+    <div class="ring-note">Урок-кольцо: начинаем с загадочной цитаты — в финале узнаём, откуда она взялась.</div>
+  </div>
+  <div class="tricolor"><div class="w"></div><div class="b"></div><div class="r"></div></div>
+</header>
+
+<div class="wrap">
+
+<section>
+  <div class="stage">
+    <div class="stage-head"><div class="num">1</div><h2>Знакомство</h2><span class="time">1 мин</span></div>
+    <div class="stage-body">
+      <div class="speech say">«Добрый день, ребята! Проверьте, все ли хорошо слышат и видят меня. Сегодня у нас необычное занятие — открытое, к нам присоединились гости. Поприветствуем их!</div>
+      <div class="speech say">Начну со слов, которые звучат в самом главном документе нашей страны: <b>«Человек, его права и свободы являются высшей ценностью»</b>. Запомните эту фразу — к ней мы ещё вернёмся. А пока — задание!»</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="stage">
+    <div class="stage-head"><div class="num">2</div><h2>Проблемная ситуация «Остров»</h2><span class="time">3 мин</span></div>
+    <div class="stage-body">
+      <div class="speech say">«Представьте: вы и ещё 99 человек попали на необитаемый остров. Школы нет, магазинов нет, полиции нет. Каких правил не хватает, чтобы все жили дружно?»</div>
+      <p class="hint">Слушаем 3–5 идей, комментируем: «Верно — чтобы никто не голодал…», «Интересно — значит, нужен порядок в жилище…».</p>
+      <div class="speech say">«Смотрите: вы только что, за три минуты, придумали правила для целого острова. А теперь главный вопрос: есть ли у нашей огромной страны такая общая "памятка" с правилами?»</div>
+      <p class="hint">Ждём ответы: правила, законы, конституция.</p>
+      <div class="speech say">«Правильно! Это Конституция. Тема нашего занятия — <b>"Конституция — главный закон страны"</b>».</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="stage">
+    <div class="stage-head"><div class="num">3</div><h2>Что такое Конституция + игра «Три факта — одна ложь»</h2><span class="time">3 мин</span></div>
+    <div class="stage-body">
+      <div class="speech say">«Конституция — это Основной закон государства. Слово "основной" значит самый главный: все остальные законы должны ей подчиняться. Она определяет, как устроена страна, кто и как управляет, и — самое важное для каждого из нас — какие права и свободы есть у человека. Конституция была принята <b>12 декабря 1993 года</b> всенародным голосованием — это значит, её одобрил сам народ. Поэтому 12 декабря мы отмечаем <b>День Конституции России</b>».</div>
+      <div class="speech say">«А теперь проверим, насколько вы внимательны. Игра "Три факта — одна ложь": слушайте утверждения и отвечайте — факт это или ложь».</div>
+      <ol class="qs">
+        <li>Конституция — главный закон страны. <span class="answer">Факт</span></li>
+        <li>Конституцию приняла сама страна — всенародным голосованием. <span class="answer">Факт</span></li>
+        <li>Все законы страны могут противоречить Конституции. <span class="answer lie">Ложь!</span> — наоборот, ни один закон не может ей противоречить.</li>
+      </ol>
+      <div class="speech say">«Молодцы! Ложь была третьей».</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="stage">
+    <div class="stage-head"><div class="num">4</div><h2>Игра «Права в сказках»</h2><span class="time">5 мин</span></div>
+    <div class="stage-body">
+      <div class="speech say">«А теперь выясним, причём здесь сказки. Права человека — это не скучные статьи, а то, что мы встречаем даже в детских книжках. Я читаю сказочную ситуацию, а вы говорите: какое право героя нарушили? Готовы?»</div>
+      <ol class="qs">
+        <li>Золушка с раннего утра до позднего вечера работала, а мачеха запрещала ей отдыхать. <span class="answer">→ Право на отдых.</span></li>
+        <li>Буратино продал свою азбуку, чтобы попасть в театр, — и остался без учёбы. <span class="answer">→ Право на образование</span><span class="article-tag">статья 43</span></li>
+        <li>Лиса выгнала Зайца из его избушки и заняла дом. <span class="answer">→ Право на жилище, его неприкосновенность</span><span class="article-tag">статья 25</span></li>
+        <li>Волк пробрался в дом к семерым козлятам, пока мамы-козы не было дома. <span class="answer">→ Право на жизнь и безопасность</span><span class="article-tag">статья 20</span></li>
+      </ol>
+      <p class="hint">После каждого ответа открываем статью на слайде.</p>
+      <div class="speech say">«Видите: права есть у каждого героя сказки — и у каждого из нас».</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="stage">
+    <div class="stage-head"><div class="num">5</div><h2>Блиц-викторина «Знаток главного закона»</h2><span class="time">4 мин</span></div>
+    <div class="stage-body">
+      <div class="speech say">«Самый азартный блок — блиц! Отвечаем быстро. Поехали!»</div>
+      <div class="quiz-grid">
+        <div class="quiz-card"><div class="qn">ВОПРОС 1</div><div class="qq">Какого цвета полосы на флаге России?</div><div class="qa"><b>Белый, синий, красный</b></div></div>
+        <div class="quiz-card"><div class="qn">ВОПРОС 2</div><div class="qq">Что изображено на гербе России?</div><div class="qa"><b>Двуглавый орёл</b></div></div>
+        <div class="quiz-card"><div class="qn">ВОПРОС 3</div><div class="qq">Когда была принята Конституция России?</div><div class="qa"><b>12 декабря 1993 года</b></div></div>
+        <div class="quiz-card"><div class="qn">ВОПРОС 4</div><div class="qq">С какого возраста гражданин России может голосовать?</div><div class="qa"><b>С 18 лет</b></div></div>
+        <div class="quiz-card"><div class="qn">ВОПРОС 5</div><div class="qq">Какой документ гражданин получает в 14 лет?</div><div class="qa"><b>Паспорт</b></div></div>
+        <div class="quiz-card"><div class="qn">ВОПРОС 6</div><div class="qq">Что выше по силе: Конституция или любой другой закон?</div><div class="qa"><b>Конституция</b></div></div>
+        <div class="quiz-card"><div class="qn">ВОПРОС 7</div><div class="qq">Главный человек в списке прав Конституции — кто?</div><div class="qa"><b>Человек, его права и свободы</b></div></div>
+      </div>
+      <div class="speech say" style="margin-top:16px;">«Да, всё верно! Молодцы!»</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="stage">
+    <div class="stage-head"><div class="num">6</div><h2>«Конституция нашего класса»</h2><span class="time">2 мин</span></div>
+    <div class="stage-body">
+      <div class="speech say">«В нашей стране есть Конституция — а у вашего класса? Давайте создадим свою! Назовите одно самое важное правило класса — то, без которого у нас было бы неуютно. Лучшие пять правил соберём в "Конституцию класса"».</div>
+      <p class="hint">Слушаем и формулируем пять правил:</p>
+      <div class="rules5">
+        <div class="rule">Уважай друг друга</div>
+        <div class="rule">Помогай тому, кому трудно</div>
+        <div class="rule">Не обижай словом</div>
+        <div class="rule">Будь честным</div>
+        <div class="rule">Береги общее пространство</div>
+      </div>
+      <div class="speech say">«Поздравляю! Вы только что приняли свой первый закон».</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="stage">
+    <div class="stage-head"><div class="num">7</div><h2>Рефлексия. Домашнее задание</h2><span class="time">2 мин</span></div>
+    <div class="stage-body">
+      <div class="speech say">«Наше занятие подходит к концу. Продолжите одну фразу: "Сегодня я узнал(а)…"».</div>
+      <div class="speech say">«Домашнее задание: вместе с родителями пройдите <b>Всероссийскую онлайн-викторину "Главный закон страны"</b> и отправьте мне свой диплом — лучший класс получит грамоту <b>"Хранитель главного закона"</b>».</div>
+      <div class="quiz-cta">
+        <a class="btn" href="https://constday.ru/" target="_blank">🎓 Пройти онлайн-викторину</a>
+        <div class="btn-sub">constday.ru — Всероссийская викторина «Главный закон страны»</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="final">
+    <div class="flame">🕯️</div>
+    <h2>Финал урока</h2>
+    <p class="quote">«И помните то, с чего мы начали, — теперь вы знаете, откуда эти слова. <b>"Человек, его права и свободы являются высшей ценностью"</b> — это статья 2 Конституции России. Тот, кто знает свои права и законы Родины, увереннее смотрит в будущее!»</p>
+    <p class="small">Спасибо за занятие! До новых встреч! 🇷🇺</p>
+  </div>
+</section>
+
+<footer>
+  Занятие по конспекту «Конституция — главный закон страны» · День Конституции 12 декабря · Викторина: <a href="https://constday.ru/" target="_blank">constday.ru</a>
+</footer>
+
+</div>
+</body>
+</html>
