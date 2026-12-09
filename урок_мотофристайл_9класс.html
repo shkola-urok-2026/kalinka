@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Мотофристайл — спорт смелых | Урок физкультуры, 9 класс</title>
+<style>
+  :root{
+    --bg:#14161c; --bg2:#1b1e27; --card:#22262f; --card2:#2a2f3a;
+    --orange:#ff6a00; --orange2:#ff9d3c; --yellow:#ffc93c;
+    --text:#f2ede4; --muted:#9aa3b2; --green:#3ecf8e; --red:#ff5757;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--bg); color:var(--text); font-family:'Segoe UI',Arial,sans-serif; line-height:1.6;}
+  .wrap{max-width:960px; margin:0 auto; padding:0 18px 60px;}
+  header{
+    background:linear-gradient(135deg,#0b0d12 0%,#2b1a08 45%,#b34a00 100%);
+    padding:46px 18px 38px; text-align:center; border-bottom:4px solid var(--orange);
+  }
+  header h1{font-size:clamp(30px,5vw,46px); letter-spacing:1px; text-transform:uppercase;
+    color:#fff; text-shadow:0 3px 14px rgba(0,0,0,.6);}
+  header .sub{color:var(--yellow); font-weight:600; margin-top:10px; font-size:18px;}
+  header .meta{color:#d8cfc0; margin-top:6px; font-size:15px;}
+  h2{font-size:26px; margin:44px 0 18px; padding-left:14px; border-left:5px solid var(--orange);
+    text-transform:uppercase; letter-spacing:.5px;}
+  h3{font-size:19px; margin:24px 0 10px; color:var(--orange2);}
+  p{margin:10px 0;}
+  .muted{color:var(--muted);}
+  .card{background:var(--card); border-radius:14px; padding:20px 22px; margin:16px 0;
+    border:1px solid #333845; box-shadow:0 4px 18px rgba(0,0,0,.35);}
+  .accent{border-left:5px solid var(--orange);}
+  .green{border-left:5px solid var(--green);}
+  .red{border-left:5px solid var(--red);}
+  table{width:100%; border-collapse:collapse; margin:14px 0; font-size:15px;}
+  th{background:var(--orange); color:#fff; padding:10px 12px; text-align:left; font-size:14px;}
+  td{padding:10px 12px; border-bottom:1px solid #3a4050; vertical-align:top; background:var(--card);}
+  tr:nth-child(even) td{background:var(--card2);}
+  .badge{display:inline-block; background:var(--orange); color:#fff; border-radius:20px;
+    padding:3px 14px; font-size:13px; font-weight:700; letter-spacing:.5px; margin-right:6px;}
+  .badge.y{background:var(--yellow); color:#5a3a00;}
+  .badge.g{background:var(--green); color:#06331f;}
+  .timeline{position:relative; margin:24px 0; padding-left:34px;}
+  .timeline::before{content:''; position:absolute; left:12px; top:6px; bottom:6px; width:4px;
+    background:linear-gradient(var(--orange),var(--yellow)); border-radius:2px;}
+  .titem{position:relative; margin-bottom:22px; background:var(--card); border-radius:12px;
+    padding:14px 18px; border:1px solid #333845;}
+  .titem::before{content:''; position:absolute; left:-30px; top:18px; width:16px; height:16px;
+    border-radius:50%; background:var(--orange); border:3px solid var(--bg); box-shadow:0 0 0 2px var(--orange);}
+  .titem b{color:var(--yellow);}
+  .trick{background:linear-gradient(145deg,var(--card),#262b36); border-radius:14px; padding:18px 20px;
+    margin:14px 0; border:1px solid #3a4050;}
+  .trick h4{color:var(--orange2); font-size:18px; margin-bottom:6px;}
+  .quote{background:#20242e; border-radius:12px; padding:16px 20px; font-style:italic;
+    border-left:5px solid var(--yellow); margin:16px 0; color:#e8e2d6;}
+  .quote .who{display:block; margin-top:8px; font-style:normal; color:var(--yellow); font-size:14px;}
+  a{color:var(--orange2);}
+  ul,ol{margin:10px 0 10px 24px;}
+  li{margin:6px 0;}
+  .stage{display:flex; gap:14px; align-items:flex-start; margin:12px 0; background:var(--card);
+    border-radius:12px; padding:14px 16px; border:1px solid #333845;}
+  .stage .time{min-width:86px; text-align:center; background:var(--orange); color:#fff;
+    border-radius:10px; padding:6px 4px; font-weight:700; font-size:14px; align-self:flex-start;}
+  .check li{list-style:none; padding-left:28px; position:relative;}
+  .check li::before{content:'✓'; position:absolute; left:0; color:var(--green); font-weight:700;}
+  .flag{display:inline-block; animation:wave 1.6s ease-in-out infinite; transform-origin:left bottom;}
+  @keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(6deg)}}
+  footer{text-align:center; color:var(--muted); margin-top:50px; font-size:14px; padding-top:20px;
+    border-top:1px solid #333845;}
+  .svgbox{background:var(--card2); border-radius:14px; padding:10px; margin:16px 0; border:1px solid #3a4050;}
+  .svgbox svg{width:100%; height:auto; display:block; border-radius:10px;}
+  .cap{text-align:center; color:var(--muted); font-size:13px; margin-top:6px;}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  @media(max-width:700px){.grid2{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🏍️ Мотофристайл — спорт смелых</h1>
+  <div class="sub">Урок физической культуры · 9 класс · 11:40</div>
+  <div class="meta">Тема: история, техника и культура FMX. Практикум: равновесие, акробатика, эстафета «Трасса FMX»</div>
+</header>
+
+<div class="wrap">
+
+<!-- ===================== ЧТО ТАКОЕ FMX ===================== -->
+<h2>1. Что такое мотофристайл</h2>
+
+<div class="card accent">
+  <p><b>Мотофристайл</b> (от англ. <i>freestyle motocross</i>, сокращённо <b>FMX</b>) — экстремальная спортивная
+  дисциплина, в которой райдер с помощью трамплина взмывает на мотоцикле в воздух, выполняет акробатический трюк
+  и аккуратно приземляется.</p>
+  <p>Со стороны FMX выглядит безумием. На деле — это строгая система: рассчитанные траектории, скорость вылета,
+  точность приземления и тысячи часов подготовки. Как сказал один из основоположников российской школы FMX:
+  «При ответственном подходе к тренировкам мотофристайл — спорт, в котором есть место опасности,
+  но безрассудным его назвать нельзя».</p>
+</div>
+
+<div class="svgbox">
+  <svg viewBox="0 0 900 330" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#1a2030"/><stop offset="1" stop-color="#4a2a12"/>
+      </linearGradient>
+      <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#8a5a2b"/><stop offset="1" stop-color="#5a3a1c"/>
+      </linearGradient>
+    </defs>
+    <rect width="900" height="330" fill="url(#sky)"/>
+    <circle cx="760" cy="70" r="34" fill="#ffc93c" opacity=".9"/>
+    <!-- трибуны -->
+    <g fill="#2c3242">
+      <rect x="620" y="200" width="260" height="60" rx="4"/>
+      <rect x="640" y="178" width="220" height="24" rx="4"/>
+    </g>
+    <!-- зрители -->
+    <g fill="#515a72">
+      <circle cx="650" cy="192" r="5"/><circle cx="670" cy="190" r="5"/><circle cx="690" cy="193" r="5"/>
+      <circle cx="710" cy="189" r="5"/><circle cx="730" cy="192" r="5"/><circle cx="750" cy="190" r="5"/>
+      <circle cx="770" cy="193" r="5"/><circle cx="790" cy="189" r="5"/><circle cx="810" cy="192" r="5"/>
+      <circle cx="830" cy="190" r="5"/><circle cx="850" cy="193" r="5"/>
+      <circle cx="660" cy="214" r="5"/><circle cx="685" cy="212" r="5"/><circle cx="710" cy="215" r="5"/>
+      <circle cx="735" cy="212" r="5"/><circle cx="760" cy="215" r="5"/><circle cx="785" cy="212" r="5"/>
+      <circle cx="810" cy="215" r="5"/><circle cx="835" cy="212" r="5"/>
+    </g>
+    <!-- земля -->
+    <rect x="0" y="260" width="900" height="70" fill="url(#ground)"/>
+    <!-- трамплин -->
+    <path d="M60 260 L200 260 L120 170 Z" fill="#3a4050"/>
+    <path d="M120 170 L200 260 L160 260 Z" fill="#2a2f3a"/>
+    <!-- приземление -->
+    <path d="M560 260 L760 260 L840 300 L560 300 Z" fill="url(#ground)"/>
+    <!-- траектория -->
+    <path d="M150 168 Q 300 -40 640 262" stroke="#ff6a00" stroke-width="4" fill="none" stroke-dasharray="10 8" opacity=".9"/>
+    <!-- райдер в полёте (трюк Superman) -->
+    <g transform="translate(360,110) rotate(-8)">
+      <rect x="55" y="52" width="120" height="16" rx="8" fill="#111"/>
+      <rect x="0" y="46" width="26" height="8" rx="4" fill="#111"/>
+      <circle cx="165" cy="60" r="17" fill="none" stroke="#111" stroke-width="6"/>
+      <circle cx="70" cy="60" r="17" fill="none" stroke="#111" stroke-width="6"/>
+      <g fill="#ff6a00">
+        <circle cx="88" cy="18" r="11"/>
+        <rect x="78" y="28" width="22" height="30" rx="9" transform="rotate(-18 89 43)"/>
+        <!-- вытянутые руки вперёд: трюк Superman -->
+        <rect x="92" y="20" width="58" height="9" rx="4" transform="rotate(12 92 24)"/>
+        <!-- ноги назад -->
+        <rect x="66" y="54" width="52" height="9" rx="4" transform="rotate(-24 66 58)"/>
+      </g>
+    </g>
+    <text x="450" y="318" fill="#e8dcc8" font-size="15" text-anchor="middle">Полёт над трамплином: райдер выполняет трюк Superman</text>
+  </svg>
+  <div class="cap">Схема полёта FMX: разгон — вылет — трюк — точное приземление</div>
+</div>
+
+<div class="card green">
+  <p><b>Важно понимать:</b> за каждым эффектным трюком стоит не лихость, а физика и подготовка. Райдер заранее знает
+  скорость разгона, угол вылета и точку приземления. В воздухе он управляет не мотоциклом, а собственным телом —
+  своим равновесием, координацией и чувством времени.</p>
+</div>
+
+<!-- ===================== ИСТОРИЯ ===================== -->
+<h2>2. История: как FMX завоевал мир</h2>
+
+<div class="timeline">
+  <div class="titem"><b>1980-е · Суперкросс.</b> Всё началось внутри другой дисциплины — суперкросса: гонок на мотоциклах
+  эндуро по пересечённой местности с трамплинами. Победители хотели эффектно пересекать финишную черту — и начали
+  придумывать трюки прямо в воздухе.</div>
+  <div class="titem"><b>1985 · Первый трюк Whip.</b> Гай Купер на победном финише разогнался и развернул мотоцикл
+  в воздухе на 90 градусов, пролетев боком. Зрители и спортсмены были в восторге — пошла гонка новых трюков.</div>
+  <div class="titem"><b>Вклад Роберта Книвела.</b> Легендарный экстремал не только совершил множество невероятных
+  прыжков, но и дал FMX инженерную основу: по его наработкам рассчитывались дистанции и траектории полёта,
+  менялась конструкция трамплинов. Появилась возможность точно регулировать угол вылета, скорость и приземление.</div>
+  <div class="titem"><b>1998 · X Games.</b> Спортсмены-энтузиасты провели показательные выступления на крупнейших
+  соревнованиях экстремальных видов спорта X Games. Через несколько месяцев создана Международная ассоциация
+  фристайл-мотокросса.</div>
+  <div class="titem"><b>2005 · Официальное признание.</b> Международная мотоциклетная федерация признала FMX
+  официальным видом спорта. В этом же году мотофристайл пришёл в Россию.</div>
+</div>
+
+<!-- ===================== ТРЮКИ ===================== -->
+<h2>3. Пять главных трюков FMX</h2>
+
+<p class="muted">Названия трюков — международные, они не переводятся. Запомните их произношение и смысл —
+это часть культуры дисциплины.</p>
+
+<div class="grid2">
+
+<div class="trick">
+  <h4>🌀 Whip («хлыст»)</h4>
+  <p>Райдер разворачивает мотоцикл в воздухе до 90 градусов — и возвращает обратно перед приземлением. Первый трюк
+  в истории FMX (1985). Учит координации и чувству момента: вернуть руль нужно ровно до касания земли.</p>
+</div>
+
+<div class="trick">
+  <h4>💥 Superman («супермен»)</h4>
+  <p>Райдер вытягивает тело вперёд, как супергерой в полёте, оставаясь ногами на подножках. Требует силы кора
+  и абсолютного контроля баланса.</p>
+</div>
+
+<div class="trick">
+  <h4>🦵 Heel Clicker</h4>
+  <p>Хлопок ногами перед собой над мотоциклом. Именно с него Алексей Колесников советует начинать освоение трюков:
+  этот элемент учит чувствовать развесовку на мотоцикле в воздухе.</p>
+</div>
+
+<div class="trick">
+  <h4>🔥 Can Can</h4>
+  <p>Перенос ноги на другую сторону мотоцикла в полёте. Второй трюк «первой ступени» по совету Колесникова —
+  вместе с Heel Clicker готовит к сложным элементам.</p>
+</div>
+
+<div class="trick">
+  <h4>🔄 Back Flip («заднее сальто»)</h4>
+  <p>Полный оборот мотоцикла с райдером назад вокруг горизонтальной оси. Вершина мастерства: новички к нему идут
+  поэтапно и не торопятся. Первое в России заднее сальто выполнил Владимир Ярыгин.</p>
+</div>
+
+<div class="trick">
+  <h4>🌊 Back Flip Tsunami</h4>
+  <p>Сальто назад с прогибом тела «волной» в верхней точке оборота. Один из самых зрелищных вариантов Back Flip —
+  его выполняет Алексей Колесников.</p>
+</div>
+
+</div>
+
+<!-- ===================== ВИДЫ СОРЕВНОВАНИЙ ===================== -->
+<h2>4. Шесть видов соревнований</h2>
+
+<table>
+  <tr><th>Дисциплина</th><th>Суть</th><th>Что требуется от райдера</th></tr>
+  <tr><td><b>Мотофристайл</b></td><td>За отведённое время выполнить серию трюков</td><td>Выносливость, арсенал трюков, тактика</td></tr>
+  <tr><td><b>Лучший трюк</b></td><td>Показать один самый яркий элемент</td><td>Одна рампа, один вылет — идеальное исполнение</td></tr>
+  <tr><td><b>Прыжки в высоту</b></td><td>Прыжки через планку</td><td>Мощный разгон и точный вылет</td></tr>
+  <tr><td><b>Whip-соревнование</b></td><td>Лучшее исполнение трюка Whip</td><td>Отточенная техника одного элемента</td></tr>
+  <tr><td><b>Race &amp; Style</b></td><td>Скорость прохождения трассы + трюки</td><td>Скоростная подготовка и стиль</td></tr>
+  <tr><td><b>Фрирайд</b></td><td>Race &amp; Style на открытой гористой местности</td><td>Адаптация к рельефу, свобода и контроль</td></tr>
+</table>
+
+<div class="svgbox">
+  <svg viewBox="0 0 900 260" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#141824"/><stop offset="1" stop-color="#3a2410"/>
+      </linearGradient>
+    </defs>
+    <rect width="900" height="260" fill="url(#sky2)"/>
+    <!-- прожекторы арены -->
+    <g fill="#ffc93c" opacity=".35">
+      <polygon points="120,40 40,260 200,260"/>
+      <polygon points="780,40 700,260 860,260"/>
+    </g>
+    <rect x="0" y="220" width="900" height="40" fill="#3a2a18"/>
+    <!-- рампы -->
+    <path d="M100 220 L230 220 L165 120 Z" fill="#4a5266"/>
+    <path d="M620 220 L750 220 L820 190 L620 190 Z" fill="#4a5266"/>
+    <!-- сальто назад: райдер и мотоцикл перевёрнуты -->
+    <g transform="translate(390,120) rotate(160)">
+      <rect x="45" y="40" width="100" height="14" rx="7" fill="#111"/>
+      <circle cx="140" cy="47" r="15" fill="none" stroke="#111" stroke-width="6"/>
+      <circle cx="55" cy="47" r="15" fill="none" stroke="#111" stroke-width="6"/>
+      <g fill="#ff6a00">
+        <circle cx="72" cy="10" r="10"/>
+        <rect x="62" y="20" width="20" height="26" rx="8" transform="rotate(-14 72 33)"/>
+        <rect x="76" y="12" width="44" height="8" rx="4" transform="rotate(18 76 16)"/>
+        <rect x="56" y="42" width="44" height="8" rx="4" transform="rotate(-20 56 46)"/>
+      </g>
+    </g>
+    <path d="M170 118 Q 390 -30 700 190" stroke="#ff9d3c" stroke-width="4" stroke-dasharray="10 8" fill="none" opacity=".9"/>
+    <text x="450" y="250" fill="#e8dcc8" font-size="15" text-anchor="middle">Back Flip: полный оборот назад — вершина мастерства FMX</text>
+  </svg>
+  <div class="cap">Схема трюка Back Flip</div>
+</div>
+
+<!-- ===================== РОССИЙСКИЕ РАЙДЕРЫ ===================== -->
+<h2>5. Наши райдеры: герои российского FMX</h2>
+
+<div class="card accent">
+  <h3>Владимир Ярыгин</h3>
+  <ul>
+    <li><b>Первый в России</b> — выполнил заднее сальто (Back Flip).</li>
+    <li>Совершил прыжок <b>с одного движущегося «БелАЗа» на другой</b> — трюк мирового уровня.</li>
+    <li>Бронзовый призёр чемпионата России по мотофристайлу <b>2018</b> года.</li>
+    <li>Председатель комиссии по FMX в Мотоциклетной федерации России.</li>
+  </ul>
+</div>
+
+<div class="card accent">
+  <h3>Алексей Колесников</h3>
+  <ul>
+    <li>Один из <b>родоначальников мотофристайла в России</b>, мастер спорта по мотокроссу.</li>
+    <li>Призёр международных соревнований, <b>чемпион России по FMX 2017</b> года.</li>
+    <li>Двукратный победитель этапов чемпионата мира IFMXF в категории <b>Whip contest</b>.</li>
+    <li>Выполняет зрелищные вариации Superman и Back Flip Tsunami.</li>
+  </ul>
+</div>
+
+<div class="quote">
+  «Любой мотоциклетный вид спорта начинается с обучения азам езды. Самый идеальный вариант — перейти в FMX
+  из мотокросса. Я начинал именно так, посвятив этому виду спорта восемь лет, после чего начал прыгать».
+  <span class="who">— Владимир Ярыгин, райдер</span>
+</div>
+
+<div class="quote">
+  «Перед тем как приступить к FMX, рекомендую освоить базу: в совершенстве управлять мотоциклом — правильно
+  тормозить, сидеть, стоять, управлять им в воздухе. Занятия лучше проводить под присмотром тренеров».
+  <span class="who">— Алексей Колесников, чемпион России 2017 года</span>
+</div>
+
+<!-- ===================== КАК ОСВАИВАЮТ ===================== -->
+<h2>6. Как осваивают мотофристайл</h2>
+
+<h3>Путь новичка: от базы к сальто</h3>
+<ol>
+  <li><b>База мотокросса.</b> Управление мотоциклом: торможение, посадка, наклоны, контроль в воздухе. Год-два только
+  на «землю» — прыжки пока запрещены.</li>
+  <li><b>Упражнение 1: отпускание рук от руля.</b> Райдер учится держаться ногами за мотоцикл и понимает траекторию
+  полёта. Без крепкого «хвата» ногами в воздухе делать нечего.</li>
+  <li><b>Упражнение 2: разведение ног в стороны.</b> Ловим момент, когда ноги должны вернуться на подножки перед
+  приземлением. Это фундамент сложных трюков.</li>
+  <li><b>Упражнение 3: отпускание ног в одну сторону.</b> Райдер учится лететь <i>рядом</i> с мотоциклом, а не над ним,
+  и безошибочно попадать ногами в подножки.</li>
+  <li><b>Сальто — в конце пути.</b> К Back Flip идут поэтапно: сначала на страховочных приспособлениях, потом
+  на пенопитах, и только затем на большой трамплин. Торопиться нельзя.</li>
+</ol>
+
+<h3>Ритуал подготовки перед каждой тренировкой</h3>
+<ul class="check">
+  <li><b>Психологический настрой</b> перед трюками — FMX начинается в голове, а не на трамплине.</li>
+  <li><b>Растяжка всех групп мышц</b>; особое внимание спине — на неё идёт основная нагрузка.</li>
+  <li><b>Осмотр мотоцикла:</b> давление в колёсах, крепёж, спицы, бензин и тосол, кран бензобака, цепь, подвеска, руль.</li>
+  <li><b>Экипировка:</b> полный комплект, чистые перчатки, протёртые очки. Экипировка брендов топового сегмента снижает
+  риск травм.</li>
+</ul>
+
+<div class="quote">
+  «Снижение мотивации — распространённое явление и у новичков, и у профессионалов. Это абсолютно нормально.
+  Но если новичку дополнительная мотивация требуется на самом старте — возможно, этот спорт не для вас.
+  Каждый человек уникален и создан для чего-то конкретного: стоит продолжать искать то, что принесёт максимальное
+  удовольствие именно вам».
+  <span class="who">— Алексей Колесников</span>
+</div>
+
+<!-- ===================== ПРАКТИКУМ УРОКА ===================== -->
+<h2>7. Практикум: наш урок на «тренажёрах» FMX</h2>
+
+<p class="muted">Мы не можем прыгать на мотоциклах, но можем тренировать то, из чего состоит этот спорт:
+равновесие, координацию, вестибулярный аппарат и смелость. Сами трюки ребята не выполняют — их показывают
+гости-спортсмены или видео.</p>
+
+<div class="stage"><div class="time">0–5 мин</div><div><b>Построение и встреча с райдером.</b> Рассказ гостя о пути в спорт,
+видео трюков (при наличии). Вопрос на разминку ума: «Что важнее в FMX — смелость или подготовка? Почему?»</div></div>
+<div class="stage"><div class="time">5–12 мин</div><div><b>Разминка пилота.</b> Ходьба и бег с заданиями (на носках —
+«руки держат руль»), ОРУ с акцентом на спину и плечи: у райдеров основная нагрузка именно там. Присед «мотоциклиста»
+в полуприседе с «рамкой руля».</div></div>
+<div class="stage"><div class="time">12–22 мин</div><div><b>Станция «Равновесие».</b> Стойка на одной ноге с закрытыми
+глазами 15 сек; «ласточка»; ходьба по скамейке вперёд и боком; парные удержания — партнёры выводят друг друга
+из равновесия лёгкими касаниями. Критерий качества, как в FMX: не быстро, а чисто.</div></div>
+<div class="stage"><div class="time">22–33 мин</div><div><b>Станция «Полёт трюкача».</b> На матах: кувырок вперёд,
+перекаты с группировкой, прыжок в глубину с мягким «принимающим» приземлением, «супермен» в упрощённой форме —
+прыжок с вытягиванием рук вперёд. Страховка учителя обязательна.</div></div>
+<div class="stage"><div class="time">33–40 мин</div><div><b>Эстафета «Трасса FMX».</b> Командная трасса: «ворота»
+из конусов, «горка» из матов, «трамплин» из скакалки, кувырок на финише. Штрафные секунды за падения и грязное
+выполнение. Побеждает точность, а не скорость.</div></div>
+<div class="stage"><div class="time">40–45 мин</div><div><b>Рефлексия и оценки.</b> «Что было сложнее — равновесие или
+решиться на первый кувырок?» Вывод: смелость тренируется, как мышца. Д/з: ежедневно 1 минута равновесия на одной
+ноге с закрытыми глазами.</div></div>
+
+<div class="card red">
+  <p><b>⛔ Техника безопасности</b></p>
+  <ul>
+    <li>Полная разминка обязательна — без неё к станциям не допускаем.</li>
+    <li>Дистанция между занимающимися на матах; кувырки и прыжки — только со страховкой учителя.</li>
+    <li>Часы, украшения и серьги снять; длинные волосы собрать.</li>
+    <li>Головокружение, ушиб, растяжение — сразу сообщить учителю, а не «дотерпеть» до конца урока.</li>
+  </ul>
+</div>
+
+<!-- ===================== СМЫСЛ УРОКА ===================== -->
+<h2>8. Главный вывод</h2>
+
+<div class="card green">
+  <p>Мотофристайл учит самому дорогому: <b>смелость — это не «не бояться», а «бояться и делать»</b>. Но смелость
+  без подготовки — риск. Смелость плюс подготовка — мастерство. Чемпион мира в категории Whip contest и первый
+  российский райдер с сальто оба прошли один и тот же путь: восемь лет базы, ритуал подготовки, уважение к технике
+  — и только потом триумф в воздухе.</p>
+  <p>Ваша минута равновесия сегодня — маленький поступок большого смелого человека. Начинайте.</p>
+</div>
+
+<h3>Источник урока</h3>
+<div class="card">
+  <p>Материал урока подготовлен по статье «<b>Как освоить мотофристайл. Советы от ведущих райдеров</b>» —
+  РБК Спорт на Дзене. Прочитать полностью можно здесь:
+  👉 <a href="https://dzen.ru/a/YqA7RWWqZjvoyKeW">https://dzen.ru/a/YqA7RWWqZjvoyKeW</a></p>
+</div>
+
+<footer>
+  Урок физической культуры · 9 класс · Мотофристайл (FMX)<br>
+  «Смелость тренируется, как мышца» 💪
+</footer>
+
+</div>
+</body>
+</html>
