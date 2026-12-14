@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang='ru'>
+<head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>Адвент-календарь · Литература · 10 класс</title>
+<style>
+:root{--bg1:#0d1b3d;--bg2:#1a2f5e;--gold:#f2c14e;--gold2:#ffe08a;--card:#fff8ec;--ink:#2b2416;--red:#c0392b;--green:#2e7d4f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,'Times New Roman',serif;background:linear-gradient(160deg,var(--bg1),var(--bg2));min-height:100vh;color:#fff;padding:24px 16px 60px;position:relative;overflow-x:hidden}
+.snow{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.wrap{max-width:1060px;margin:0 auto;position:relative;z-index:1}
+.head{text-align:center;margin-bottom:8px}
+.head .tag{display:inline-block;background:var(--red);color:#fff;font-family:Arial,sans-serif;font-size:13px;letter-spacing:2px;padding:6px 18px;border-radius:20px;text-transform:uppercase;margin-bottom:14px}
+h1{font-size:34px;color:var(--gold2);text-shadow:0 2px 8px rgba(0,0,0,.45)}
+.sub{font-family:Arial,sans-serif;font-size:15px;color:#dbe6ff;margin-top:8px}
+.sub b{color:var(--gold)}
+.rule{max-width:760px;margin:18px auto;background:rgba(255,255,255,.08);border:1px dashed var(--gold);border-radius:12px;padding:12px 18px;font-family:Arial,sans-serif;font-size:14px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-top:26px}
+.win{position:relative;border-radius:14px;padding:14px;min-height:120px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;transition:transform .15s;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.win:hover{transform:translateY(-4px)}
+.win .d{font-family:Arial,sans-serif;font-weight:bold;font-size:26px;line-height:1}
+.win .dd{font-family:Arial,sans-serif;font-size:12px;letter-spacing:1px;margin-top:3px;opacity:.9}
+.win .ic{font-size:30px;margin-top:8px}
+.win.locked{opacity:.55;filter:grayscale(.4)}
+.win.locked::after{content:"🔒";position:absolute;top:8px;right:10px;font-size:15px}
+.win.done::before{content:"✔";position:absolute;top:6px;right:10px;font-size:15px;color:#b9f6ca}
+.win.opened{outline:3px solid var(--gold)}
+.c1{background:linear-gradient(145deg,#c0392b,#8e2b1f);color:#fff}
+.c2{background:linear-gradient(145deg,#2e7d4f,#1d5236);color:#fff}
+.c3{background:linear-gradient(145deg,#3b5bab,#2a3f78);color:#fff}
+.c4{background:linear-gradient(145deg,#b0781f,#8a5a10);color:#fff}
+.c5{background:linear-gradient(145deg,#6a3b8e,#4b2765);color:#fff}
+.c6{background:linear-gradient(145deg,#0e7c86,#095a61);color:#fff}
+.c7{background:linear-gradient(145deg,#a3402e,#7c2b1e);color:#fff}
+.c8{background:linear-gradient(145deg,#1f6e3c,#145027);color:#fff}
+.overlay{position:fixed;inset:0;background:rgba(5,10,25,.78);display:none;justify-content:center;align-items:center;z-index:10;padding:18px}
+.overlay.show{display:flex}
+.panel{background:var(--card);color:var(--ink);max-width:640px;width:100%;border-radius:16px;padding:26px 28px;position:relative;box-shadow:0 12px 40px rgba(0,0,0,.5);max-height:86vh;overflow:auto;border:3px solid var(--gold)}
+.panel .close{position:absolute;top:10px;right:14px;font-size:22px;cursor:pointer;background:none;border:none;color:var(--red);font-weight:bold}
+.pnum{font-family:Arial,sans-serif;font-size:12px;letter-spacing:1px;color:#8a7b5c;text-transform:uppercase}
+.ptitle{font-size:21px;color:#7c2b1e;margin:8px 0 14px;line-height:1.35}
+.pblock{background:#fdf3df;border-left:4px solid var(--gold);border-radius:8px;padding:12px 14px;margin-bottom:12px}
+.pblock .lbl{font-family:Arial,sans-serif;font-size:11px;letter-spacing:1.5px;color:#a08a4f;text-transform:uppercase;margin-bottom:5px;font-weight:bold}
+.pblock .txt{font-size:15.5px;line-height:1.55}
+.fact{background:#e8f4ec;border-left-color:var(--green)}
+.hint{font-family:Arial,sans-serif;font-size:12px;color:#8a7b5c;margin-top:10px;text-align:center}
+.teacher{position:fixed;bottom:14px;right:14px;z-index:5;font-family:Arial,sans-serif;font-size:12px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);padding:7px 12px;border-radius:20px;cursor:pointer}
+.foot{text-align:center;margin-top:34px;font-family:Arial,sans-serif;font-size:13px;color:#c9d6f5}
+</style>
+</head>
+
+<canvas class="snow" id="snow"></canvas>
+<div class="wrap">
+  <div class="head">
+    <span class="tag">Литература · 10 класс</span>
+    <h1>🎄 Адвент-календарь: Салтыков-Щедрин и Достоевский</h1>
+    <div class="sub">Дни ожидания праздника и <b>8 окошек с уроками</b> · 11 — 30 декабря 2026</div>
+  </div>
+  <div class="rule">📜 Каждое окошко — один день учебного пути: <b>тема, домашнее задание и факт-сюрприз</b>.
+  Открывай окошки по порядку, только в свой день. Глуповские градоначальники, Раскольников и его двойники —
+  всё это уже ждёт за дверцами. Чудо у литературы всегда под рукой!</div>
+  <div class="grid" id="grid"></div>
+  <div class="foot">Финальное окошко — 30 декабря: самое «двойное» и самое новогоднее 🎅</div>
+</div>
+<div class="overlay" id="ov" onclick="if(event.target===this)closePanel()">
+  <div class="panel">
+    <button class="close" onclick="closePanel()">✕</button>
+    <div class="pnum" id="pnum"></div>
+    <div class="ptitle" id="ptitle"></div>
+    <div class="pblock"><div class="lbl">📖 Тема урока</div><div class="txt" id="ptopic"></div></div>
+    <div class="pblock"><div class="lbl">✍️ Домашнее задание</div><div class="txt" id="phw"></div></div>
+    <div class="pblock fact"><div class="lbl">🎁 Сюрприз-факт дня</div><div class="txt" id="pfact"></div></div>
+    <div class="hint">Выполнил задание — окошко можно закрыть до завтра. Прогресс сохранится.</div>
+  </div>
+</div>
+<button class="teacher" id="tbtn" onclick="toggleTeacher()">Учительский режим: 🔒</button>
+<script>
+const DATA = [
+{"n":41,"date":"11.12.2026","icon":"✒️","topic":"Основные этапы жизни и творчества М.Е. Салтыкова-Щедрина. Мастер сатиры","hw":"Прочитать главу «Опись градоначальникам»; выписать приёмы гротеска и сатиры; подумать, кто из градоначальников самый фантастичный — и почему.","fact":"Щедрин был вице-губернатором: человек, высмеивавший власть изнутри системы, писал свои сатиры по ночам, после службы. «История одного города» печаталась с осторожностью — цензура не сразу поняла, над чем, собственно, смеётся."},
+{"n":42,"date":"16.12.2026","icon":"📖","topic":"«История одного города» как сатирическое произведение. Глава «О корени происхождения глуповцев»","hw":"Прочитать главы «Органчик» и «Подтверждение покаяния»; ответить письменно: какие черты современного Щедрину государства высмеивает хроника.","fact":"Глупова нет ни на одной карте России — и это не ошибка. Щедрин сознательно построил город-зеркало: читатель должен узнавать в глуповцах не жителей вымышленного города, а себя."},
+{"n":43,"date":"17.12.2026","icon":"🎺","topic":"Собирательные образы градоначальников и «глуповцев». Главы «Опись градоначальникам», «Органчик», «Подтверждение покаяния» и другие","hw":"Определить тему проекта по литературе второй половины XIX века, составить его план и список источников.","fact":"Градоначальник с органчиком (маленьким механическим органом) вместо головы — не просто шутка. Это аллегория начальника, способного издавать только два звука: «не потерплю!» и «разорю!»"},
+{"n":44,"date":"18.12.2026","icon":"🎤","topic":"Подготовка к презентации проектов по литературе второй половины XIX века","hw":"Завершить работу над проектом: оформить материал и подготовить выступление на 5–7 минут.","fact":"Правило трёх голосов: за 5–7 минут выступления зритель запоминает ровно три тезиса. Проверьте свой текст: если тезисов больше — что-то придётся вычеркнуть. Пусть это будет трудный, но честный выбор."},
+{"n":45,"date":"23.12.2026","icon":"🏛️","topic":"Презентация проектов по литературе второй половины XIX века","hw":"Прочитать статью учебника о Ф.М. Достоевском; прочитать часть 1 романа «Преступление и наказание», главы 1–3; выписать суть «теории» Раскольникова.","fact":"Достоевский был приговорён к расстрелу и помилован уже на эшафоте — в последний момент. Идею о том, как человек играет с «правом на кровь», он вынес из этого опыта и вложил в роман."},
+{"n":46,"date":"24.12.2026","icon":"🕯️","topic":"Основные этапы жизни и творчества Ф.М. Достоевского","hw":"Дочитать часть 1 романа; проследить внутренний монолог Раскольникова перед преступлением; письменно ответить: зачем Раскольников идёт на убийство.","fact":"Роман Достоевский начал писать в Висбадене — в долговой тюрьме отеля, где он заперся, чтобы не сойти с ума от нищеты. Первый план родился не как роман, а как «психологический отчёт одного преступления»."},
+{"n":47,"date":"25.12.2026","icon":"📰","topic":"История создания романа «Преступление и наказание». Жанровые и композиционные особенности","hw":"Прочитать часть 2; проследить поведение и состояние Раскольникова после преступления; выписать примеры психологического самонаблюдения.","fact":"Роман печатался в журнале «Русский вестник» в 1866 году — по частям, и читатели петербургских кофейней спорили о судьбе Раскольникова так же горячо, как сегодня спорят о финалах сериалов."},
+{"n":48,"date":"30.12.2026","icon":"🎄","topic":"Основные сюжетные линии романа «Преступление и наказание». Преступление Раскольникова. Идея о праве сильной личности","hw":"Прочитать часть 3; составить таблицу «Двойники Раскольникова» (Лужин, Свидригайлов, Лебезятников): теория и поступки каждого.","fact":"Лужин, Свидригайлов и Лебезятников — не случайные попутчики, а три зеркала Раскольникова: каждый показывает, во что может вырасти его теория. Это и есть новогодний подарок романа: чтобы понять героя, нужно встретить всех, кем он мог бы стать. 🎄"}
+];
+const today = new Date(); today.setHours(0,0,0,0);
+let teacher = false;
+const opened = new Set(JSON.parse(localStorage.getItem('adv10open')||'[]'));
+function saveOpen(){localStorage.setItem('adv10open',JSON.stringify([...opened]))}
+function build(){
+  const g = document.getElementById('grid'); g.innerHTML='';
+  DATA.forEach((d,i)=>{
+    const dt = d.date.split('.'); const day = new Date(+dt[2], +dt[1]-1, +dt[0]);
+    const locked = !teacher && day > today;
+    const el = document.createElement('div');
+    el.className = 'win c'+(i+1)+(locked?' locked':'')+(opened.has(i)?' opened done':'');
+    el.innerHTML = '<div class="d">'+dt[0]+'.'+dt[1]+'</div><div class="dd">урок №'+d.n+'</div><div class="ic">'+d.icon+'</div>';
+    el.onclick = ()=>{
+      if(locked && !teacher){
+        el.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:250});
+        return;
+      }
+      openPanel(i);
+    };
+    g.appendChild(el);
+  });
+}
+function openPanel(i){
+  const d = DATA[i];
+  document.getElementById('pnum').textContent = 'Окошко от '+d.date+' · урок №'+d.n;
+  document.getElementById('ptitle').textContent = d.title;
+  document.getElementById('ptopic').textContent = d.topic;
+  document.getElementById('phw').textContent = d.hw;
+  document.getElementById('pfact').textContent = d.fact;
+  document.getElementById('ov').classList.add('show');
+  opened.add(i); saveOpen(); build();
+}
+function closePanel(){document.getElementById('ov').classList.remove('show')}
+function toggleTeacher(){
+  teacher = !teacher;
+  document.getElementById('tbtn').textContent = 'Учительский режим: ' + (teacher?'🔓 все окошки открыты':'🔒');
+  build();
+}
+const cv = document.getElementById('snow'), ctx = cv.getContext('2d');
+let flakes=[];
+function rs(){cv.width=innerWidth;cv.height=innerHeight}
+rs();addEventListener('resize',rs);
+for(let i=0;i<80;i++)flakes.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*2.5+1,s:Math.random()*1+0.4,o:Math.random()*0.5+0.3});
+(function anim(){ctx.clearRect(0,0,cv.width,cv.height);
+  flakes.forEach(f=>{f.y+=f.s;if(f.y>cv.height)f.y=-5;
+    ctx.globalAlpha=f.o;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,7);ctx.fill()});
+  requestAnimationFrame(anim)})();
+build();
+</script>
+
+</html>
