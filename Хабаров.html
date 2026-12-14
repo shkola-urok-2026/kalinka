@@ -1,0 +1,1087 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#dbf2d2">
+  <title>Экспедиция «По следам Ерофея Хабарова»</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #2f2417;
+      --muted: #6f5a34;
+      --border: 1px solid rgba(201, 178, 122, .53);
+      --paper: rgba(255, 251, 240, .95);
+      --shadow: 0 12px 32px rgba(65, 40, 8, .10);
+      --pad: clamp(16px, 1.6vw, 26px);
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: clamp(14px, 1.65vw, 24px);
+      background: #dbf2d2 url('img/fon.jpg') center / cover no-repeat fixed;
+      font: 18px/1.4 Arial, sans-serif;
+      color: var(--ink);
+    }
+    h1, h2, p, figure, ul { margin: 0; }
+    h1, h2 { font-weight: 900; line-height: 1.1; letter-spacing: -.02em; text-wrap: balance; }
+    h1 { font-size: clamp(36px, 3.3vw, 44px); }
+    h2 { font-size: 28px; }
+    p { text-wrap: pretty; }
+    button {
+      font: inherit;
+      color: inherit;
+      border: var(--border);
+      background: #fffdf7;
+      cursor: pointer;
+      border-radius: 14px;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: background .18s, box-shadow .18s, transform .18s;
+    }
+    button:disabled { cursor: default; }
+    button:focus-visible { outline: 3px solid #825207; outline-offset: 3px; }
+    [tabindex="-1"]:focus { outline: none; }
+    button:enabled:active { transform: translateY(1px); }
+    svg { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .page { max-width: 1440px; margin: auto; }
+    .panel, .topbar, dialog {
+      border: var(--border);
+      border-radius: 24px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+    .topbar, .tools, .actions { display: flex; align-items: center; gap: 12px; }
+    .topbar { justify-content: space-between; padding: 16px var(--pad); margin-bottom: 14px; }
+    .tools { flex: none; gap: 10px; }
+    .icon, #progress { display: grid; place-items: center; padding: 0; flex: none; }
+    .icon, #progress { height: 48px; box-shadow: 0 4px 12px #56380910; background-color: #fffdf7; }
+    .icon { width: 48px; }
+    #soundBtn[aria-pressed="true"] .mute, #soundBtn[aria-pressed="false"] .wave { display: none; }
+    #soundBtn[aria-pressed="false"] { color: var(--muted); }
+    #progress { border: var(--border); padding: 0 16px; border-radius: 40px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .gold, .secondary { min-height: 48px; padding: 12px 21px; font-weight: 800; line-height: 1.25; }
+    .gold { border-color: #c38b1f; background: linear-gradient(#dfad45, #c78d24); box-shadow: 0 6px 15px #b078192c; }
+    .secondary { background: #fff; }
+    .actions { flex-wrap: wrap; margin-top: 23px; }
+    #answers { display: grid; gap: 11px; }
+    .option {
+      display: flex; align-items: center; gap: 14px; text-align: left; width: 100%; padding: 11px 16px;
+      font-size: clamp(18px, 1.44vw, 22px); line-height: 1.23; background: white; border-radius: 16px;
+    }
+    .option .text { text-wrap: pretty; }
+    .letter { width: 38px; aspect-ratio: 1; font-weight: 900; background: #fff4d9; color: #77500e; font-size: .9em; border: 1px solid #ead09c; }
+    .mark { margin-left: auto; font-weight: 900; font-size: 1.25em; }
+    .mark:empty { display: none; }
+    .correct, #feedback.good { color: #285f3c; background: #e9f6e6; border-color: #a0c69e; }
+    .wrong, #feedback.hint { color: #774b12; background: #fff0ce; border-color: #e3b65c; }
+    .correct .letter { color: white; border-color: var(--green); background: var(--green); }
+    .wrong .letter { color: white; border-color: #96601b; background: #96601b; }
+    .option:disabled:not(.correct,.wrong) { color: #756b58; background: #faf6ed; }
+    #feedback { margin-top: 14px; padding: 13px 16px; font-size: clamp(18px, 1.42vw, 23px); line-height: 1.3; border: var(--border); border-radius: 14px; scroll-margin: 15px; }
+    .nextRow { text-align: right; }
+    #next { margin-top: 14px; scroll-margin-bottom: 20px; font-size: 19px; }
+    dialog { width: min(445px, calc(100% - 24px)); padding: 26px; color: var(--ink); background: #fffcf4; }
+    dialog p { margin-top: 12px; }
+    dialog::backdrop { background: #24190677; backdrop-filter: blur(4px); }
+    #viewer { padding: 16px; width: min(94vw, 1160px); max-height: 96dvh; }
+    .viewerBar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    :root { --green: #397a4d; --gold: #d39b2d; }
+    .panel { padding: var(--pad); }
+    .topbar { padding-block: 14px; }
+    .illustration, #picture { width: 100%; height: auto; display: block; border-radius: 17px; }
+    #intro, #final { padding: clamp(20px, 2.17vw, 32px); }
+    .opening, #final, .scene {
+      display: grid;
+      grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+      gap: clamp(24px, 2.4vw, 38px);
+      align-items: center;
+    }
+    #lead, #situation {
+      font-size: clamp(19px, 1.5vw, 23px);
+      line-height: 1.43;
+    }
+    #welcome { font-size: clamp(28px, 2.24vw, 36px); line-height: 1.17; margin-top: 18px; }
+    .assignment {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      gap: 26px;
+      align-items: center;
+      padding-top: var(--pad);
+      border-top: var(--border);
+    }
+    #intro .assignment { margin-top: var(--pad); }
+    #instruction { color: var(--muted); max-width: 940px; }
+    .assignment .gold { flex: none; font-size: 20px; min-height: 54px; padding-inline: 25px; }
+    #route { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 11px; margin-bottom: 15px; }
+    #route button, .rule { display: flex; align-items: center; gap: 12px; text-align: left; line-height: 1.18; }
+    #route button {
+      padding: 11px 12px;
+      min-height: 67px;
+      font-size: clamp(15px, 1.22vw, 19px);
+      color: var(--muted);
+      background: var(--paper);
+      font-weight: 700;
+      box-shadow: 0 3px 10px #3845260e;
+    }
+    #route button:disabled { background: #fffdf4d9; }
+    .disc, .letter, #enlarge span { display: grid; place-items: center; flex: none; border-radius: 50%; }
+    .disc { width: 34px; height: 34px; color: #745922; background: #fffaf0; border: var(--border); font-weight: 800; }
+    #route [aria-current] { background: #ffefbd; border-color: #ca8f1f; color: #67440e; box-shadow: inset 0 0 0 1px #e6b857; }
+    #route [aria-current] .disc { background: #e4ad40; color: var(--ink); border-color: #ce9625; }
+    #route button.done { color: #326140; background: #e9f6e6; border-color: #9bc4a0; }
+    #route .done .disc, .rule .disc { background: var(--green); color: #fff; border-color: var(--green); }
+    #route .done[aria-current] { box-shadow: inset 0 0 0 2px #5b996b; }
+    .scene { grid-template-columns: minmax(0, 44fr) minmax(0, 56fr); align-items: start; }
+    #place, #finishTitle { font-size: clamp(28px, 2.18vw, 36px); margin-bottom: 16px; }
+    #enlarge { display: block; padding: 0; width: 100%; position: relative; border: 0; border-radius: 17px; cursor: zoom-in; }
+    #enlarge span { position: absolute; bottom: 10px; right: 10px; width: 39px; height: 39px; background: #fffdf6f2; box-shadow: 0 2px 6px #24150622; }
+    #enlarge svg { width: 21px; }
+    #situation { margin-top: 15px; }
+    #question { margin: 0 0 18px; line-height: 1.22; font-size: clamp(22px, 1.79vw, 28px); text-wrap: pretty; }
+    #feedback.good strong { display: block; margin-bottom: 3px; }
+    #feedback.good { animation: appear .24s ease-out; }
+    @keyframes appear { from { opacity: .25; transform: translateY(5px); } }
+    #final { grid-template-columns: minmax(0, 48fr) minmax(0, 52fr); }
+    #rules { display: grid; gap: 10px; }
+    .rule { background: #fff; padding: 11px 16px; font-size: clamp(18px, 1.45vw, 23px); }
+    .rule svg { width: 19px; color: var(--muted); margin-left: auto; }
+    #discussion { font-size: clamp(22px, 1.9vw, 30px); line-height: 1.2; font-weight: 900; text-wrap: balance; }
+    @media (hover: hover) {
+      .option:enabled:hover, .rule:hover, .gold:hover, .icon:hover, .secondary:hover, #route button:enabled:hover {
+        box-shadow: 0 6px 16px #67502d21; transform: translateY(-2px); border-color: #bb8d39;
+      }
+      .option:enabled:hover, .rule:hover { background: #fff4d8; }
+    }
+    @media (min-width: 961px) and (max-height: 820px) {
+      body { padding: 14px 20px; }
+      .topbar { padding-block: 10px; margin-bottom: 11px; }
+      h1 { font-size: 39px; }
+      #route { gap: 9px; margin-bottom: 11px; }
+      #route button { min-height: 55px; padding: 8px 11px; font-size: 16px; gap: 9px; }
+      #route .disc { width: 31px; height: 31px; }
+      .scene { padding: 16px 20px; gap: 24px; }
+      #place { margin-bottom: 11px; font-size: 28px; }
+      #situation { margin-top: 11px; font-size: 18px; line-height: 1.3; }
+      #question { margin-bottom: 13px; font-size: 22px; }
+      #answers { gap: 8px; }
+      .option { padding: 9px 13px; font-size: 18px; gap: 11px; }
+      .letter { width: 33px; }
+      #feedback { padding: 10px 13px; margin-top: 10px; font-size: 17px; }
+      #next { margin-top: 10px; min-height: 44px; padding-block: 9px; }
+      #final { gap: 22px 32px; }
+      .rule { padding-block: 9px; }
+    }
+    @media (max-width: 1120px) {
+      .topbar { gap: 10px; }
+      h1 { font-size: 34px; }
+      #route button { font-size: 15px; gap: 7px; padding: 8px; }
+      #route .disc { width: 29px; height: 29px; }
+      #progress { padding-inline: 12px; font-size: 16px; }
+      .assignment .gold { font-size: 18px; }
+    }
+    @media (max-width: 960px) {
+      .topbar { flex-wrap: wrap; }
+      h1 { font-size: 30px; }
+      #route { gap: 8px; }
+      #route button { flex-direction: column; justify-content: flex-start; text-align: center; padding-inline: 5px; font-size: 14px; }
+      #route .name { text-wrap: balance; }
+      .opening, #final, .scene { grid-template-columns: 1fr; gap: 19px; }
+      #intro, #final, .scene { padding: 18px; }
+      .illustration, #enlarge { max-width: 650px; margin-inline: auto; }
+      #introPicture { max-width: 826px; }
+      #welcome { margin-top: 12px; font-size: 26px; }
+      #place, #finishTitle { font-size: 27px; margin-bottom: 13px; }
+      .assignment { flex-wrap: wrap; gap: 16px; }
+      .assignment .gold { min-height: 48px; }
+      #question { font-size: 21px; margin-bottom: 13px; }
+      #situation { margin-top: 12px; }
+      #answers { gap: 9px; }
+      .option { padding: 10px 14px; }
+      .letter { width: 33px; }
+      #rules { grid-template-columns: 1fr 1fr; }
+      .rule { gap: 9px; padding: 10px; }
+    }
+    @media (max-width: 680px) {
+      body { padding: 10px; }
+      .topbar, .panel { border-radius: 18px; }
+      .topbar { padding: 12px; gap: 10px; margin-bottom: 10px; }
+      h1 { font-size: clamp(23px, 6.65vw, 30px); }
+      .tools { gap: 8px; }
+      .started .tools { width: 100%; }
+      body:not(.started) .heading { flex: 1; }
+      .icon { width: 41px; height: 41px; }
+      #progress { margin-right: auto; height: 40px; font-size: 15px; }
+      #intro, #final, .scene { padding: 13px; gap: 14px; }
+      #welcome, #finishTitle, #place { font-size: 23px; }
+      .opening { gap: 14px; }
+      .illustration, #picture, #enlarge { border-radius: 12px; }
+      .assignment { gap: 13px; padding-top: 13px; }
+      .assignment .gold, #next { width: 100%; font-size: 17px; padding-inline: 10px; }
+      #route { gap: 6px; margin-bottom: 10px; }
+      #route button { padding: 5px; flex-direction: row; min-height: 42px; justify-content: center; border-radius: 12px; }
+      #route .name { display: none; }
+      #route .disc { width: 28px; height: 28px; }
+      #enlarge span { width: 30px; height: 30px; bottom: 6px; right: 6px; }
+      #enlarge svg { width: 18px; }
+      #question { font-size: 19px; }
+      .option { gap: 9px; padding: 10px; line-height: 1.27; font-size: 17px; }
+      .letter { width: 30px; }
+      .mark { font-size: 19px; }
+      #feedback { font-size: 16px; margin-top: 10px; padding: 11px 12px; }
+      #rules { grid-template-columns: 1fr; gap: 8px; }
+      .rule { font-size: 17px; }
+      .rule .disc { width: 30px; height: 30px; }
+      #discussion { font-size: 20px; }
+      dialog { padding: 18px; }
+      dialog h2 { font-size: 22px; }
+      #viewer { padding: 12px; }
+      .actions button { flex: auto; font-size: 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    h1 { font-size:clamp(28px,2.7vw,41px); }
+    #intro,.scene,#final { gap:clamp(22px,2.15vw,36px); }
+    #intro { grid-template-columns:minmax(0,53fr) minmax(0,47fr); }
+    #introPicture { width:100%; }
+    .label { display:flex; align-items:center; gap:8px; width:fit-content; color:#7a5015; font-weight:700; font-size:clamp(16px,1.22vw,19px); line-height:1.2; }
+    .label svg { width:21px; height:21px; flex:none; }
+    .brief .label { background:#fff0ce; padding:9px 15px; border:1px solid #e8c987; border-radius:30px; }
+    #welcome { font-size:clamp(32px,3vw,46px); line-height:1.12; }
+    #lead { font-size:clamp(20px,1.66vw,26px); margin:18px 0 25px; }
+    #start { padding:15px 25px; font-size:clamp(19px,1.55vw,24px); }
+    .scene { grid-template-columns:minmax(0,43fr) minmax(0,57fr); align-items:center; }
+    .story,.questionBox,.ruleBody,.summary { min-width:0; }
+    #picture { height:clamp(220px,30vh,355px); object-fit:cover; object-position:50% 52%; }
+    #picture[src$="01.webp"] { object-position:50% 79%; }
+    #picture[src$="02.webp"] { object-position:50% 21%; }
+    #picture[src$="03.webp"] { object-position:50% 25%; }
+    #picture[src$="04.webp"] { object-position:50% 32%; }
+    #picture[src$="05.webp"] { object-position:50% 5%; }
+    #enlarge { background:#ebd9b7; }
+    #enlarge span { background:#fffdf9f5; }
+    .reading { margin-top:17px; }
+    #sourceTitle,#largeTitle { margin:7px 0 9px; font-size:clamp(19px,1.48vw,23px); line-height:1.22; text-wrap:pretty; }
+    #source { font-size:clamp(18px,1.38vw,22px); line-height:1.37; }
+    #situation { margin:0 0 17px; border-left:4px solid #dfa736; padding:2px 0 2px 16px; }
+    .solved .option:not(.correct) { display:none; }
+    #feedback { line-height:1.34; }
+    #feedback.good strong { font-size:1.05em; }
+    #discuss { display:grid; grid-template-columns:minmax(0,1fr) 22px; align-items:center; text-align:left; width:100%; padding:13px 16px; margin-top:14px; gap:5px 12px; font-size:clamp(18px,1.37vw,22px); line-height:1.28; background:#fff4d8; border-color:#e2c47e; font-weight:700; }
+    #discuss svg { grid-area:1/2/3/3; color:var(--muted); width:21px; }
+    #discuss .label { font-size:.88em; }
+    #route .name { min-width:0; overflow-wrap:anywhere; hyphens:auto; }
+    .rule { width:100%; padding:8px 13px 8px 9px; gap:14px; }
+    .rule img { width:clamp(55px,4.35vw,72px); aspect-ratio:1; border-radius:11px; object-fit:cover; flex:none; }
+    .ruleBody { display:grid; gap:4px; }
+    .ruleBody strong { font-size:clamp(18px,1.43vw,23px); }
+    .ruleBody span { font-size:clamp(15px,1.24vw,19px); color:var(--muted); }
+    .rule svg { flex:none; }
+    #rules { gap:9px; }
+    #final { grid-template-columns:minmax(0,48fr) minmax(0,52fr); }
+    #discussion { font-size:clamp(20px,1.67vw,27px); }
+    .finishButtons { display:flex; gap:10px; flex:none; }
+    .finishButtons .gold,.finishButtons .secondary { min-height:50px; padding:11px 18px; font-size:clamp(17px,1.38vw,21px); }
+    #viewer,#seminar { padding:clamp(18px,2vw,32px); width:min(94vw,1200px); max-height:94dvh; overflow:auto; overscroll-behavior:contain; }
+    .viewerBar { gap:15px; border-bottom:var(--border); padding-bottom:14px; margin-bottom:18px; }
+    #viewerTitle { font-size:clamp(24px,2.3vw,36px); }
+    .expanded,.talkBody { display:grid; grid-template-columns:minmax(0,40fr) minmax(0,60fr); gap:clamp(20px,2.6vw,40px); align-items:center; }
+    #largePicture,#talkPicture { display:block; width:auto; max-width:100%; height:auto; max-height:calc(89dvh - 105px); border-radius:15px; margin:auto; }
+    #largeKind,#talkIndex { font-size:clamp(17px,1.47vw,24px); }
+    #largeTitle { font-size:clamp(23px,2vw,32px); margin-top:12px; }
+    #largeSource,#largeContext,#talkContext { font-size:clamp(21px,1.78vw,30px); line-height:1.38; }
+    #largeContext { padding:14px 18px; background:#fff2cf; border-radius:14px; margin-top:18px; }
+    #talkPicture { max-height:calc(85dvh - 180px); }
+    #talkTopic { margin:0 0 16px; font-weight:700; color:#326640; font-size:clamp(21px,1.65vw,27px); }
+    #talkTitle { line-height:1.15; font-size:clamp(29px,2.7vw,44px); text-wrap:pretty; }
+    #reminder { margin-top:20px; }
+    #reminder summary { font-size:clamp(18px,1.46vw,23px); cursor:pointer; padding:12px 0; color:#795219; font-weight:700; }
+    #talkContext { margin:0; }
+    #talkControls { display:flex; align-items:center; justify-content:space-between; gap:10px; border-top:var(--border); margin-top:20px; padding-top:16px; }
+    #talkControls button:disabled { opacity:.55; background:#f6efdb; box-shadow:none; border-color:#dfce9e; }
+    @media (hover:hover) {
+      #discuss:hover,#enlarge:hover { box-shadow:0 5px 13px #654f1620; filter:brightness(1.02); }
+      #reminder summary:hover { text-decoration:underline; }
+    }
+    @media (min-width:961px) and (max-height:820px) {
+      body { padding-block:12px; }
+      #intro,#final { padding:19px 22px; }
+      #route button { font-size:clamp(14px,1.14vw,17px); padding:7px 9px; }
+      #picture { height:clamp(180px,29vh,235px); }
+      #situation { margin-bottom:13px; font-size:18px; }
+      .reading { margin-top:12px; }
+      #sourceTitle { margin:5px 0 6px; font-size:19px; line-height:1.18; }
+      #source { font-size:18px; line-height:1.29; }
+      #discuss { margin-top:10px; font-size:17px; padding:10px 13px; gap:4px 10px; }
+      .solved #situation { font-size:17px; margin-bottom:10px; }
+      #question { font-size:clamp(21px,1.64vw,24px); }
+      #rules { gap:7px; }
+      .rule { padding:7px 12px 7px 8px; }
+      .rule img { width:53px; }
+      #finishTitle { margin-bottom:13px; }
+      #finalPicture { max-width:min(100%,74vh); margin:auto; }
+    }
+    @media (min-width:961px) and (max-width:1180px) {
+      #route button { flex-direction:column; gap:5px; font-size:14px; text-align:center; }
+      #route .disc { width:26px; height:26px; }
+      .tools { gap:7px; }
+      #situation,#source { font-size:17px; }
+      #sourceTitle { font-size:18px; }
+      #sourceTitle,#place { overflow-wrap:anywhere; }
+      #place { font-size:25px; }
+      .option { font-size:17px; gap:10px; }
+      #question { font-size:21px; }
+    }
+    @media (max-width:960px) {
+      #intro,.scene,#final { grid-template-columns:minmax(0,1fr); gap:17px; }
+      .page { max-width:800px; }
+      .topbar { flex-wrap:nowrap; }
+      h1 { font-size:clamp(24px,3.2vw,30px); }
+      #route .name { display:none; }
+      #route button { min-height:45px; flex-direction:row; justify-content:center; padding:5px; }
+      #introPicture,#finalPicture { width:min(100%,500px); }
+      #lead { font-size:19px; margin:14px 0 20px; }
+      #welcome { font-size:28px; margin-top:13px; }
+      #picture { height:clamp(220px,40vw,320px); }
+      .reading { margin-top:14px; }
+      #sourceTitle { font-size:20px; }
+      #situation { margin-bottom:14px; font-size:18px; }
+      #rules { grid-template-columns:1fr; }
+      #discussion { font-size:21px; }
+      .rule { gap:12px; }
+      .expanded,.talkBody { grid-template-columns:minmax(0,36fr) minmax(0,64fr); }
+      #largeTitle { font-size:21px; }
+      #largeSource,#largeContext,#talkContext { font-size:19px; }
+      #talkTitle { font-size:26px; }
+    }
+    @media (max-width:680px) {
+      .topbar { flex-wrap:wrap; }
+      .topbar .heading { min-width:0; }
+      h1 { font-size:clamp(21px,5.7vw,27px); }
+      #intro,.scene,#final { gap:15px; padding:13px; }
+      #welcome { font-size:24px; }
+      .brief .label { font-size:15px; padding:7px 11px; }
+      #lead { font-size:17px; margin:12px 0 16px; }
+      #start { width:100%; font-size:17px; padding:13px 9px; }
+      #picture { height:clamp(185px,57vw,265px); }
+      #sourceTitle { font-size:18px; }
+      #source,#situation,#discuss { font-size:17px; }
+      #situation { padding-left:11px; }
+      #discuss { padding:11px 12px; margin-top:10px; }
+      .finishButtons { width:100%; flex-wrap:wrap; gap:8px; }
+      .finishButtons .gold,.finishButtons .secondary { flex:1 1 auto; min-height:46px; width:auto; padding:10px 11px; font-size:16px; }
+      .rule { padding:8px; gap:8px; }
+      .rule img { width:44px; }
+      .ruleBody strong { font-size:17px; overflow-wrap:anywhere; }
+      .ruleBody span { font-size:15px; }
+      #discussion { font-size:19px; }
+      .rule svg { width:16px; }
+      #viewer,#seminar { padding:14px; width:calc(100vw - 18px); border-radius:18px; max-height:95dvh; }
+      .viewerBar { padding-block:8px; margin:0 0 12px; position:sticky; top:-14px; background:#fffcf4; z-index:1; }
+      #viewerTitle { font-size:21px; }
+      .expanded,.talkBody { grid-template-columns:minmax(0,1fr); gap:15px; }
+      #talkTitle { font-size:24px; }
+      #talkTopic { margin-bottom:10px; font-size:18px; }
+      #largeKind,#talkIndex { font-size:16px; }
+      #largeTitle { margin-top:7px; font-size:19px; }
+      #largePicture,#talkPicture { max-height:32dvh; }
+      #largeSource,#largeContext,#talkContext { font-size:18px; }
+      #largeContext { padding:12px 13px; }
+      #talkControls { flex-wrap:wrap; padding:10px 0; margin-top:12px; position:sticky; bottom:-14px; background:#fffcf4; }
+      #talkControls button { flex:auto; padding:11px 12px; font-size:16px; }
+    }
+    @media (max-width:380px) {
+      .rule img { width:38px; }
+      .ruleBody strong { font-size:15px; }
+      .rule svg { width:13px; }
+      #talkTopic { font-size:17px; }
+      #talkControls button { font-size:15px; padding-inline:8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="heading">
+        <h1 id="title" tabindex="-1"></h1>
+      </div>
+      <div class="tools">
+        <span id="progress" aria-live="polite" hidden></span>
+        <button id="soundBtn" class="icon" aria-label="Выключить звук" title="Выключить звук" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+            <path class="wave" d="M16 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13"/>
+            <path class="mute" d="m16 9 6 6m0-6-6 6"/>
+          </svg>
+        </button>
+        <button id="resetBtn" class="icon" title="Начать заново" aria-label="Начать заново" hidden><img src="img/reset-icon.svg" alt="" width="24" height="24"></button>
+      </div>
+    </header>
+    <main>
+      <section id="intro" class="panel opening" aria-labelledby="welcome">
+        <img id="introPicture" class="illustration" alt="" width="1448" height="1086">
+        <div class="brief">
+          <div class="label">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18M5 4c5-4 9 4 15 0v10c-6 4-10-4-15 0"/></svg>
+            Пять этапов экспедиции
+          </div>
+          <h2 id="welcome" tabindex="-1">Как проявляется лидерство?</h2>
+          <p id="lead"></p>
+          <button class="gold" id="start"></button>
+        </div>
+      </section>
+      <section id="quiz" hidden>
+        <nav id="route" aria-label="Этапы экспедиции"></nav>
+        <div class="panel scene">
+          <div class="story">
+            <h2 id="place" tabindex="-1"></h2>
+            <button id="enlarge" aria-label="Открыть иллюстрацию и текст крупно">
+              <img id="picture" alt="">
+              <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg></span>
+            </button>
+            <div class="reading">
+              <div id="kind" class="label">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM14 3v6h5M9 13h6m-6 4h6"/></svg>
+                Пересказ документа
+              </div>
+              <h3 id="sourceTitle"></h3>
+              <p id="source"></p>
+            </div>
+          </div>
+          <div class="questionBox">
+            <p id="situation"></p>
+            <h3 id="question"></h3>
+            <div id="answers" role="group" aria-labelledby="question"></div>
+            <div id="feedback" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+            <button class="prompt" id="discuss" aria-haspopup="dialog" hidden>
+              <span class="label">Обсудите в классе</span>
+              <span id="promptText"></span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+            </button>
+            <div class="nextRow"><button id="next" class="gold" hidden></button></div>
+          </div>
+        </div>
+      </section>
+      <section class="panel" id="final" aria-labelledby="finishTitle" hidden>
+        <img id="finalPicture" class="illustration" alt="" width="1448" height="1086">
+        <div class="summary">
+          <h2 id="finishTitle" tabindex="-1"></h2>
+          <div id="rules"></div>
+        </div>
+        <div class="assignment">
+          <p id="discussion"></p>
+          <div class="finishButtons">
+            <button id="classroom" class="secondary" aria-haspopup="dialog">Обсудить</button>
+            <button id="again" class="gold">Пройти ещё раз</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <dialog id="viewer" aria-labelledby="viewerTitle">
+    <div class="viewerBar"><h2 id="viewerTitle"></h2><button class="icon" id="closeImage" aria-label="Закрыть" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
+    <div class="expanded">
+      <img id="largePicture" alt="">
+      <div>
+        <div class="label" id="largeKind">Пересказ документа</div>
+        <h3 id="largeTitle"></h3>
+        <p id="largeSource"></p>
+        <p id="largeContext"></p>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="seminar" aria-labelledby="talkTitle">
+    <div class="viewerBar">
+      <div class="label" id="talkIndex"></div>
+      <button class="icon" id="closeTalk" aria-label="Закрыть обсуждение" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+    </div>
+    <div class="talkBody">
+      <img id="talkPicture" alt="">
+      <div>
+        <p id="talkTopic"></p>
+        <h2 id="talkTitle" tabindex="-1"></h2>
+        <details id="reminder"><summary>Вспомнить эпизод</summary><p id="talkContext"></p></details>
+      </div>
+    </div>
+    <div id="talkControls">
+      <button class="secondary" id="talkPrev">← Назад</button>
+      <button class="gold" id="talkNext">Далее →</button>
+    </div>
+  </dialog>
+  <dialog id="resetDialog" aria-labelledby="resetTitle" aria-describedby="resetText">
+    <h2 id="resetTitle">Начать заново?</h2>
+    <p id="resetText">Все ответы будут сброшены.</p>
+    <div class="actions">
+      <button class="secondary" id="cancelReset" autofocus>Отмена</button>
+      <button class="gold" id="confirmReset">Начать заново</button>
+    </div>
+  </dialog>
+  <script>
+  (() => {
+    'use strict';
+    const data = {
+  "title": "Экспедиция «По следам Ерофея Хабарова»",
+  "start": {
+    "heading": "По следам Ерофея Хабарова",
+    "text": "Источники о походах Е. П. Хабарова помогают увидеть, как принимались решения в условиях неизвестности. Изучите сведения, определите, какое качество или проблема лидерства проявились, и обсудите последствия.",
+    "img": "img/start.webp",
+    "imgAlt": "Отряд с вьючной лошадью на холме над широкой рекой на рассвете",
+    "button": "Начать экспедицию"
+  },
+  "slides": [
+    {
+      "title": "Снаряжение экспедиции",
+      "icon": "img/01.webp",
+      "sourceTitle": "Отписка якутского воеводы Д. Францбекова от 26 мая 1650 г.",
+      "source": "В документе описываются отправление Е. П. Хабарова в Даурскую землю, набор около 70 человек и снабжение экспедиции.",
+      "context": "После серьёзных жизненных трудностей Е. П. Хабаров организует новый поход, собирает людей и участвует в обеспечении экспедиции.",
+      "question": "Какое качество наиболее точно характеризует организацию и привлечение ресурсов для рискованного дела?",
+      "options": [
+        "Любознательность.",
+        "Предприимчивость и инициатива.",
+        "Осторожность как отказ от риска.",
+        "Стремление избегать ответственности."
+      ],
+      "correct": 1,
+      "hints": [
+        "Интерес к новому краю был, но здесь речь о другом: кто подготовил дело и привлёк людей и ресурсы?",
+        null,
+        "Рискованный поход — это не отказ от риска. Пересмотрите вариант.",
+        "Организатор похода, наоборот, берёт ответственность на себя. Пересмотрите вариант."
+      ],
+      "explain": "Он не ограничился интересом к новому краю: подготовил дело, привлёк людей и ресурсы. Важно отличать его вклад от помощи воеводы и не утверждать без проверки, что всё было оплачено исключительно из собственных средств.",
+      "discuss": "Какие обязательства возникают перед людьми, если вы привлекаете их к своему проекту?",
+      "quality": "Инициатива"
+    },
+    {
+      "title": "Наблюдение в пустом городке",
+      "icon": "img/02.webp",
+      "sourceTitle": "Отписка Д. Францбекова от 26 мая 1650 г.",
+      "source": "Сообщается о покинутых даурских городках, башнях, рвах и тайниках к воде.",
+      "context": "Отряд оказался в местах, которые были родным домом для местных жителей. Описание фиксирует особенности укреплений и устройства поселений.",
+      "question": "Что показывает внимание к этим деталям?",
+      "options": [
+        "Наблюдательность и фиксацию сведений.",
+        "Отказ от исследования.",
+        "Уверенность, что чужой опыт не нужен.",
+        "Готовность действовать без информации."
+      ],
+      "correct": 0,
+      "hints": [
+        null,
+        "Подробное описание — это как раз исследование. Пересмотрите вариант.",
+        "Описывая чужие укрепления, автор изучает чужой опыт. Пересмотрите вариант.",
+        "Сбор сведений — противоположность действиям вслепую. Пересмотрите вариант."
+      ],
+      "explain": "Наблюдение превращается в знания, когда сведения фиксируют, проверяют и передают другим. Важно учитывать, с какой целью составлен документ и чья точка зрения в нём отсутствует.",
+      "discuss": "Каких сведений о жизни местных жителей в этом описании может не хватать?",
+      "quality": "Наблюдательность"
+    },
+    {
+      "title": "Возможности местности",
+      "icon": "img/03.webp",
+      "sourceTitle": "Из отписки Е. П. Хабарова",
+      "source": "Земли Приамурья описываются как пригодные для земледелия, скотоводства и рыбной ловли; речь идёт об обеспечении людей хлебом.",
+      "context": "Для дальнейшего существования отряда важно не только выполнить ближайшую задачу, но и продумать снабжение.",
+      "question": "Какое качество проявляется в поиске долгосрочного решения?",
+      "options": [
+        "Исполнительность без оценки последствий.",
+        "Упрямство.",
+        "Предусмотрительность.",
+        "Стремление получить признание любой ценой."
+      ],
+      "correct": 2,
+      "hints": [
+        "Здесь, наоборот, оцениваются последствия и будущие потребности. Пересмотрите вариант.",
+        "Упрямство — это нежелание менять решение. Здесь же ищут новое решение. Пересмотрите вариант.",
+        null,
+        "Речь идёт о снабжении людей, а не о признании. Пересмотрите вариант."
+      ],
+      "explain": "Предусмотрительность — способность видеть последствия и заранее учитывать потребности людей. Из этого фрагмента нельзя уверенно заключать, что Е. П. Хабаров нарушил конкретный приказ или планировал солеварни.",
+      "discuss": "Почему долгосрочный план должен учитывать интересы и потребности местных жителей?",
+      "quality": "Предусмотрительность"
+    },
+    {
+      "title": "Цена решения",
+      "icon": "img/04.webp",
+      "sourceTitle": "Исторический контекст",
+      "source": "Походы Е. П. Хабарова сопровождались конфликтами с местным населением и захватом поселений.",
+      "context": "Руководитель принимает жёсткое решение, которое ведёт к тяжёлым последствиям для других людей.",
+      "question": "Какой вывод о лидерстве наиболее обоснован?",
+      "options": [
+        "Любой достигнутый результат оправдывает средства.",
+        "Жёсткое решение само по себе доказывает милосердие.",
+        "При оценке решения нужно учитывать не только цель, но и средства, последствия и права других людей.",
+        "Если уговоры не сработали, принуждение всегда предпочтительнее."
+      ],
+      "correct": 2,
+      "hints": [
+        "Результат не отменяет ответственности за то, какой ценой он достигнут. Пересмотрите вариант.",
+        "Жёсткость и милосердие — разные вещи. Пересмотрите вариант.",
+        null,
+        "Слово «всегда» здесь неверно: принуждение ведёт к тяжёлым последствиям для людей. Пересмотрите вариант."
+      ],
+      "explain": "Решительность не освобождает от ответственности за последствия. Сегодня устойчивое лидерство связано с уважением, диалогом и поиском решений, не унижающих других.",
+      "discuss": "Почему важно не переносить методы XVII века на современные отношения в команде?",
+      "quality": "Ответственность за последствия"
+    },
+    {
+      "title": "Лидер и его команда",
+      "icon": "img/05.webp",
+      "sourceTitle": "Челобитная С. В. Полякова и его спутников о поведении Е. П. Хабарова на Амуре в 1650–1653 гг.",
+      "source": "Участники похода обратились к представителю царя с жалобой на действия Е. П. Хабарова.",
+      "context": "В 1652 г. произошёл раскол отряда; в 1653 г. была подана челобитная. Это свидетельство позиции участников, которое нужно сопоставлять с другими источниками.",
+      "question": "Что этот документ помогает понять о лидерстве?",
+      "options": [
+        "Несогласие участников всегда доказывает их неправоту.",
+        "Руководителю важно слышать команду и отвечать за последствия решений.",
+        "Документ сам по себе даёт исчерпывающую оценку всей деятельности Е. П. Хабарова.",
+        "Успех руководителя делает мнение команды неважным."
+      ],
+      "correct": 1,
+      "hints": [
+        "Несогласие — повод разобраться в причинах, а не доказательство неправоты. Пересмотрите вариант.",
+        null,
+        "Один документ — это позиция одной стороны; его нужно сопоставлять с другими. Пересмотрите вариант.",
+        "Без доверия команды даже успешный руководитель теряет опору. Пересмотрите вариант."
+      ],
+      "explain": "Жалоба показывает наличие серьёзного конфликта и необходимость изучить его причины. Лидерство требует доверия, умения услышать возражения и ответственности.",
+      "discuss": "Как можно заметить разногласие в команде до того, как оно перерастёт в конфликт?",
+      "quality": "Умение слышать команду"
+    }
+  ],
+  "final": {
+    "heading": "Итоги экспедиции",
+    "img": "img/final.webp",
+    "imgAlt": "Карта, компас и путевой дневник на скале над рекой на закате",
+    "question": "Что отличает человека, который первым начинает дело, от ответственного лидера?"
+  }
+};
+    const soundFiles = {"touch":"matching_touch","correct":"goodAnswer","wrong":"badAnswer","finish":"right"};
+    // House short-word list from «Правда или миф».
+    const shortWordSpace = /(?<=^|[\s(«„“"])(а|и|но|в|во|к|ко|с|со|у|о|об|обо|на|по|за|из|изо|от|ото|до|под|над|при|про|для|без|не)[ \t\u00a0]+(?=\S)/giu;
+    const legalNumberSpace = /(?<=^|[\s(«„“"])(стать(?:я|и|ю|е|ёй|ей|ям|ях)|част(?:ь|и|ью|ей|ях)|ст\.|ч\.|№|§)[ \t\u00a0]+(?=\d)/giu;
+    const yearSpace = /(\d{4})[ \t\u00a0]+(?=год(?:а|у|ом|е)?(?![а-яё])|г\.)/giu;
+
+    function typograph(text) {
+      return String(text ?? '')
+        .replace(/([А-ЯЁ]\.) +(?=[А-ЯЁ])/gu, '$1\u00a0')
+        .replace(/(\d+|XVII) +(?=мая|гг?\.|века|курс|человек)/gu, '$1\u00a0')
+        .replace(shortWordSpace, '$1\u00a0')
+        .replace(legalNumberSpace, '$1\u00a0')
+        .replace(yearSpace, '$1\u00a0')
+        .replace(/[ \t\u00a0]+—(?=[ \t\u00a0])/gu, '\u00a0—');
+    }
+
+    function applyTypography(root) {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        if (node.parentElement?.closest('script, style, textarea, pre, code, svg')) continue;
+        const formatted = typograph(node.data);
+        if (formatted !== node.data) node.data = formatted;
+      }
+    }
+    const fireworksMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    let fireworksLayer = null;
+    let fireworksTimer;
+
+    function stopFireworks() {
+      clearTimeout(fireworksTimer);
+      if (!fireworksLayer) return;
+      fireworksLayer.getAnimations({subtree: true}).forEach(animation => animation.cancel());
+      fireworksLayer.remove();
+      fireworksLayer = null;
+    }
+
+    function startFireworks() {
+      stopFireworks();
+      if (document.hidden || fireworksMotion.matches) return;
+
+      const layer = document.createElement('div');
+      layer.id = 'fireworks';
+      layer.setAttribute('aria-hidden', 'true');
+      Object.assign(layer.style, {
+        position: 'fixed', inset: '0', zIndex: '5', pointerEvents: 'none', overflow: 'hidden'
+      });
+      document.body.append(layer);
+      fireworksLayer = layer;
+
+      // The matching games use eight round sparks and a different vivid hue for each burst.
+      const rays = ['0 -3.2em', '2.26em -2.26em', '3.2em 0', '2.26em 2.26em',
+        '0 3.2em', '-2.26em 2.26em', '-3.2em 0', '-2.26em -2.26em']
+        .map(offset => offset + ' 0 currentColor').join(', ');
+      const colors = ['#f1465c', '#0099dc', '#f09205', '#9354e5', '#00ac78', '#e93c9c', '#1874ee'];
+      const columns = innerWidth < 650 ? 3 : 5;
+      const rows = 3;
+      const waves = 5, interval = 640, duration = 1020, stagger = 60;
+
+      for (let wave = 0; wave < waves; wave++) {
+        for (let cell = 0; cell < rows * columns; cell++) {
+          const row = Math.floor(cell / columns), column = cell % columns;
+          const x = (column + .28 + Math.random() * .44) * 100 / columns;
+          const y = (row + .24 + Math.random() * .52) * 100 / rows;
+          const spark = document.createElement('span');
+          spark.className = 'firework';
+          Object.assign(spark.style, {
+            position: 'absolute', left: x + '%', top: y + '%', opacity: '0',
+            width: '1em', height: '1em', fontSize: 'clamp(6px, calc(4px + .45vw), 12px)',
+            borderRadius: '50%', color: colors[(cell * 3 + wave * 2) % colors.length],
+            boxShadow: rays
+          });
+          layer.append(spark);
+          const angle = Math.round(Math.random() * 45);
+          const shape = size => 'translate(-50%, -50%) rotate(' + angle + 'deg) scale(' + size + ')';
+          const delay = wave * interval + (column + row) % 3 * stagger;
+          spark.animate([
+            {opacity: .94, transform: shape(.55)},
+            {opacity: 1, transform: shape(1.23), offset: .34},
+            {opacity: .82, transform: shape(1.53), offset: .64},
+            {opacity: 0, transform: shape(1.9)}
+          ], {duration, delay, easing: 'ease-out'});
+        }
+      }
+      fireworksTimer = setTimeout(stopFireworks, (waves - 1) * interval + 2 * stagger + duration);
+    }
+
+    fireworksMotion.addEventListener('change', event => { if (event.matches) stopFireworks(); });
+    const $ = id => document.getElementById(id);
+    const write = (id, value) => { $(id).textContent = typograph(value); };
+    const slides = data.slides;
+    const total = slides.length;
+    const key = 'rov-khabarov-1011-v1';
+    const letters = ['А', 'Б', 'В', 'Г'];
+    const sound = {};
+    for (const [name, file] of Object.entries(soundFiles)) {
+      const audio = new Audio('sound/' + file + '.mp3');
+      audio.preload = 'auto';
+      audio.volume = name === 'finish' ? .45 : .72;
+      sound[name] = audio;
+    }
+
+    function silence() {
+      for (const audio of Object.values(sound)) audio.pause();
+    }
+    function cue(name) {
+      silence();
+      if (!state.sound || document.hidden) return;
+      sound[name].currentTime = 0;
+      sound[name].play().catch(() => {});
+    }
+    function stopEffects() {
+      silence();
+      stopFireworks();
+    }
+
+    function answerOrder(place, mix) {
+      const order = place.options.map((_, id) => id);
+      if (mix) {
+        for (let i = order.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [order[i], order[j]] = [order[j], order[i]];
+        }
+      }
+      return order;
+    }
+
+    // A situation is solved when its correct answer appears in its own list of attempts.
+    function fresh(soundOn = true, repeat = false) {
+      return {
+        at: repeat ? 0 : -1, sound: soundOn, celebrated: false,
+        order: slides.map(place => answerOrder(place, repeat)),
+        attempts: slides.map(() => [])
+      };
+    }
+    function completed(run = state) {
+      const index = slides.findIndex((place, i) => !run.attempts[i].includes(place.correct));
+      return index < 0 ? total : index;
+    }
+    function validIds(list, place) {
+      return Array.isArray(list) && new Set(list).size === list.length &&
+        list.every(id => Number.isInteger(id) && id >= 0 && id < place.options.length);
+    }
+    function restore() {
+      try {
+        const run = JSON.parse(localStorage.getItem(key));
+        if (!run || !Number.isInteger(run.at) || run.at < -1 || run.at > total ||
+            !Array.isArray(run.attempts) || run.attempts.length !== total ||
+            !Array.isArray(run.order) || run.order.length !== total ||
+            !slides.every((place, i) => validIds(run.attempts[i], place) &&
+              validIds(run.order[i], place) && run.order[i].length === place.options.length)) return fresh();
+        const done = completed(run);
+        if (run.at < 0) return fresh(run.sound !== false);
+        run.at = Math.min(run.at, done);
+        run.sound = run.sound !== false;
+        run.celebrated = done === total && run.celebrated === true;
+        return run;
+      } catch { return fresh(); }
+    }
+    let state = restore();
+    function save() {
+      try { localStorage.setItem(key, JSON.stringify(state)); } catch {}
+    }
+    function syncSound() {
+      const label = state.sound ? 'Выключить звук' : 'Включить звук';
+      $('soundBtn').title = label;
+      $('soundBtn').setAttribute('aria-label', label);
+      $('soundBtn').setAttribute('aria-pressed', String(state.sound));
+    }
+
+    const alts = [
+      'Припасы, карта и компас на берегу реки',
+      'Деревянные постройки и башня на берегу',
+      'Участники похода склонились над картой местности',
+      'Отряд тянет лодку у заснеженного берега',
+      'Участники похода разговаривают у костра'
+    ];
+    function viewImage(item) {
+      $('largePicture').src = item.icon;
+      $('largePicture').alt = alts[state.at];
+      write('viewerTitle',item.title);
+      $('largeKind').hidden = item.sourceTitle === 'Исторический контекст';
+      write('largeTitle',item.sourceTitle);
+      write('largeSource',item.source);
+      write('largeContext',item.context);
+      $('viewer').showModal();
+      $('viewer').scrollTop=0;
+    }
+    let talking=0;
+    function talk(index) {
+      const count=completed();
+      const last=count===total?total:count-1;
+      if(index<0||index>last||count===0)return;
+      stopEffects();
+      talking=index;
+      const isLast=index===total, slide=slides[index];
+      write('talkIndex',isLast?'Итоговый вопрос':'Обсуждение · Этап '+(index+1)+' из '+total);
+      write('talkTopic',isLast?data.final.heading:slide.quality);
+      write('talkTitle',isLast?data.final.question:slide.discuss);
+      $('talkPicture').src=isLast?data.final.img:slide.icon;
+      $('talkPicture').alt=isLast?data.final.imgAlt:alts[index];
+      $('reminder').open=false;
+      $('reminder').hidden=isLast;
+      write('talkContext',isLast?'':slide.context);
+      $('talkControls').hidden=last===0;
+      $('talkPrev').disabled=index===0;
+      $('talkNext').disabled=index===last;
+      write('talkNext',index===total-1?'Итоговый вопрос →':'Далее →');
+      if(!$('seminar').open)$('seminar').showModal();
+      $('seminar').scrollTop=0;
+      $('talkTitle').focus({preventScroll:true});
+    }
+    $('discuss').onclick=()=>talk(state.at);
+    $('classroom').onclick=()=>talk(0);
+    $('talkPrev').onclick=()=>talk(talking-1);
+    $('talkNext').onclick=()=>talk(talking+1);
+    $('closeTalk').onclick=()=>$('seminar').close();
+    $('seminar').onkeydown=event=>{
+      if(event.altKey||event.metaKey||event.ctrlKey)return;
+      if(event.key==='ArrowRight')talk(talking+1);
+      if(event.key==='ArrowLeft')talk(talking-1);
+    };
+    function buildQualities() {
+      slides.forEach((item, i) => {
+        const pin = document.createElement('button');
+        pin.dataset.index = i;
+        pin.innerHTML = '<span class="disc" aria-hidden="true"></span><span class="name"></span>';
+        pin.title = item.title;
+        pin.addEventListener('click', () => {
+          if (state.at === i || i > completed()) return;
+          go(i);
+          cue('touch');
+        });
+        $('route').append(pin);
+
+        const rule = document.createElement('button');
+        rule.className = 'rule';
+        rule.dataset.index = i;
+        rule.innerHTML = '<img alt=""><span class="ruleBody"><strong></strong><span></span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
+        rule.firstElementChild.src = item.icon;
+        rule.querySelector('.ruleBody span').textContent=typograph(item.title);
+        rule.querySelector('strong').textContent = typograph(item.quality);
+        rule.title = item.title;
+        rule.setAttribute('aria-label', item.quality + '. Вспомнить эпизод «' + item.title + '»');
+        rule.addEventListener('click', () => { go(i); cue('touch'); });
+        $('rules').append(rule);
+      });
+    }
+    function progress() {
+      const done = completed();
+      const counter = state.at === total ? 'Открыто ' + done : 'Этап ' + (state.at + 1);
+      write('progress', counter + ' из ' + total);
+      Array.from($('route').children).forEach((pin, i) => {
+        const item = slides[i];
+        pin.classList.toggle('done', i < done);
+        pin.disabled = i > done;
+        pin.firstElementChild.textContent = i < done ? '✓' : i + 1;
+        pin.lastElementChild.textContent = typograph(i < done ? item.quality : item.title);
+        if (i === state.at) pin.setAttribute('aria-current', 'step');
+        else pin.removeAttribute('aria-current');
+        const label = i < done ? '. Открыто качество «' + item.quality + '»' : '';
+        pin.setAttribute('aria-label', 'Этап ' + (i + 1) + '. ' + item.title + label);
+      });
+    }
+    function paintAnswer() {
+      const item = slides[state.at];
+      const attempts = state.attempts[state.at];
+      const solved = state.at < completed();
+      const last = attempts.at(-1);
+      for (const button of $('answers').children) {
+        const id = Number(button.dataset.id);
+        const right = solved && item.correct === id;
+        const wrong = !right && attempts.includes(id);
+        button.disabled = wrong || solved;
+        button.classList.toggle('correct', right);
+        button.classList.toggle('wrong', wrong);
+        button.querySelector('.mark').textContent = right ? '✓' : wrong ? '×' : '';
+        button.setAttribute('aria-label', button.querySelector('.letter').textContent + '. ' +
+          item.options[id] + (right ? ' Верно.' : wrong ? ' Неверно.' : ''));
+      }
+      const box = $('feedback');
+      box.hidden = last === undefined;
+      box.className = solved ? 'good' : 'hint';
+      box.replaceChildren();
+      if (!box.hidden) {
+        const title = document.createElement('strong');
+        title.textContent = solved ? typograph('Верно! ' + item.quality + '.') : 'Не совсем так.';
+        box.append(title, ' ' + typograph(solved ? item.explain : item.hints[last]));
+      }
+      $('discuss').hidden = $('next').hidden = !solved;
+      $('quiz').classList.toggle('solved',solved);
+      if (solved) {
+        let label = state.at + 1 === completed() ? 'Следующий этап' : 'Продолжить';
+        if (completed() === total) label = 'К итогам';
+        write('next', label + ' →');
+      }
+      progress();
+    }
+    function pick(id, keyboard) {
+      if (state.at !== completed() || state.at >= total) return;
+      const attempts = state.attempts[state.at];
+      if (attempts.includes(id)) return;
+      attempts.push(id);
+      save();
+      const correct = id === slides[state.at].correct;
+      paintAnswer();
+      cue(correct ? 'correct' : 'wrong');
+      if (keyboard || correct) {
+        const target = correct ? $('next') : $('answers').querySelector('button:enabled');
+        target.focus({preventScroll: true});
+      }
+      const bottom = correct ? $('next') : $('feedback');
+      if (bottom.getBoundingClientRect().bottom > innerHeight - 8) {
+        bottom.scrollIntoView({block: 'nearest', behavior: fireworksMotion.matches ? 'instant' : 'smooth'});
+      }
+    }
+    function showQuestion() {
+      const item = slides[state.at];
+      $('picture').src = item.icon;
+      $('picture').alt = alts[state.at];
+      write('place', item.title);
+      $('kind').hidden = item.sourceTitle === 'Исторический контекст';
+      write('sourceTitle',item.sourceTitle);
+      write('source',item.source);
+      write('promptText',item.discuss);
+      write('situation', item.context);
+      write('question', item.question);
+      $('answers').replaceChildren();
+      state.order[state.at].forEach((id, position) => {
+        const button = document.createElement('button');
+        button.className = 'option';
+        button.dataset.id = id;
+        button.innerHTML = '<span class="letter"></span><span class="text"></span><span class="mark" aria-hidden="true"></span>';
+        button.querySelector('.letter').textContent = letters[position];
+        button.querySelector('.text').textContent = typograph(item.options[id]);
+        button.addEventListener('click', event => pick(id, event.detail === 0));
+        $('answers').append(button);
+      });
+      paintAnswer();
+    }
+    function render(moveFocus = true) {
+      const intro = state.at === -1;
+      const final = state.at === total;
+      $('intro').hidden = !intro;
+      $('quiz').hidden = intro || final;
+      $('final').hidden = !final;
+      $('progress').hidden = $('resetBtn').hidden = intro;
+      document.body.classList.toggle('started', !intro);
+      syncSound();
+      if (intro || final) progress();
+      else showQuestion();
+      if (moveFocus) {
+        const head = intro ? 'welcome' : final ? 'finishTitle' : 'place';
+        $(head).focus({preventScroll: true});
+      }
+      window.scrollTo(0, 0);
+    }
+    function go(at) {
+      if (at < 0 || at > completed()) return;
+      stopEffects();
+      state.at = at;
+      save();
+      render();
+    }
+    function reset(repeat) {
+      stopEffects();
+      state = fresh(state.sound, repeat);
+      save();
+      render();
+      cue('touch');
+    }
+
+    write('title', data.title);
+
+    write('lead',data.start.text);
+    write('start', data.start.button + ' →');
+    write('finishTitle', data.final.heading);
+    write('discussion', data.final.question);
+    for (const [id, item] of [['introPicture', data.start], ['finalPicture', data.final]]) {
+      $(id).src = item.img;
+      $(id).alt = item.imgAlt;
+    }
+    buildQualities();
+    applyTypography($('resetDialog'));
+    applyTypography($('again'));
+    $('start').onclick = () => { go(0); cue('touch'); };
+    $('next').onclick = () => {
+      const done = completed();
+      if (state.at < 0 || state.at >= done) return;
+      const celebrate = done === total && !state.celebrated;
+      if (celebrate) state.celebrated = true;
+      go(done);
+      if (celebrate) {
+        cue('finish');
+        startFireworks();
+      } else if (done !== total) cue('touch');
+    };
+    $('again').onclick = () => reset(true);
+    $('soundBtn').onclick = () => {
+      state.sound = !state.sound;
+      syncSound();
+      save();
+      cue('touch');
+    };
+    $('resetBtn').onclick = () => { stopEffects(); $('resetDialog').showModal(); };
+    $('cancelReset').onclick = () => $('resetDialog').close();
+    $('confirmReset').onclick = () => { $('resetDialog').close(); reset(false); };
+    $('enlarge').onclick = () => viewImage(slides[state.at]);
+    $('closeImage').onclick = () => $('viewer').close();
+    for (const dlg of document.querySelectorAll('dialog')) dlg.onclick=e=>{
+      if(e.target!==dlg)return;
+      const r=dlg.getBoundingClientRect();
+      if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close();
+    };
+    document.addEventListener('keydown', e => {
+      if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault();
+    });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stopEffects(); });
+    window.addEventListener('pagehide', stopEffects);
+    render(false);
+  })();
+  </script>
+</body>
+</html>
