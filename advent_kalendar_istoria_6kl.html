@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Новогодний адвент-календарь — История, 6 класс</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Segoe UI', 'Verdana', sans-serif;
+    background: linear-gradient(180deg, #0b1d3a 0%, #14285a 55%, #1d3a72 100%);
+    min-height:100vh; color:#fff; overflow-x:hidden; padding-bottom:60px;
+  }
+  canvas#snow { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:1; }
+  .wrap { position:relative; z-index:2; max-width:1100px; margin:0 auto; padding:30px 16px; }
+  .garland { display:flex; justify-content:center; gap:14px; margin-bottom:10px; }
+  .bulb { width:16px; height:16px; border-radius:50%; animation: glow 1.6s infinite alternate; }
+  .b1{background:#ffd24d;} .b2{background:#ff5f6d;} .b3{background:#7ef29d;} .b4{background:#6fc3ff;} .b5{background:#d48cff;}
+  .bulb:nth-child(2n){animation-delay:.4s} .bulb:nth-child(3n){animation-delay:.8s}
+  @keyframes glow { from{box-shadow:0 0 4px currentColor; opacity:.75; transform:scale(.9);} to{box-shadow:0 0 18px currentColor; opacity:1; transform:scale(1.15);} }
+  header { text-align:center; margin-bottom:8px; }
+  h1 { font-size:2em; text-shadow:0 0 18px rgba(255,210,77,.55); letter-spacing:1px; }
+  h1 .gold { color:#ffd24d; }
+  .subtitle { margin-top:8px; font-size:1.05em; color:#cfe0ff; }
+  .badge { display:inline-block; margin-top:10px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.25); padding:6px 16px; border-radius:20px; font-size:.9em; }
+  .hint { text-align:center; color:#9fb8e8; font-size:.9em; margin:14px 0 26px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px; }
+  .door {
+    position:relative; height:130px; border-radius:14px; cursor:pointer; overflow:hidden;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+    transition:transform .2s; box-shadow:0 6px 16px rgba(0,0,0,.35);
+    border:2px solid rgba(255,255,255,.35);
+  }
+  .door:hover { transform:translateY(-5px) scale(1.03); }
+  .daynum { font-size:2em; font-weight:bold; }
+  .dlabel { font-size:.72em; margin-top:6px; padding:0 6px; line-height:1.25; }
+  .d-lesson { background:linear-gradient(145deg,#c62828,#e53935); }
+  .d-new    { background:linear-gradient(145deg,#1565c0,#1e88e5); }
+  .d-fun    { background:linear-gradient(145deg,#2e7d32,#43a047); }
+  .d-start  { background:linear-gradient(145deg,#b8860b,#ffd24d); color:#3a2b00; }
+  .d-final  { background:linear-gradient(145deg,#6a1b9a,#9c4dcc); }
+  .d-rest   { background:linear-gradient(145deg,#37474f,#546e7a); }
+  .d-open { border-color:#ffd24d; box-shadow:0 0 22px rgba(255,210,77,.65); }
+  .tick { position:absolute; top:6px; right:8px; font-size:1.1em; opacity:0; transition:opacity .3s; }
+  .door.opened .tick { opacity:1; }
+  .panel {
+    display:none; margin-top:16px; background:rgba(255,255,255,.97); color:#222;
+    border-radius:16px; padding:22px 24px; box-shadow:0 10px 30px rgba(0,0,0,.45);
+    animation:pop .35s ease;
+  }
+  @keyframes pop { from{transform:scale(.92); opacity:0;} to{transform:scale(1); opacity:1;} }
+  .panel h3 { color:#b71c1c; margin-bottom:10px; font-size:1.15em; }
+  .panel p { margin:8px 0; line-height:1.5; }
+  .panel .hw { background:#fff8e1; border-left:5px solid #ffb300; padding:10px 14px; border-radius:8px; margin-top:10px; }
+  .panel .hw b { color:#e65100; }
+  .panel .fact { background:#e8f5e9; border-left:5px solid #43a047; padding:10px 14px; border-radius:8px; margin-top:10px; }
+  .panel .fact b { color:#1b5e20; }
+  .closebtn { margin-top:14px; background:#1565c0; color:#fff; border:none; padding:8px 18px; border-radius:8px; cursor:pointer; font-size:.95em; }
+  .closebtn:hover { background:#0d47a1; }
+  footer { text-align:center; margin-top:36px; color:#9fb8e8; font-size:.85em; }
+  .confetti { position:fixed; width:10px; height:10px; z-index:50; pointer-events:none; animation:fall 2.5s linear forwards; }
+  @keyframes fall { to { transform:translateY(105vh) rotate(720deg); opacity:.2; } }
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="wrap">
+  <div class="garland">
+    <div class="bulb b1"></div><div class="bulb b2"></div><div class="bulb b3"></div><div class="bulb b4"></div><div class="bulb b5"></div>
+    <div class="bulb b2"></div><div class="bulb b1"></div><div class="bulb b5"></div><div class="bulb b3"></div><div class="bulb b4"></div>
+    <div class="bulb b1"></div><div class="bulb b2"></div><div class="bulb b3"></div><div class="bulb b4"></div><div class="bulb b5"></div>
+  </div>
+  <header>
+    <h1>🎄 Новогодний <span class="gold">адвент-календарь</span> 🎄</h1>
+    <div class="subtitle">История · 6 класс · 14–30 декабря</div>
+    <div class="badge">❄ Открывай по одному окошку каждый день ❄</div>
+  </header>
+  <p class="hint">Нажми на окошко — внутри тема урока, домашнее задание или новогодний сюрприз!</p>
+  <div class="grid" id="grid"></div>
+  <footer>С наступающим Новым годом! Пусть каждый день приблизит победу над контрольными ❄</footer>
+</div>
+
+<div class="panel" id="panel"><div id="panelBody"></div><button class="closebtn" onclick="closePanel()">Закрыть ✕</button></div>
+
+<script>
+const days = [
+ {d:'14', t:'Старт!', c:'d-start', title:'🎄 Календарь открыт!',
+  body:'<p>Привет, юные историки! 🎅</p><p>С сегодняшнего дня и до 30 декабря каждый день — новое окошко: тема урока, домашнее задание или исторический сюрприз.</p><p class="fact"><b>Знаешь ли ты?</b> Новогодние традиции тоже имеют историю: ёлку в России впервые нарядили при Петре I в 1700 году — по его же указу Новый год стали отмечать 1 января!</p>'},
+ {d:'15', t:'Повторение: Великое переселение народов. Государство Русь', c:'d-lesson', title:'📖 Урок повторения и обобщения — 15 декабря',
+  body:'<p><b>Тема:</b> «Великое переселение народов на территории современной России. Государство Русь».</p><p>Сегодня повторяем весь раздел: племена и их расселение, соседи славян, призвание варягов, первые князья, походы и договоры Руси.</p><p class="hw"><b>Домашнее задание:</b> повторить материал раздела.</p>'},
+ {d:'16', t:'Встреча с Рязанским училищем!', c:'d-fun', title:'🎓 Особенный день — 16 декабря',
+  body:'<p>Сегодня в 12:00 — профориентационная встреча!</p><p><b>Гвардии подполковник Попов Андрей Сергеевич</b>, доцент кафедры безопасности инфокоммуникационных систем специального назначения, познакомит вас с легендарным Рязанским гвардейским десантным училищем имени генерала армии В. Ф. Маргелова.</p><p class="fact"><b>Совет:</b> приходите с вопросами! А чтобы задать умный вопрос — перечитайте нашу книгу об училище 😉</p>'},
+ {d:'17', t:'Урок контроля', c:'d-lesson', title:'✍️ Урок контроля — 17 декабря',
+  body:'<p><b>Тема:</b> «Великое переселение народов на территории современной России. Государство Русь».</p><p>Сегодня контрольная работа по пройденному разделу. Спокойно, вы всё повторили 15-го! ✊</p><p class="fact"><b>На заметку:</b> не забудь ручку и внимательное чтение вопросов. Удачи!</p>'},
+ {d:'18', t:'Политическая раздробленность Руси', c:'d-new', title:'📖 Новый урок — 18 декабря',
+  body:'<p><b>Тема:</b> Политическая раздробленность Руси.</p><p>Русь велика — но теперь у неё много центров власти. Почему единое государство распалось на самостоятельные земли? Сегодня разберёмся.</p><p class="hw"><b>Домашнее задание:</b> прочитать параграф по теме; выучить причины раздробленности.</p>'},
+ {d:'19', t:'Сюрприз', c:'d-fun', title:'❄ Знаешь ли ты?',
+  body:'<p class="fact"><b>Исторический факт:</b> слово «князь» пришло к славянам из скандинавских языков — от «конунг». А «дружина» означает просто «товарищество»: дружинники были товарищами князя на войне и на пиру.</p><p>Отдыхай, готовься ко вторнику — нас ждёт Владимиро-Суздальская земля! 🎿</p>'},
+ {d:'20', t:'Воскресенье — выходной', c:'d-rest', title:'☕ Тихое воскресенье',
+  body:'<p>Сегодня новых тем нет — отдыхай, гуляй, пей чай с печеньем 🍪</p><p class="fact"><b>Развлекись:</b> попробуй вспомнить с закрытыми глазами причины раздробленности Руси. Получилось без подглядывания? Ты готов к неделе!</p>'},
+ {d:'21', t:'Сюрприз', c:'d-fun', title:'❄ Загадка недели',
+  body:'<p>Я основал Москву, но не был её князем. Я носил прозвище за свою настойчивость. Кто я?</p><p class="fact"><b>Ответ:</b> Юрий Долгорукий! Свой ответ проверим на уроке 22-го 😉</p>'},
+ {d:'22', t:'Владимиро-Суздальская земля', c:'d-new', title:'📖 Новый урок — 22 декабря',
+  body:'<p><b>Тема:</b> Владимиро-Суздальская земля.</p><p>Северо-восток Руси: новые города, новые князья, будущая столица. Знакомимся с землёй, где через века родится Москва.</p><p class="hw"><b>Домашнее задание:</b> прочитать параграф по теме; ответить на вопросы.</p>'},
+ {d:'23', t:'Сюрприз', c:'d-fun', title:'❄ Знаешь ли ты?',
+  body:'<p class="fact"><b>Исторический факт:</b> Золотые ворота во Владимире построили в XII веке — и они до сих пор стоят! Это одни из немногих сохранившихся ворот Древней Руси.</p><p>Маленький отдых перед завтрашним сообщением о князе 🎇</p>'},
+ {d:'24', t:'Владимиро-Суздальская земля', c:'d-lesson', title:'📖 Урок продолжение — 24 декабря',
+  body:'<p><b>Тема:</b> Владимиро-Суздальская земля — продолжение.</p><p>Сегодня слушаем ваши рассказы: Юрий Долгорукий, Андрей Боголюбский, Всеволод Большое Гнездо… Кто из князей окажется самым интересным?</p><p class="hw"><b>Домашнее задание:</b> повторить тему; подготовить сообщение об одном из князей.</p>'},
+ {d:'25', t:'Новгородская земля', c:'d-new', title:'📖 Новый урок — 25 декабря',
+  body:'<p><b>Тема:</b> Новгородская земля.</p><p>Торговая республика на севере Руси! Здесь князя «приглашали» и могли «указать на дверь». Как управлялся Новгород без сильной княжеской власти?</p><p class="hw"><b>Домашнее задание:</b> прочитать параграф по теме; охарактеризовать устройство Новгорода.</p>'},
+ {d:'26', t:'Суббота — выходной', c:'d-rest', title:'☕ Тихая суббота',
+  body:'<p>Новых заданий нет. Занимайся любимыми делами! 🧣</p><p class="fact"><b>Развлекись:</b> расскажи семье за ужином, чем вече отличалось от княжеской власти. Проверь, смогут ли они удивиться!</p>'},
+ {d:'27', t:'Сюрприз', c:'d-fun', title:'❄ Знаешь ли ты?',
+  body:'<p class="fact"><b>Исторический факт:</b> берестяные грамоты Новгорода — письма простых горожан на коре берёзы. Их нашли более тысячи! Мальчик Онфим, живший в XIII веке, писал на бересте свои первые уроки — как ты на черновиках 😄</p>'},
+ {d:'28', t:'Сюрприз', c:'d-fun', title:'❄ Загадка выходного',
+  body:'<p>Меня называли «Господин Великим Новгород». У меня не было одной правящей династии, а главным собранием было вече на площади у Софийского собора. О какой земле речь?</p><p class="fact"><b>Ответ:</b> Новгородская земля! Проверь себя перед уроком 29-го.</p>'},
+ {d:'29', t:'Новгородская земля', c:'d-lesson', title:'📖 Урок продолжение — 29 декабря',
+  body:'<p><b>Тема:</b> Новгородская земля — продолжение.</p><p>Сегодня сравниваем: вечевой Новгород против княжеских земель. Кто был главнее — посадник или князь? И почему Новгород позже всех потерял независимость?</p><p class="hw"><b>Домашнее задание:</b> повторить тему; сравнить управление в Новгороде и княжествах.</p>'},
+ {d:'30', t:'🎉 Финиш!', c:'d-final', title:'🎊 Календарь пройден!',
+  body:'<p><b>Поздравляем!</b> Ты прошёл весь адвент-календарь: повторил раздел о Великом переселении народов и Государстве Русь, разобрался с раздробленностью, познакомился с Владимиро-Суздальской и Новгородской землями. 👏</p><p>До встречи в новом году — впереди новые загадки истории! 🎄✨</p>'}
+];
+
+const grid = document.getElementById('grid');
+days.forEach((o,i)=>{
+  const door = document.createElement('div');
+  door.className = 'door '+o.c;
+  door.innerHTML = '<span class="tick">✔</span><div class="daynum">'+o.d+'</div><div class="dlabel">'+o.t+'</div>';
+  door.onclick = ()=>openPanel(i, door);
+  grid.appendChild(door);
+});
+function openPanel(i, door){
+  document.querySelectorAll('.door').forEach(x=>x.classList.remove('active'));
+  const p = document.getElementById('panel');
+  document.getElementById('panelBody').innerHTML = days[i].title + days[i].body;
+  p.style.display='block';
+  p.scrollIntoView({behavior:'smooth', block:'nearest'});
+  door.classList.add('opened');
+  confetti();
+}
+function closePanel(){ document.getElementById('panel').style.display='none'; }
+function confetti(){
+  const colors=['#ffd24d','#ff5f6d','#7ef29d','#6fc3ff','#d48cff','#ffffff'];
+  for(let i=0;i<18;i++){
+    const c=document.createElement('div'); c.className='confetti';
+    c.style.left=(Math.random()*100)+'vw'; c.style.top='-10px';
+    c.style.background=colors[Math.floor(Math.random()*colors.length)];
+    c.style.borderRadius = Math.random()>.5?'50%':'2px';
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),2600);
+  }
+}
+// snow
+const cv=document.getElementById('snow'), cx=cv.getContext('2d');
+let W,H,flakes=[];
+function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight;}
+resize(); addEventListener('resize',resize);
+for(let i=0;i<120;i++) flakes.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*2.5+1,s:Math.random()*1+0.4,drift:Math.random()*1-0.5});
+(function draw(){
+  cx.clearRect(0,0,W,H);
+  cx.fillStyle='rgba(255,255,255,.85)';
+  flakes.forEach(f=>{
+    f.y+=f.s; f.x+=f.drift;
+    if(f.y>H){f.y=-5;f.x=Math.random()*W;}
+    if(f.x>W)f.x=0; if(f.x<0)f.x=W;
+    cx.beginPath(); cx.arc(f.x,f.y,f.r,0,6.28); cx.fill();
+  });
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
