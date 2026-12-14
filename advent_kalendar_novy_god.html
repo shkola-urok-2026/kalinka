@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Новогодний адвент-календарь · 15–31 декабря</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(180deg, #0b1035 0%, #1a2160 45%, #2a1a5e 100%);
+    min-height: 100vh; color:#fff; overflow-x:hidden; padding-bottom:60px;
+  }
+  canvas#snow { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:1; }
+  .wrap { position:relative; z-index:2; max-width:1100px; margin:0 auto; padding:30px 16px; }
+  header { text-align:center; margin-bottom:10px; }
+  .garland { display:flex; justify-content:center; gap:8px; margin-bottom:18px; }
+  .bulb { width:14px; height:14px; border-radius:50%; animation: glow 1.6s infinite; }
+  @keyframes glow { 0%,100%{ filter:brightness(1); } 50%{ filter:brightness(1.9); box-shadow:0 0 14px 4px currentColor; } }
+  h1 {
+    font-size: clamp(26px, 5vw, 46px); font-weight:900;
+    background: linear-gradient(90deg,#ffd54a,#ff7b54,#ff4d94,#ffd54a);
+    background-size:200%; -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation: shine 4s linear infinite; text-shadow:none;
+  }
+  @keyframes shine { to { background-position:200%; } }
+  .sub { color:#cfe3ff; margin-top:8px; font-size:17px; }
+  .hint { display:inline-block; margin-top:14px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.25);
+    padding:10px 18px; border-radius:30px; font-size:15px; color:#ffe9a8; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(160px,1fr)); gap:16px; margin-top:30px; }
+  .day {
+    position:relative; border-radius:18px; cursor:pointer; padding:18px 12px 14px; text-align:center;
+    border:3px solid rgba(255,255,255,.35); transition: transform .25s, box-shadow .25s;
+    box-shadow: 0 6px 18px rgba(0,0,0,.35); user-select:none; min-height:130px;
+    display:flex; flex-direction:column; justify-content:center; gap:6px;
+  }
+  .day:hover { transform: translateY(-6px) scale(1.04); box-shadow:0 10px 26px rgba(0,0,0,.5); }
+  .day .num { font-size:34px; font-weight:900; }
+  .day .lbl { font-size:13px; color:rgba(255,255,255,.9); }
+  .day .icon { font-size:30px; }
+  .d1 { background:linear-gradient(160deg,#e53935,#b71c1c); }
+  .d2 { background:linear-gradient(160deg,#1e88e5,#0d47a1); }
+  .d3 { background:linear-gradient(160deg,#43a047,#1b5e20); }
+  .d4 { background:linear-gradient(160deg,#8e24aa,#4a148c); }
+  .d5 { background:linear-gradient(160deg,#fdd835,#f9a825); color:#5d4037; }
+  .d5 .lbl { color:#5d4037; }
+  .day.opened { border-color:#ffd54a; box-shadow:0 0 22px rgba(255,213,74,.7); }
+  .day.opened::after { content:'✔'; position:absolute; top:6px; right:10px; font-size:16px; color:#ffd54a; }
+  .modal {
+    position:fixed; inset:0; background:rgba(5,8,30,.85); display:none; align-items:center; justify-content:center; z-index:10; padding:20px;
+  }
+  .modal.show { display:flex; }
+  .card {
+    background:linear-gradient(160deg,#232a6b,#151a4d); border:3px solid #ffd54a; border-radius:22px;
+    max-width:520px; width:100%; padding:28px 26px; position:relative; animation:pop .35s ease;
+  }
+  @keyframes pop { from { transform:scale(.6); opacity:0; } to { transform:scale(1); opacity:1; } }
+  .card .close { position:absolute; top:10px; right:16px; font-size:26px; cursor:pointer; color:#ffd54a; }
+  .card .cday { font-size:15px; color:#ffd54a; font-weight:700; letter-spacing:1px; }
+  .card h2 { margin:8px 0 12px; font-size:24px; }
+  .card p { line-height:1.6; color:#e8f0ff; font-size:16px; }
+  .card .task { margin-top:14px; background:rgba(255,213,74,.12); border-left:4px solid #ffd54a; padding:12px 14px; border-radius:8px; }
+  .card .task b { color:#ffd54a; }
+  .controls { text-align:center; margin-top:26px; }
+  .btn {
+    background:linear-gradient(90deg,#ff4d94,#ff7b54); color:#fff; border:none; padding:13px 26px;
+    border-radius:30px; font-size:16px; font-weight:700; cursor:pointer; margin:6px;
+    box-shadow:0 4px 14px rgba(255,77,148,.45);
+  }
+  .btn:hover { filter:brightness(1.12); }
+  footer { text-align:center; color:#9fb4e8; margin-top:40px; font-size:14px; }
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="wrap">
+  <header>
+    <div class="garland" id="garland"></div>
+    <h1>🎄 Новогодний адвент-календарь 🎄</h1>
+    <div class="sub">15 – 31 декабря · для школьников · шаг за шагом к празднику!</div>
+    <div class="hint">🧩 Открывай только сегодняшнее окошко — так интереснее! Нажми на карточку.</div>
+  </header>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="controls">
+    <button class="btn" onclick="boom()">🎉 Хлопушка!</button>
+    <button class="btn" id="musicBtn" onclick="toggleMusic()">🎵 Включить музыку</button>
+  </div>
+
+  <footer>С Новым годом! Пусть все окошки откроются, а мечты сбудутся ✨</footer>
+</div>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="card" id="card">
+    <span class="close" onclick="closeModal()">✕</span>
+    <div id="cardBody"></div>
+  </div>
+</div>
+
+<script>
+// ---------- данные дней ----------
+const days = [
+ {d:15,m:12,t:"Составь план до каникул",i:"📝",c:"d1",
+  x:"До конца года остались считанные дни — самое время навести порядок в делах. Выпиши все задания, контрольные и проекты, которые нужно сдать до каникул, и распредели их по дням.",
+  k:"Задание дня: выпиши всё, что нужно сдать до 30 декабря, и расставь по дням."},
+ {d:16,m:12,t:"Разбор долгов по учёбе",i:"📚",c:"d2",
+  x:"Проверь дневник и электронный журнал: нет ли незакрытых заданий? Каждую «долгию» лучше закрыть сейчас, чтобы каникулы были по-настоящему свободными.",
+  k:"Задание дня: закрой хотя бы одно отставшее задание."},
+ {d:17,m:12,t:"Портфель на отдыхе",i:"🎒",c:"d3",
+  x:"Учебники и тетради за первое полугодие — в порядок: подписать, сложить, проверить. В январе будет приятно начать всё с чистого листа!",
+  k:"Задание дня: разбери учебные вещи, составь список нужного на второе полугодие."},
+ {d:18,m:12,t:"Повторяем правила",i:"🧮",c:"d1",
+  x:"15 минут в день на повторение таблицы умножения, орфограмм или формул — и после каникул мозг не «перезагрузится», а заработает сразу.",
+  k:"Задание дня: 15 минут повторения любимого предмета."},
+ {d:19,m:12,t:"Читаем зимнюю книгу",i:"📖",c:"d2",
+  x:"Найди книгу с зимней атмосферой: «Ночь перед Рождеством» Гоголя, рассказы о Новом годе, приключенческая повесть. Читай по главе в день — к 31 декабря будет готов целый шедевр!",
+  k:"Задание дня: выбери и начни читать зимнюю книгу."},
+ {d:20,m:12,t:"Письмо Деду Морозу",i:"✉️",c:"d4",
+  x:"Напиши не только о подарках! Расскажи, чего достиг за год, чему научился и что хочешь сделать в новом году. Такое письмо — как план на год.",
+  k:"Задание дня: напиши письмо Деду Морозу с тремя целями на новый год."},
+ {d:21,m:12,t:"Учим стих к празднику",i:"🎭",c:"d3",
+  x:"Выбери новогодний стихотворение или поздравление и выучи его. Родители и класс будут в восторге, а память скажет спасибо.",
+  k:"Задание дня: выучи новогодний стих или поздравление."},
+ {d:22,m:12,t:"День добрых дел",i:"❤️",c:"d1",
+  x:"Сделай открытку или помоги по дому без напоминания. Настоящее волшебство — это когда делаешь добро сам.",
+  k:"Задание дня: сделай открытку для родных или помоги дома."},
+ {d:23,m:12,t:"Украшаем уголок",i:"✨",c:"d4",
+  x:"Гирлянда, снежинки, рисунки — укрась своё рабочее место. Учиться за красивым столом гораздо веселее!",
+  k:"Задание дня: укрась свой рабочий уголок."},
+ {d:24,m:12,t:"Итоги полугодия",i:"🏆",c:"d2",
+  x:"Запиши 3 свои победы за полугодие: хорошая оценка, выученное стихотворение, победа в конкурсе. Горжись собой — ты это заслужил!",
+  k:"Задание дня: напиши 3 своих достижения за полугодие."},
+ {d:25,m:12,t:"Секретный подарок",i:"🎁",c:"d3",
+  x:"Сделай подарок своими руками: рисунок, поделка, испечённое печенье. Своими руками — значит, от сердца.",
+  k:"Задание дня: сделай подарок своими руками для близких."},
+ {d:26,m:12,t:"Новогодний словарь",i:"🔤",c:"d1",
+  x:"Устрой игру: подбери по 5 слов на буквы Н, О, В, Г, О, Д, связанных с праздником и учёбой. Кто больше — тот главный эрудит праздника!",
+  k:"Задание дня: поиграй в новогодний словарь с друзьями или семьёй."},
+ {d:27,m:12,t:"Цели на новый год",i:"🚀",c:"d2",
+  x:"Запиши 5 целей на следующий год: 2 учебные, 2 для здоровья и спорта, 1 для творчества. В январе перечитай — и вперёд!",
+  k:"Задание дня: запиши 5 целей на новый год."},
+ {d:28,m:12,t:"День без гаджетов (почти!)",i:"🏃",c:"d4",
+  x:"Попробуй провести день с минимумом экранов: прогулка на снегу, настольные игры, книга. Глаза и мозг скажут спасибо.",
+  k:"Задание дня: погуляй и поиграй без телефона."},
+ {d:29,m:12,t:"Репетиция праздника",i:"🎶",c:"d3",
+  x:"Собери семейный «концерт»: песня, стих, фокус или сценка. Прогони программу заранее — 31 декабря будет блеск!",
+  k:"Задание дня: подготови номер для новогоднего концерта."},
+ {d:30,m:12,t:"Наводим красоту",i:"🧹",c:"d1",
+  x:"Наведи порядок в комнате и на столе. По поверью, как встретишь Новый год — так его и проведёшь. Встречаем в чистоте и с отличным настроением!",
+  k:"Задание дня: наведи порядок в комнате."},
+ {d:31,m:12,t:"🎉 С НОВЫМ ГОДОМ!",i:"🥳",c:"d5",
+  x:"Ты прошёл все окошки: учился, готовился, творил добро. Осталось самое приятное — нарядиться, накрыть стол, включить гирлянды и встретить Новый год! Пусть он будет ярким, а пятёрки — безупречными!",
+  k:"Финал: хлопай хлопушкой и празднуй! 🎆"}
+];
+
+// ---------- отрисовка сетки ----------
+const grid = document.getElementById('grid');
+const saved = JSON.parse(localStorage.getItem('adventOpen2026')||'[]');
+days.forEach((d,idx)=>{
+  const el=document.createElement('div');
+  el.className='day '+d.c+(saved.includes(idx)?' opened':'');
+  el.innerHTML='<div class="num">'+d.d+'</div><div class="icon">'+d.i+'</div><div class="lbl">'+d.t+'</div>';
+  el.onclick=()=>openDay(idx,el);
+  grid.appendChild(el);
+});
+
+function openDay(idx,el){
+  const d=days[idx];
+  document.getElementById('cardBody').innerHTML=
+   '<div class="cday">❄️ ОКНО №'+(idx+1)+' — '+d.d+' ДЕКАБРЯ ❄️</div>'+
+   '<h2>'+d.i+' '+d.t+'</h2><p>'+d.x+'</p>'+
+   '<div class="task"><b>✅ '+d.k+'</b></div>';
+  document.getElementById('modal').classList.add('show');
+  el.classList.add('opened');
+  const s=JSON.parse(localStorage.getItem('adventOpen2026')||'[]');
+  if(!s.includes(idx)){ s.push(idx); localStorage.setItem('adventOpen2026',JSON.stringify(s)); }
+  ding();
+  boom();
+}
+function closeModal(){ document.getElementById('modal').classList.remove('show'); }
+
+// ---------- гирлянда ----------
+const colors=['#ff4d4d','#ffd54a','#4dff88','#4dc3ff','#c24dff'];
+const g=document.getElementById('garland');
+for(let i=0;i<20;i++){ const b=document.createElement('div'); b.className='bulb'; b.style.background=colors[i%5]; b.style.color=colors[i%5]; b.style.animationDelay=(i*0.15)+'s'; g.appendChild(b); }
+
+// ---------- снег ----------
+const cv=document.getElementById('snow'), cx=cv.getContext('2d');
+let flakes=[];
+function resize(){ cv.width=innerWidth; cv.height=innerHeight; }
+resize(); addEventListener('resize',resize);
+for(let i=0;i<120;i++) flakes.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1+Math.random()*3,s:0.4+Math.random()*1.4,w:Math.random()*6.28});
+(function snowLoop(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  cx.fillStyle='rgba(255,255,255,.85)';
+  flakes.forEach(f=>{
+    f.y+=f.s; f.x+=Math.sin(f.w+=0.02)*0.6;
+    if(f.y>cv.height){ f.y=-5; f.x=Math.random()*cv.width; }
+    cx.beginPath(); cx.arc(f.x,f.y,f.r,0,6.28); cx.fill();
+  });
+  requestAnimationFrame(snowLoop);
+})();
+
+// ---------- конфетти (хлопушка) ----------
+function boom(){
+  for(let i=0;i<90;i++){
+    const c=document.createElement('div');
+    const size=6+Math.random()*8;
+    c.style.cssText='position:fixed;z-index:99;pointer-events:none;width:'+size+'px;height:'+size*0.5+'px;background:'+colors[Math.floor(Math.random()*5)]+';left:50%;top:40%;border-radius:2px;';
+    document.body.appendChild(c);
+    const ang=Math.random()*6.28, v=6+Math.random()*9;
+    let x=0,y=0,vx=Math.cos(ang)*v,vy=Math.sin(ang)*v-5,life=0;
+    (function fall(){
+      x+=vx; y+=vy; vy+=0.35; vx*=0.99; life++;
+      c.style.transform='translate('+x+'px,'+y+'px) rotate('+life*12+'deg)';
+      if(life<70) requestAnimationFrame(fall); else c.remove();
+    })();
+  }
+  ding();
+}
+
+// ---------- музыка: "В лесу родилась ёлочка" на Web Audio ----------
+let actx=null, musicOn=false, musicTimer=null;
+const melody=[[392,.5],[392,.5],[494,1],[440,.5],[440,.5],[494,1],[587,.5],[587,.5],[494,.5],[440,.5],[392,1]];
+function toggleMusic(){
+  if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)();
+  if(musicOn){
+    clearTimeout(musicTimer); musicOn=false;
+    document.getElementById('musicBtn').textContent='🎵 Включить музыку';
+    return;
+  }
+  musicOn=true; document.getElementById('musicBtn').textContent='🔇 Выключить музыку';
+  playMelody(0);
+}
+function playMelody(i){
+  if(!musicOn) return;
+  if(i>=melody.length){ musicTimer=setTimeout(()=>playMelody(0),1200); return; }
+  const [f,dur]=melody[i], o=actx.createOscillator(), gn=actx.createGain();
+  o.type='triangle'; o.frequency.value=f;
+  gn.gain.setValueAtTime(0.12,actx.currentTime);
+  gn.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+dur);
+  o.connect(gn); gn.connect(actx.destination);
+  o.start(); o.stop(actx.currentTime+dur);
+  musicTimer=setTimeout(()=>playMelody(i+1),dur*1000);
+}
+function ding(){
+  if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)();
+  const o=actx.createOscillator(), gn=actx.createGain();
+  o.type='sine'; o.frequency.setValueAtTime(880,actx.currentTime);
+  o.frequency.exponentialRampToValueAtTime(1760,actx.currentTime+0.15);
+  gn.gain.setValueAtTime(0.15,actx.currentTime);
+  gn.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+0.4);
+  o.connect(gn); gn.connect(actx.destination); o.start(); o.stop(actx.currentTime+0.4);
+}
+</script>
+</body>
+</html>
