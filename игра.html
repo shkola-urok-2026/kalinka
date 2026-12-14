@@ -1,0 +1,933 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#dbf2d2">
+  <title>Диагностика командных качеств</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #2f2417;
+      --muted: #6f5a34;
+      --border: 1px solid rgba(201, 178, 122, .53);
+      --paper: rgba(255, 251, 240, .95);
+      --shadow: 0 12px 32px rgba(65, 40, 8, .10);
+      --pad: clamp(16px, 1.6vw, 26px);
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: clamp(14px, 1.65vw, 24px);
+      background: #dbf2d2 url('img/fon.jpg') center / cover no-repeat fixed;
+      font: 18px/1.4 Arial, sans-serif;
+      color: var(--ink);
+    }
+    h1, h2, p, figure, ul { margin: 0; }
+    h1, h2 { font-weight: 900; line-height: 1.1; letter-spacing: -.02em; text-wrap: balance; }
+    h1 { font-size: clamp(36px, 3.3vw, 44px); }
+    h2 { font-size: 28px; }
+    p { text-wrap: pretty; }
+    button {
+      font: inherit;
+      color: inherit;
+      border: var(--border);
+      background: #fffdf7;
+      cursor: pointer;
+      border-radius: 14px;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: background .18s, box-shadow .18s, transform .18s;
+    }
+    button:disabled { cursor: default; }
+    button:focus-visible { outline: 3px solid #825207; outline-offset: 3px; }
+    [tabindex="-1"]:focus { outline: none; }
+    button:enabled:active { transform: translateY(1px); }
+    svg { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .page { max-width: 1440px; margin: auto; }
+    .panel, .topbar, dialog {
+      border: var(--border);
+      border-radius: 24px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+    .topbar, .tools, .actions { display: flex; align-items: center; gap: 12px; }
+    .topbar { justify-content: space-between; padding: 16px var(--pad); margin-bottom: 14px; }
+    .tools { flex: none; gap: 10px; }
+    .icon, #progress { display: grid; place-items: center; padding: 0; flex: none; }
+    .icon, #progress { height: 48px; box-shadow: 0 4px 12px #56380910; background-color: #fffdf7; }
+    .icon { width: 48px; }
+    #soundBtn[aria-pressed="true"] .mute, #soundBtn[aria-pressed="false"] .wave { display: none; }
+    #soundBtn[aria-pressed="false"] { color: var(--muted); }
+    #progress { border: var(--border); padding: 0 16px; border-radius: 40px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .gold, .secondary { min-height: 48px; padding: 12px 21px; font-weight: 800; line-height: 1.25; }
+    .gold { border-color: #c38b1f; background: linear-gradient(#dfad45, #c78d24); box-shadow: 0 6px 15px #b078192c; }
+    .secondary { background: #fff; }
+    .actions { flex-wrap: wrap; margin-top: 23px; }
+    dialog { width: min(445px, calc(100% - 24px)); padding: 26px; color: var(--ink); background: #fffcf4; }
+    dialog p { margin-top: 12px; }
+    dialog::backdrop { background: #24190677; backdrop-filter: blur(4px); }
+
+    :root { --gap:clamp(12px,1.1vw,18px); --green:#306b46; }
+    body { padding-block:clamp(12px,1.7vh,24px); }
+    .topbar { padding-block:13px; margin-bottom:var(--gap); }
+    .panel { padding:var(--pad); }
+    .spread { display:grid; grid-template-columns:minmax(0,47fr) minmax(0,53fr); gap:var(--pad) clamp(24px,2.4vw,36px); align-items:center; }
+    .art { width:100%; display:block; height:auto; border-radius:17px; }
+    h2 { font-size:clamp(29px,2.55vw,39px); line-height:1.12; }
+    h3 { font-size:clamp(21px,1.7vw,27px); line-height:1.23; margin:0; text-wrap:balance; }
+    #lead,#message { font-size:clamp(19px,1.55vw,24px); margin:14px 0 21px; }
+    #legend,#summary { display:grid; gap:13px; }
+    .definition,.summaryRow,.reviewBar { display:flex; align-items:center; gap:16px; }
+    .definition img,.summaryRow img,.reviewBar img { width:clamp(60px,5vw,78px); height:auto; aspect-ratio:1; object-fit:contain; flex:none; }
+    .definition b,.summaryRow b { font-size:clamp(20px,1.63vw,25px); }
+    .definition p,.summaryRow small,#suggestion,#note { color:var(--muted); font-size:clamp(17px,1.31vw,21px); line-height:1.35; }
+    .definition p,.summaryRow small { display:block; margin-top:3px; }
+    .foot { grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; gap:30px; border-top:var(--border); padding-top:var(--pad); }
+    .foot .gold { min-width:194px; min-height:55px; font-size:clamp(19px,1.5vw,23px); flex:none; }
+    #rack { position:sticky; top:7px; z-index:2; border-radius:20px; }
+    #groups,#pool { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--gap); }
+    .group { position:relative; border:2px solid #dfcb98; border-radius:20px; padding:13px 15px; background:#fffaf0; box-shadow:0 6px 16px #67440913; display:flex; flex-direction:column; transition:background .15s, border-color .15s; }
+    .target { flex:1; border:none; display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:14px; padding:0; width:100%; background:transparent; text-align:left; }
+    .target img { width:clamp(76px,6.8vw,102px); aspect-ratio:1; object-fit:contain; }
+    .groupCopy b { font-weight:900; font-size:clamp(19px,1.53vw,24px); line-height:1.14; }
+    .description { display:block; margin-top:5px; color:var(--muted); font-size:clamp(15px,1.17vw,18px); line-height:1.25; text-wrap:pretty; }
+    .count,.slot,.grip b,.number { font-weight:800; font-variant-numeric:tabular-nums; }
+    .count { position:absolute; left:15px; bottom:13px; width:clamp(76px,6.8vw,102px); height:33px; display:grid; place-items:center; font-size:16px; color:var(--muted); }
+    .slots { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; padding-left:calc(clamp(76px,6.8vw,102px) + 14px); margin-top:10px; cursor:pointer; }
+    .slot { height:33px; border:1.5px dashed #cdb785; background:#fffdf9; border-radius:10px; display:grid; place-items:center; padding:0; font-size:16px; }
+    .placed { background:#e2f2de; border:1px solid #93bc8d; color:#245d39; white-space:nowrap; }
+    .group.full { border-color:#94be8c; background:#f4faeb; }
+    .full .count { color:var(--green); }
+    .picking .group,.dragging .group { border-color:#daa137; border-style:dashed; }
+    .group.miss { background:#fff0d3; }
+    .group.over { background:#ffe9a7; border-style:solid; border-color:#ac740d; box-shadow:0 0 0 3px #ffd36488; }
+    #feedback { display:flex; align-items:center; gap:15px; margin-top:var(--gap); padding:11px 18px; border:var(--border); background:#fffbf0; border-radius:16px; min-height:56px; box-shadow:0 4px 12px #4428070a; font-size:clamp(17px,1.33vw,20px); line-height:1.28; }
+    #feedback b { color:#745015; flex:none; }
+    #feedback.good { background:#eef9e9; border-color:#92bc8b; }
+    #feedback.good b,#lastWhy,.why { color:var(--green); }
+    #feedback.error,#feedback.active { background:#fff2cf; border-color:#ddb45d; }
+    #tray { margin-top:var(--gap); padding:clamp(13px,1.25vw,19px); }
+    #pool { gap:clamp(9px,.87vw,14px); }
+    .card { position:relative; display:flex; align-items:center; padding:12px 14px 12px 10px; gap:12px; text-align:left; line-height:1.3; font-size:clamp(17px,1.27vw,20px); min-height:94px; background:white; box-shadow:0 3px 8px #604d2110; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; scroll-margin-top:290px; }
+    .grip { display:flex; align-items:center; flex-direction:column; flex:none; gap:8px; padding:5px 2px; touch-action:none; }
+    .grip b,.number { background:#fff2d6; color:#785117; border:1px solid #ebcf96; border-radius:50%; width:30px; height:30px; font-size:16px; display:grid; place-items:center; }
+    .dots { display:block; height:11px; width:18px; background:radial-gradient(circle,#ab976d 1.5px,transparent 1.8px) 0 0 / 6px 6px; }
+    .card[aria-pressed=true] { border-color:#bf8011; box-shadow:inset 0 0 0 1.5px #dfaa44,0 4px 12px #5f441313; background:#fff0c4; }
+    .card[aria-pressed=true] .grip b { background:#f2c155; border-color:#d29522; color:var(--ink); }
+    .card.moving { opacity:.4; }
+    .dragging,.dragging * { cursor:grabbing!important; user-select:none; }
+    .ghost { position:fixed; z-index:10; pointer-events:none; background:#fff5d5; border:2px solid #cf9327; border-radius:14px; padding:14px 18px; width:min(385px,85vw); line-height:1.28; font-size:clamp(16px,1.36vw,20px); box-shadow:0 12px 32px #4e391c38; transform:rotate(-1.5deg); }
+    #complete { display:flex; gap:26px; align-items:center; padding:10px; }
+    #complete h2 { font-size:clamp(24px,2vw,32px); }
+    #lastAction { margin-block:14px 7px; font-size:clamp(19px,1.6vw,24px); }
+    #lastWhy { font-size:clamp(18px,1.42vw,22px); font-weight:700; }
+    #finish { flex:none; min-width:170px; margin-left:auto; font-size:20px; }
+    .summaryRow { background:white; padding:9px 16px; text-align:left; }
+    .summaryRow img { width:clamp(55px,4.6vw,72px); }
+    .summaryRow svg { flex:none; margin-left:auto; color:var(--muted); }
+    #week,#suggestion { margin-top:9px; }
+    #week { display:flex; align-items:center; gap:14px; }
+    #weekText { line-height:1.3; border-left:4px solid #dda33f; padding-left:13px; font-size:clamp(17px,1.3vw,21px); }
+    #clearWeek { padding:8px 13px; font-size:16px; min-height:42px; flex:none; }
+    #review { padding:0; width:min(780px,95vw); max-height:92dvh; overflow:hidden; }
+    #review[open] { display:flex; flex-direction:column; }
+    .reviewBar { padding:15px 20px; border-bottom:var(--border); }
+    #reviewArt { width:56px; }
+    #reviewTitle { font-size:clamp(24px,2.2vw,33px); }
+    #closeReview { margin-left:auto; }
+    #reviewBody { padding:18px 22px 22px; overflow:auto; overscroll-behavior:contain; }
+    #reviewDesc { margin:0 0 16px; font-size:clamp(17px,1.38vw,21px); color:var(--muted); }
+    .example { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px 16px; border:var(--border); border-radius:15px; background:white; padding:15px 17px; }
+    .example+.example { margin-top:12px; }
+    .example.highlight { border-color:#d19930; background:#fff4d8; }
+    .number { width:auto; height:auto; border:none; border-radius:0; background:none; display:block; }
+    .statement,.why { grid-column:1/-1; margin:0; font-size:clamp(17px,1.34vw,21px); line-height:1.32; }
+    .why { font-weight:700; font-size:clamp(16px,1.21vw,19px); }
+    .weekPick { grid-column:2; grid-row:1; padding:8px 13px; font-size:16px; font-weight:bold; background:#fff0c8; border-color:#dbb05a; color:#63420d; }
+    .weekPick[aria-pressed=true] { background:#e2f2de; color:#245d39; border-color:#93bc8d; }
+    @media (hover:hover) {
+      .card:hover,.gold:hover,.icon:hover,.secondary:hover,.summaryRow:hover,.weekPick:hover,.placed:hover { transform:translateY(-2px); border-color:#c2923f; box-shadow:0 4px 14px #5638091a; }
+      .group:hover { border-color:#cf9e3e; }
+      .picking .group:hover,.summaryRow:hover { background:#fff4d6; }
+    }
+    @media (min-width:961px) and (max-height:820px) {
+      :root { --gap:11px; --pad:19px; }
+      body { padding:12px 20px; }
+      .topbar { padding-block:10px; }
+      h1 { font-size:clamp(34px,3vw,40px); }
+      .group { padding:10px 13px; }
+      .target { gap:12px; }
+      .target img,.count { width:76px; }
+      .count { left:13px; bottom:10px; height:30px; }
+      .slots { margin-top:8px; padding-left:88px; }
+      .slot { height:30px; }
+      #feedback { padding-block:9px; min-height:49px; }
+      #tray { padding:13px; }
+      #pool { gap:10px; }
+      .card { min-height:88px; line-height:1.23; padding:10px 13px 10px 8px; gap:10px; }
+      #summary,#legend { gap:11px; }
+      .definition img { width:60px; }
+      .spread .art { max-width:min(100%,78vh); margin:auto; }
+      #lead,#message { margin:12px 0 16px; }
+      .foot .gold { min-height:50px; }
+    }
+    @media (max-width:1120px) {
+      .group { padding:10px; }
+      .target { gap:9px; }
+      .target img,.count { width:62px; }
+      .slots { padding-left:71px; }
+      .count { left:10px; bottom:10px; }
+      .groupCopy b { font-size:18px; }
+      .description { font-size:14px; }
+      .card { padding-inline:8px; gap:8px; font-size:16px; }
+      #progress { padding-inline:12px; font-size:16px; }
+      .grip b { width:26px; height:26px; font-size:15px; }
+      .foot { gap:18px; }
+    }
+    @media (max-width:960px) {
+      :root { --gap:10px; }
+      h1 { font-size:30px; }
+      .topbar { padding-block:12px; }
+      .tools .icon { width:42px; height:42px; }
+      #progress { height:42px; }
+      .spread { grid-template-columns:1fr; gap:18px; }
+      .art { max-width:500px; margin:auto; }
+      #pool { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .card { touch-action:pan-y; }
+      .grip { padding:8px; }
+      .target { grid-template-columns:minmax(0,1fr); text-align:center; justify-items:center; gap:6px; }
+      .target img { width:55px; }
+      .slots { margin-top:8px; padding-left:0; }
+      .description { display:none; }
+      .count { left:auto; right:6px; top:6px; font-size:14px; width:43px; }
+      .slot { height:30px; font-size:14px; }
+      .foot { flex-wrap:wrap; gap:15px; }
+      #complete { flex-direction:column; align-items:stretch; gap:18px; }
+      #week { flex-wrap:wrap; }
+      #feedback { gap:10px; font-size:16px; }
+      #feedback b { flex:0 1 auto; }
+    }
+    @media (max-width:740px) {
+      body { padding:10px; font-size:16px; }
+      h1 { font-size:clamp(23px,5.75vw,30px); }
+      .topbar { gap:9px; flex-wrap:wrap; padding:12px; }
+      body:not(.started) .heading { flex:1; }
+      .tools { gap:7px; }
+      .started .tools { width:100%; }
+      .tools .icon { height:40px; width:40px; }
+      #progress { margin-right:auto; font-size:15px; height:40px; }
+      .topbar,.panel,dialog { border-radius:18px; }
+      .panel { padding:13px; }
+      .spread { grid-template-columns:minmax(0,1fr); gap:15px; }
+      h2 { font-size:24px; }
+      .art { border-radius:13px; }
+      #lead,#message { margin:12px 0 16px; font-size:17px; }
+      .definition,.summaryRow,.reviewBar { gap:10px; }
+      .definition img,.summaryRow img { width:48px; }
+      .definition b,.summaryRow b { font-size:18px; }
+      .definition p,.summaryRow small,#note,#suggestion { font-size:15px; }
+      .foot { padding-top:14px; }
+      .foot .gold,#finish { width:100%; font-size:18px; min-height:48px; }
+      #rack { top:0; border-radius:14px; background:#e8f4dc; }
+      #groups { grid-template-columns:1fr; gap:5px; }
+      .group { flex-direction:row; align-items:center; padding:5px 8px; border-radius:13px; gap:4px; min-height:51px; box-shadow:0 2px 6px #3553250a; }
+      .target { display:flex; text-align:left; gap:8px; align-items:center; min-height:38px; }
+      .target img { width:38px; }
+      .groupCopy b { font-size:clamp(15px,3.8vw,19px); }
+      .slots { margin:0; gap:4px; grid-template-columns:repeat(3,clamp(30px,8.5vw,44px)); }
+      .slot { height:32px; border-radius:9px; }
+      .placed { font-size:14px; }
+      .count { display:none; }
+      #feedback { font-size:15px; display:block; min-height:62px; margin-top:5px; padding:9px 11px; line-height:1.25; border-radius:13px; }
+      #feedback b { margin-right:6px; }
+      #feedback.good b,#feedback.active b,#feedback.error b { display:block; margin-bottom:3px; }
+      #tray { margin-top:8px; padding:9px; }
+      #pool { grid-template-columns:1fr; gap:8px; }
+      .card { font-size:17px; gap:7px; border-radius:12px; padding:11px 11px 11px 4px; line-height:1.29; min-height:74px; }
+      .grip { padding:8px; min-height:60px; justify-content:center; }
+      #complete { padding:7px; gap:14px; }
+      #complete h2 { font-size:21px; }
+      #lastAction,#lastWhy { font-size:17px; }
+      .summaryRow { padding:10px; }
+      #discussion { font-size:19px; }
+      #review { width:calc(100vw - 16px); max-height:94dvh; }
+      .reviewBar { padding:10px; }
+      #reviewTitle { font-size:clamp(18px,5.45vw,22px); }
+      #reviewArt { width:39px; }
+      #reviewBody { padding:13px; }
+      #reviewDesc { margin-bottom:12px; font-size:16px; }
+      .example { display:flex; flex-direction:column; align-items:stretch; padding:12px; gap:8px; }
+      .statement { font-size:16px; }
+      .why { font-size:15px; }
+      .weekPick { min-height:42px; margin-top:3px; }
+      #resetDialog { padding:18px; }
+      #resetDialog button { flex:auto; }
+    }
+    @media (max-width:365px) {
+      .group { padding:4px 6px; min-height:47px; }
+      .target { gap:6px; min-height:35px; }
+      .target img { width:31px; }
+      .slots { gap:3px; grid-template-columns:repeat(3,28px); }
+      .slot { font-size:13px; height:29px; }
+      #feedback { font-size:14px; }
+      .card { font-size:16px; }
+      .reviewBar { gap:7px; }
+      #reviewTitle { font-size:18px; }
+      #reviewArt { width:32px; }
+      #closeReview { width:38px; height:38px; }
+    }
+    @media (max-height:500px) and (orientation:landscape) {
+      #rack { top:0; background:#e8f4dc; }
+      #groups { grid-template-columns:repeat(3,minmax(0,1fr)); }
+      .group { flex-direction:column; padding:3px; gap:3px; }
+      .target img,.count,.description { display:none; }
+      .groupCopy b { font-size:clamp(13px,2.7vw,17px); }
+      .slots { margin:0; padding:0; }
+      #feedback { font-size:14px; min-height:36px; margin-top:3px; padding:6px 10px; }
+      #feedback.good b,#feedback.active b,#feedback.error b { display:inline; }
+      .card { scroll-margin-top:155px; }
+      .target { display:flex; align-items:center; justify-content:center; min-height:28px; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="heading">
+        <h1 id="title" tabindex="-1"></h1>
+      </div>
+      <div class="tools">
+        <span id="progress" aria-live="polite" hidden></span>
+        <button id="soundBtn" class="icon" aria-label="Выключить звук" title="Выключить звук" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+            <path class="wave" d="M16 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13"/>
+            <path class="mute" d="m16 9 6 6m0-6-6 6"/>
+          </svg>
+        </button>
+        <button id="resetBtn" class="icon" title="Начать заново" aria-label="Начать заново" hidden><img src="img/reset-icon.svg" alt="" width="24" height="24"></button>
+      </div>
+    </header>
+    <main>
+      <section id="intro" class="panel spread" aria-labelledby="welcome">
+        <img id="introArt" class="art" width="1448" height="1086" alt="Команда за общим столом обсуждает проект">
+        <div>
+          <h2 tabindex="-1" id="welcome">Что помогает команде?</h2>
+          <p id="lead"></p>
+          <div id="legend"></div>
+        </div>
+        <div class="foot">
+          <p id="note"></p>
+          <button class="gold" id="start">Начать →</button>
+        </div>
+      </section>
+      <section id="board" aria-label="Распределение действий" hidden>
+        <div id="rack">
+          <div id="groups" role="group" aria-label="Три качества команды"></div>
+          <div id="feedback" aria-live="polite" aria-atomic="true" role="status" tabindex="-1"></div>
+        </div>
+        <div id="tray" class="panel">
+          <div id="pool" role="group" aria-label="Карточки с действиями"></div>
+          <div id="complete" hidden>
+            <div>
+              <h2>Все девять карточек на своих местах</h2>
+              <p id="lastAction"></p>
+              <p id="lastWhy"></p>
+            </div>
+            <button id="finish" class="gold" hidden>К итогам →</button>
+          </div>
+        </div>
+      </section>
+      <section id="final" class="panel spread" aria-labelledby="finishTitle" hidden>
+        <img id="finalArt" class="art" width="1448" height="1086" alt="Команда у доски с планом проекта">
+        <div>
+          <h2 id="finishTitle" tabindex="-1"></h2>
+          <p id="message"></p>
+          <div id="summary" aria-label="Разбор по качествам"></div>
+        </div>
+        <div class="foot">
+          <div>
+            <h3 id="discussion"></h3>
+            <p id="suggestion">Откройте одно из качеств и выберите действие на неделю.</p>
+            <div id="week" hidden><span id="weekText"></span><button id="clearWeek" class="secondary">Убрать выбор</button></div>
+          </div>
+          <button id="again" class="gold">Пройти ещё раз</button>
+        </div>
+      </section>
+    </main>
+  </div>
+  <dialog id="review" aria-labelledby="reviewTitle">
+    <div class="reviewBar">
+      <img id="reviewArt" width="60" height="60" alt="">
+      <h2 id="reviewTitle"></h2>
+      <button id="closeReview" class="icon" autofocus aria-label="Закрыть разбор"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+    </div>
+    <div id="reviewBody">
+      <p id="reviewDesc"></p>
+      <div id="examples"></div>
+    </div>
+  </dialog>
+  <dialog id="resetDialog" aria-labelledby="resetTitle" aria-describedby="resetText">
+    <h2 id="resetTitle">Начать заново?</h2>
+    <p id="resetText">Все карточки вернутся на место, а выбор на неделю сбросится.</p>
+    <div class="actions">
+      <button class="secondary" id="cancelReset" autofocus>Отмена</button>
+      <button class="gold" id="confirmReset">Начать заново</button>
+    </div>
+  </dialog>
+  <script>
+  (() => {
+    'use strict';
+    const data = {
+  "title": "Диагностика командных качеств",
+  "start": {
+    "heading": "Диагностика командных качеств",
+    "text": "Распределите действия по трём группам. В каждой ситуации выберите качество, которое проявляется наиболее явно.",
+    "note": "Это учебное упражнение на различение трёх качеств, а не психологическая диагностика личности. Все три качества могут проявляться одновременно — выбирайте наиболее явное.",
+    "button": "Начать",
+    "img": "img/start.webp"
+  },
+  "groups": [
+    {
+      "name": "Инициатива",
+      "img": "img/initiativa.webp",
+      "desc": "Начать нужное дело или предложить идею."
+    },
+    {
+      "name": "Лидерство",
+      "img": "img/liderstvo.webp",
+      "desc": "Объединять людей, слышать команду и двигаться к общей цели."
+    },
+    {
+      "name": "Ответственность",
+      "img": "img/otvetstvennost.webp",
+      "desc": "Учитывать последствия, выполнять обязательства и признавать ошибки."
+    }
+  ],
+  "cards": [
+    {
+      "text": "Если никто не решается начать обсуждение, я задаю первый вопрос.",
+      "group": 0,
+      "why": "Первый шаг помогает начать общее дело."
+    },
+    {
+      "text": "Когда я руковожу группой (в игре, проекте), для меня важнее результат всей команды, а не моя личная слава или выгода.",
+      "group": 1,
+      "why": "Лидер ориентирует команду на общий результат."
+    },
+    {
+      "text": "Если моя идея или проект провалились, я признаю свои ошибки перед командой, а не ищу виноватых среди других.",
+      "group": 2,
+      "why": "Признание ошибок позволяет исправить последствия."
+    },
+    {
+      "text": "Я готов предложить нестандартную идею, даже если есть риск, что её не одобрят окружающие.",
+      "group": 0,
+      "why": "Инициатива — готовность предложить новое."
+    },
+    {
+      "text": "Я умею слушать критику от участников моей команды и готов менять своё решение, если они правы.",
+      "group": 1,
+      "why": "Лидер учитывает аргументы команды."
+    },
+    {
+      "text": "Принимая решение, я заранее думаю о том, как оно повлияет на других людей.",
+      "group": 2,
+      "why": "Ответственность предполагает оценку последствий."
+    },
+    {
+      "text": "Я первым берусь за новое дело, если вижу, что оно нужно команде.",
+      "group": 0,
+      "why": "Инициатива превращает идею в действие."
+    },
+    {
+      "text": "Если в группе спор, я предлагаю способ договориться и вернуться к общей цели.",
+      "group": 1,
+      "why": "Лидер помогает согласовать действия."
+    },
+    {
+      "text": "Я говорю о трудностях честно, а не скрываю их, чтобы не выглядеть хуже.",
+      "group": 2,
+      "why": "Честность позволяет вовремя исправить проблему."
+    }
+  ],
+  "wrong": "Подумайте, что здесь проявляется прежде всего.",
+  "final": {
+    "heading": "Все карточки разложены",
+    "img": "img/final.webp",
+    "text": "Инициатива помогает начать, лидерство — объединить людей, ответственность — сохранить доверие и отвечать за последствия.",
+    "question": "Какое из этих действий может помочь вашей команде уже на этой неделе?"
+  }
+};
+    const soundFiles = {"touch":"matching_touch","correct":"goodAnswer","wrong":"badAnswer","finish":"right"};
+    // House short-word list from «Правда или миф».
+    const shortWordSpace = /(?<=^|[\s(«„“"])(а|и|но|в|во|к|ко|с|со|у|о|об|обо|на|по|за|из|изо|от|ото|до|под|над|при|про|для|без|не)[ \t\u00a0]+(?=\S)/giu;
+    const legalNumberSpace = /(?<=^|[\s(«„“"])(стать(?:я|и|ю|е|ёй|ей|ям|ях)|част(?:ь|и|ью|ей|ях)|ст\.|ч\.|№|§)[ \t\u00a0]+(?=\d)/giu;
+    const yearSpace = /(\d{4})[ \t\u00a0]+(?=год(?:а|у|ом|е)?(?![а-яё])|г\.)/giu;
+
+    function typograph(text) {
+      return String(text ?? '')
+        .replace(shortWordSpace, '$1\u00a0')
+        .replace(legalNumberSpace, '$1\u00a0')
+        .replace(yearSpace, '$1\u00a0')
+        .replace(/[ \t\u00a0]+—(?=[ \t\u00a0])/gu, '\u00a0—');
+    }
+
+    function applyTypography(root) {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        if (node.parentElement?.closest('script, style, textarea, pre, code, svg')) continue;
+        const formatted = typograph(node.data);
+        if (formatted !== node.data) node.data = formatted;
+      }
+    }
+    const fireworksMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    let fireworksLayer = null;
+    let fireworksTimer;
+
+    function stopFireworks() {
+      clearTimeout(fireworksTimer);
+      if (!fireworksLayer) return;
+      fireworksLayer.getAnimations({subtree: true}).forEach(animation => animation.cancel());
+      fireworksLayer.remove();
+      fireworksLayer = null;
+    }
+
+    function startFireworks() {
+      stopFireworks();
+      if (document.hidden || fireworksMotion.matches) return;
+
+      const layer = document.createElement('div');
+      layer.id = 'fireworks';
+      layer.setAttribute('aria-hidden', 'true');
+      Object.assign(layer.style, {
+        position: 'fixed', inset: '0', zIndex: '5', pointerEvents: 'none', overflow: 'hidden'
+      });
+      document.body.append(layer);
+      fireworksLayer = layer;
+
+      // The matching games use eight round sparks and a different vivid hue for each burst.
+      const rays = ['0 -3.2em', '2.26em -2.26em', '3.2em 0', '2.26em 2.26em',
+        '0 3.2em', '-2.26em 2.26em', '-3.2em 0', '-2.26em -2.26em']
+        .map(offset => offset + ' 0 currentColor').join(', ');
+      const colors = ['#f1465c', '#0099dc', '#f09205', '#9354e5', '#00ac78', '#e93c9c', '#1874ee'];
+      const columns = innerWidth < 650 ? 3 : 5;
+      const rows = 3;
+      const waves = 5, interval = 640, duration = 1020, stagger = 60;
+
+      for (let wave = 0; wave < waves; wave++) {
+        for (let cell = 0; cell < rows * columns; cell++) {
+          const row = Math.floor(cell / columns), column = cell % columns;
+          const x = (column + .28 + Math.random() * .44) * 100 / columns;
+          const y = (row + .24 + Math.random() * .52) * 100 / rows;
+          const spark = document.createElement('span');
+          spark.className = 'firework';
+          Object.assign(spark.style, {
+            position: 'absolute', left: x + '%', top: y + '%', opacity: '0',
+            width: '1em', height: '1em', fontSize: 'clamp(6px, calc(4px + .45vw), 12px)',
+            borderRadius: '50%', color: colors[(cell * 3 + wave * 2) % colors.length],
+            boxShadow: rays
+          });
+          layer.append(spark);
+          const angle = Math.round(Math.random() * 45);
+          const shape = size => 'translate(-50%, -50%) rotate(' + angle + 'deg) scale(' + size + ')';
+          const delay = wave * interval + (column + row) % 3 * stagger;
+          spark.animate([
+            {opacity: .94, transform: shape(.55)},
+            {opacity: 1, transform: shape(1.23), offset: .34},
+            {opacity: .82, transform: shape(1.53), offset: .64},
+            {opacity: 0, transform: shape(1.9)}
+          ], {duration, delay, easing: 'ease-out'});
+        }
+      }
+      fireworksTimer = setTimeout(stopFireworks, (waves - 1) * interval + 2 * stagger + duration);
+    }
+
+    fireworksMotion.addEventListener('change', event => { if (event.matches) stopFireworks(); });
+    const $ = id => document.getElementById(id);
+    const write = (id,text) => { $(id).textContent=typograph(text); };
+    function el(tag,cls,text) {
+      const element=document.createElement(tag);
+      if(cls) element.className=cls;
+      if(text!==undefined) element.textContent=typograph(text);
+      return element;
+    }
+    const {cards,groups}=data;
+    const ids=cards.map((_,i)=>i);
+    const key='rov-team-actions-1011-v1';
+    const audio={};
+    for (const [name,file] of Object.entries(soundFiles)) {
+      const clip=new Audio('sound/'+file+'.mp3');
+      clip.preload='auto';
+      clip.volume=name==='finish' ? .45 : .72;
+      audio[name]=clip;
+    }
+    function silence(){for(const clip of Object.values(audio))clip.pause();}
+    function cue(name) {
+      silence();
+      if(!state.sound || document.hidden)return;
+      audio[name].currentTime=0;
+      audio[name].play().catch(()=>{});
+    }
+    function stopEffects(){silence();stopFireworks();}
+    function fresh(sound=true,previous=[]) {
+      const order=[...ids];
+      for(let i=order.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        [order[i],order[j]]=[order[j],order[i]];
+      }
+      if(order[0]===previous[0])order.push(order.shift());
+      return {page:'intro',order,placed:[],selected:null,wrong:null,week:null,sound};
+    }
+    function restore() {
+      const valid=list=>Array.isArray(list)&&new Set(list).size===list.length&&list.every(id=>ids.includes(id));
+      try {
+        const s=JSON.parse(localStorage.getItem(key));
+        if(!s||!['intro','board','final'].includes(s.page)||!valid(s.placed)||!valid(s.order)||
+          s.order.length!==ids.length||typeof s.sound!=='boolean'||(s.page==='final'&&s.placed.length!==ids.length)||
+          (s.page==='intro'&&s.placed.length))return fresh();
+        if(!ids.includes(s.selected)||s.placed.includes(s.selected))s.selected=null;
+        if(!Number.isInteger(s.wrong)||!groups[s.wrong]||s.selected===null||cards[s.selected].group===s.wrong)s.wrong=null;
+        if(!ids.includes(s.week)||s.page!=='final')s.week=null;
+        return s;
+      }catch{return fresh();}
+    }
+    let state=restore();
+    function save(){try{localStorage.setItem(key,JSON.stringify(state));}catch{}}
+    const complete=()=>state.placed.length===cards.length;
+    const serial=id=>state.order.indexOf(id)+1;
+    const cardName=id=>'Карточка '+serial(id);
+    const inGroup=g=>state.placed.filter(id=>cards[id].group===g);
+    const small=matchMedia('(max-width:740px)');
+    const groupIcons=groups.map(g=>{const img=new Image();img.src=g.img;img.alt='';img.draggable=false;return img;});
+    const arrow='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
+    const hints=[
+      'Что помогает начать обсуждение, когда все молчат?',
+      'Чьи интересы человек ставит на первое место?',
+      'Как человек поступает после неудачи?',
+      'Каким был первый шаг к новой идее?',
+      'Как руководитель обращается с предложениями команды?',
+      'О чём человек думает до принятия решения?',
+      'Кто решается начать дело первым?',
+      'Как участники спора снова приходят к общей цели?',
+      'Почему команде важно вовремя узнать о трудностях?'
+    ];
+    function buildGroups() {
+      groups.forEach((g,index)=>{
+        const legend=el('div','definition');
+        const text=el('div');
+        text.append(el('b','',g.name),el('p','',g.desc));
+        legend.append(groupIcons[index].cloneNode(),text);
+        $('legend').append(legend);
+        const box=el('div','group');
+        box.dataset.g=index;
+        const target=el('button','target');
+        target.dataset.g=index;
+        const label=el('span','groupCopy');
+        label.append(el('b','',g.name),el('span','description',g.desc));
+        target.append(groupIcons[index].cloneNode(),label,el('span','count'));
+        const slots=el('div','slots');
+        box.append(target,slots);
+        target.onclick=event=>{
+          if(state.selected!==null)place(state.selected,index,event.detail===0);
+          else openReview(index);
+        };
+        slots.onclick=e=>{
+          if(state.selected!==null)place(state.selected,index,e.detail===0);
+          else if(!e.target.closest('button'))openReview(index);
+        };
+        $('groups').append(box);
+        const row=el('button','summaryRow');
+        row.dataset.g=index;
+        const copy=el('span');
+        copy.append(el('b','',g.name),el('small','','Разобрать три действия'));
+        row.append(groupIcons[index].cloneNode(),copy);
+        row.insertAdjacentHTML('beforeend',arrow);
+        row.onclick=()=>openReview(index);
+        $('summary').append(row);
+      });
+    }
+    function renderGroups() {
+      const picking=state.selected!==null;
+      $('groups').classList.toggle('picking',picking);
+      for(const [g,box] of [...$('groups').children].entries()){
+        const buttons=box.querySelector('.slots'),target=box.querySelector('.target');
+        const members=inGroup(g);
+        box.classList.toggle('full',members.length===3);
+        box.classList.toggle('miss',state.wrong===g);
+        const caption=picking?'Переместить карточку '+serial(state.selected)+' в группу ':'Посмотреть группу ';
+        target.setAttribute('aria-label',caption+'«'+groups[g].name+'». Разложено '+members.length+' из 3.');
+        target.querySelector('.count').textContent=members.length+' / 3';
+        buttons.replaceChildren();
+        for(let slot=0;slot<3;slot++){
+          const id=members[slot];
+          if(id===undefined){
+            const blank=el('span','slot');
+            blank.setAttribute('aria-hidden','true');
+            buttons.append(blank);
+          }else{
+            const placed=el('button','slot placed','✓ '+serial(id));
+            placed.dataset.id=id;
+            placed.title=cards[id].text;
+            placed.tabIndex=picking?-1:0;
+            placed.setAttribute('aria-label',cardName(id)+'. '+cards[id].text);
+            placed.onclick=e=>{
+              e.stopPropagation();
+              if(state.selected!==null)place(state.selected,g,e.detail===0);
+              else openReview(g,id);
+            };
+            buttons.append(placed);
+          }
+        }
+      }
+    }
+    function syncSound(){
+      const label=state.sound?'Выключить звук':'Включить звук';
+      $('soundBtn').title=label;
+      $('soundBtn').setAttribute('aria-label',label);
+      $('soundBtn').setAttribute('aria-pressed',String(state.sound));
+    }
+    function renderFeedback() {
+      const bar=$('feedback'), id=state.selected, last=state.placed.at(-1);
+      bar.replaceChildren();
+      bar.className='';
+      if(complete()) {
+        bar.className='good';
+        bar.append(el('b','','✓ '+cardName(last)+' · '+groups[cards[last].group].name),el('span','','Нажмите на номер в группе, чтобы перечитать пояснение.'));
+      } else if(id!==null) {
+        if(state.wrong!==null) {
+          bar.className='error';
+          bar.append(el('b','','Попробуйте ещё раз.'),el('span','',hints[id]));
+        }else{
+          bar.className='active';
+          bar.append(el('b','',cardName(id)),el('span','','Выберите качество для этого действия.'));
+        }
+      } else if(last!==undefined){
+        bar.className='good';
+        bar.append(el('b','','✓ '+cardName(last)+' · '+groups[cards[last].group].name),el('span','',cards[last].why));
+      }else{
+        bar.append(el('b','','Как играть'),el('span','',small.matches?'Коснитесь карточки и выберите качество. Для перетаскивания потяните за номер.':'Перетащите карточку в группу или нажмите на карточку, а затем на качество.'));
+      }
+    }
+    function updateBoard() {
+      write('progress','Разложено '+state.placed.length+' из '+ids.length);
+      renderGroups();
+      renderFeedback();
+      for(const button of $('pool').children) {
+        const selected=Number(button.dataset.id)===state.selected;
+        button.setAttribute('aria-pressed',String(selected));
+      }
+      $('pool').hidden=complete();
+      $('complete').hidden=$('finish').hidden=!complete();
+      if(complete()) {
+        const last=state.placed.at(-1);
+        write('lastAction',cards[last].text);
+        write('lastWhy',cards[last].why);
+      }
+    }
+    function makeCard(id){
+      const button=el('button','card');
+      button.dataset.id=id;
+      const grip=el('span','grip');
+      grip.setAttribute('aria-hidden','true');
+      grip.append(el('b','',serial(id)),el('span','dots'));
+      button.append(grip,el('span','actionText',cards[id].text));
+      button.setAttribute('aria-label',cardName(id)+'. '+cards[id].text);
+      button.onpointerdown=e=>beginDrag(e,button,id);
+      button.onclick=e=>{
+        if(e.detail && suppress===button){suppress=null;return;}
+        if(state.page!=='board'||state.placed.includes(id))return;
+        state.selected=state.selected===id ? null : id;
+        state.wrong=null;
+        save();updateBoard();cue('touch');
+        if(!e.detail&&state.selected!==null)$('groups').querySelector('.target').focus();
+      };
+      return button;
+    }
+    function place(id,g,keyboard=false){
+      if(state.page!=='board'||state.placed.includes(id)||!ids.includes(id)||!groups[g])return;
+      const success=cards[id].group===g;
+      const button=$('pool').querySelector('[data-id="'+id+'"]');
+      const focusAfter=button.nextElementSibling||button.previousElementSibling;
+      if(success){
+        state.placed.push(id);state.selected=null;state.wrong=null;
+        button.remove();
+      }else{
+        state.selected=id;state.wrong=g;
+      }
+      save();updateBoard();
+      cue(success?'correct':'wrong');
+      if(!fireworksMotion.matches){
+        if(success){
+          const chip=$('groups').querySelector('.placed[data-id="'+id+'"]');
+          chip.animate([{transform:'scale(.75)',opacity:.4},{transform:'scale(1.09)'},{transform:'none',opacity:1}],{duration:340});
+        }else{
+          button.animate([{transform:'translateX(0)'},{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'translateX(0)'}],{duration:280});
+        }
+      }
+      if(complete()){
+        $('finish').focus({preventScroll:true});
+        window.scrollTo(0,0);
+      }else if(keyboard){
+        if(success&&focusAfter)focusAfter.focus();
+        else $('groups').children[g].querySelector('.target').focus();
+      }
+    }
+    let drag=null,suppress=null;
+    function beginDrag(e,button,id){
+      if(drag||!e.isPrimary||e.button!==0||state.page!=='board'||state.placed.includes(id))return;
+      suppress=null;
+      if(e.pointerType==='touch'&&!e.target.closest('.grip')&&small.matches)return;
+      drag={x:e.clientX,y:e.clientY,pid:e.pointerId,button,id,ghost:null};
+      button.setPointerCapture(e.pointerId);
+    }
+    function under(x,y){
+      if(x<0||y<0||x>=innerWidth||y>=innerHeight)return null;
+      return document.elementFromPoint(x,y)?.closest('#groups .group')||null;
+    }
+    function cleanDrag(){
+      if(!drag)return;
+      const active=drag;drag=null;
+      if(active.button.hasPointerCapture(active.pid))active.button.releasePointerCapture(active.pid);
+      active.button.classList.remove('moving');
+      active.ghost?.remove();
+      document.body.classList.remove('dragging');
+      for(const box of $('groups').children)box.classList.remove('over');
+    }
+    document.addEventListener('pointermove',e=>{
+      if(!drag||drag.pid!==e.pointerId)return;
+      if(!drag.ghost){
+        if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;
+        drag.ghost=el('div','ghost',cards[drag.id].text);
+        drag.ghost.setAttribute('aria-hidden','true');
+        document.body.append(drag.ghost);
+        document.body.classList.add('dragging');
+        drag.button.classList.add('moving');
+        cue('touch');
+      }
+      const target=under(e.clientX,e.clientY);
+      for(const box of $('groups').children)box.classList.toggle('over',box===target);
+      const ghost=drag.ghost;
+      ghost.style.left=Math.max(8,Math.min(innerWidth-ghost.offsetWidth-8,e.clientX-ghost.offsetWidth/2))+'px';
+      ghost.style.top=Math.max(7,Math.min(innerHeight-ghost.offsetHeight-7,e.clientY-ghost.offsetHeight-14))+'px';
+    });
+    document.addEventListener('pointerup',e=>{
+      if(!drag||drag.pid!==e.pointerId)return;
+      const active=drag, box=under(e.clientX,e.clientY);
+      cleanDrag();
+      if(!active.ghost)return;
+      suppress=active.button;
+      if(box)place(active.id,Number(box.dataset.g));
+    });
+    for(const name of ['pointercancel','lostpointercapture'])document.addEventListener(name,e=>{
+      if(drag?.pid===e.pointerId)cleanDrag();
+    });
+    window.addEventListener('blur',cleanDrag);
+    function openReview(g,highlight=null) {
+      stopEffects();
+      const members=inGroup(g), choosing=state.page==='final';
+      write('reviewTitle',groups[g].name);
+      write('reviewDesc',groups[g].desc);
+      $('reviewArt').src=groups[g].img;
+      const list=$('examples');
+      list.replaceChildren();
+      if(!members.length)list.append(el('p','empty','Здесь появятся действия, которые вы отнесёте к этой группе.'));
+      for(const id of members) {
+        const item=el('article','example');
+        item.dataset.id=id;
+        item.classList.toggle('highlight',highlight===id);
+        item.append(el('b','number',cardName(id)),el('p','statement',cards[id].text),el('p','why',cards[id].why));
+        if(choosing) {
+          const choice=el('button','weekPick',id===state.week?'Выбрано на неделю ✓':'Выбрать на неделю');
+          choice.dataset.id=id;
+          choice.setAttribute('aria-pressed',String(id===state.week));
+          choice.onclick=()=>{
+            state.week=id;save();renderWeek();
+            $('review').close();cue('touch');
+            $('week').scrollIntoView({block:'nearest'});
+          };
+          item.append(choice);
+        }
+        list.append(item);
+      }
+      $('review').showModal();
+      $('reviewBody').scrollTop=0;
+      if(highlight!==null)list.querySelector('.highlight')?.scrollIntoView({block:'nearest'});
+    }
+    function renderWeek(){
+      $('week').hidden=state.week===null;
+      $('suggestion').hidden=state.week!==null;
+      write('weekText',state.week===null?'':cards[state.week].text);
+    }
+    function render(focus=true){
+      const intro=state.page==='intro',board=state.page==='board';
+      $('intro').hidden=!intro;
+      $('board').hidden=!board;
+      $('final').hidden=state.page!=='final';
+      $('progress').hidden=$('resetBtn').hidden=intro;
+      document.body.classList.toggle('started',!intro);
+      syncSound();
+      if(board) {
+        $('pool').replaceChildren(...state.order.filter(id=>!state.placed.includes(id)).map(makeCard));
+        updateBoard();
+      }else if(!intro){
+        write('progress','Разложено 9 из 9');
+        renderWeek();
+      }
+      if(focus)$(intro?'welcome':board?'feedback':'finishTitle').focus({preventScroll:true});
+      window.scrollTo(0,0);
+    }
+    function restart(page){
+      cleanDrag();stopEffects();
+      state=fresh(state.sound,state.order);
+      state.page=page;
+      save();render();cue('touch');
+    }
+    write('title',data.title);
+    write('lead',data.start.text);write('note',data.start.note);
+    write('finishTitle',data.final.heading);write('message',data.final.text);write('discussion',data.final.question);
+    $('introArt').src=data.start.img;$('finalArt').src=data.final.img;
+    buildGroups();
+    applyTypography($('intro'));applyTypography($('final'));applyTypography($('resetDialog'));
+    $('start').onclick=()=>restart('board');
+    $('finish').onclick=()=>{
+      if(state.page!=='board'||!complete())return;
+      state.page='final';save();render();cue('finish');startFireworks();
+    };
+    $('clearWeek').onclick=()=>{state.week=null;save();renderWeek();cue('touch');$('summary').querySelector('button').focus({preventScroll:true});};
+    $('again').onclick=()=>restart('board');
+    $('closeReview').onclick=()=>$('review').close();
+    $('review').onclick=e=>{
+      if(e.target!==$('review'))return;
+      const r=$('review').getBoundingClientRect();
+      if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('review').close();
+    };
+    $('resetBtn').onclick=()=>{cleanDrag();stopEffects();$('resetDialog').showModal();};
+    $('confirmReset').onclick=()=>{$('resetDialog').close();restart('intro');};
+    $('cancelReset').onclick=()=>$('resetDialog').close();
+    $('soundBtn').onclick=()=>{state.sound=!state.sound;syncSound();save();cue('touch');};
+    document.addEventListener('keydown',e=>{
+      if(e.repeat&&['Enter',' '].includes(e.key))e.preventDefault();
+      if(e.key==='Escape'&&!document.querySelector('dialog[open]')){
+        if(drag){suppress=drag.button;cleanDrag();return;}
+        if(state.page==='board'&&state.selected!==null){
+          const id=state.selected;state.selected=null;state.wrong=null;save();updateBoard();
+          $('pool').querySelector('[data-id="'+id+'"]')?.focus();
+        }
+      }
+    });
+    small.addEventListener('change',()=>{if(state.page==='board')renderFeedback();});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden){cleanDrag();stopEffects();}});
+    window.addEventListener('pagehide',()=>{cleanDrag();stopEffects();});
+    render(false);
+  })();
+  </script>
+</body>
+</html>
