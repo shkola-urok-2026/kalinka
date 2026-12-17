@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Приключение чая 🍵 — интерактивный урок-книга</title>
+<style>
+  :root{
+    --tea-green:#2e7d32; --tea-light:#a5d6a7; --cream:#fff8e1;
+    --amber:#ff8f00; --deep:#1b5e20; --rose:#ad1457; --blue:#1565c0;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:'Georgia','Times New Roman',serif;
+    background:linear-gradient(135deg,#e8f5e9 0%,#fff8e1 40%,#ffe0b2 100%);
+    color:#3e2723; line-height:1.7;
+  }
+  .cover{
+    text-align:center; padding:70px 20px 60px;
+    background:linear-gradient(160deg,#2e7d32,#66bb6a 55%,#aed581);
+    color:#fff; border-radius:0 0 50% 50% / 0 0 60px 60px;
+  }
+  .cover .steam{font-size:2.2rem; animation:float 3s ease-in-out infinite;}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  .cover h1{font-size:2.8rem; margin:15px 0 10px; text-shadow:2px 3px 6px rgba(0,0,0,.3);}
+  .cover p{font-size:1.25rem; opacity:.95; max-width:640px; margin:0 auto;}
+  .cover .badge{
+    display:inline-block; margin-top:22px; padding:9px 26px; border-radius:30px;
+    background:#fff; color:#2e7d32; font-weight:bold; letter-spacing:1px;
+  }
+  nav{
+    display:flex; flex-wrap:wrap; gap:10px; justify-content:center;
+    padding:22px 16px; position:sticky; top:0; background:rgba(255,248,225,.95);
+    box-shadow:0 2px 10px rgba(0,0,0,.08); z-index:10;
+  }
+  nav a{
+    text-decoration:none; color:#1b5e20; background:#fff; border:2px solid #a5d6a7;
+    padding:7px 16px; border-radius:20px; font-weight:bold; font-size:.95rem;
+    transition:all .25s;
+  }
+  nav a:hover{background:#2e7d32; color:#fff; transform:translateY(-2px);}
+  main{max-width:900px; margin:0 auto; padding:30px 22px 80px;}
+  section{margin:46px 0; scroll-margin-top:90px;}
+  h2{
+    font-size:1.9rem; color:var(--deep); margin-bottom:20px;
+    border-left:8px solid var(--amber); padding-left:14px;
+  }
+  .card{
+    background:#fff; border-radius:18px; padding:26px 28px; margin:18px 0;
+    box-shadow:0 4px 14px rgba(46,125,50,.12); border-top:6px solid var(--tea-green);
+  }
+  .card.gold{border-top-color:var(--amber);}
+  .card.rose{border-top-color:var(--rose);}
+  .card.blue{border-top-color:var(--blue);}
+  .big{font-size:3.2rem; text-align:center; margin-bottom:8px;}
+  .funfact{
+    background:linear-gradient(120deg,#fff3e0,#ffe0b2);
+    border-left:6px solid var(--amber); padding:16px 20px; border-radius:0 14px 14px 0;
+    margin:18px 0; font-size:1.05rem;
+  }
+  .funfact b{color:#bf360c;}
+  .legend{
+    background:#f9fbe7; border:2px dashed #9ccc65; border-radius:16px;
+    padding:20px 24px; margin:16px 0;
+  }
+  .legend h3{color:#558b2f; margin-bottom:8px;}
+  blockquote{
+    font-style:italic; background:#efebe9; border-left:5px solid #8d6e63;
+    padding:14px 20px; border-radius:0 12px 12px 0; margin:16px 0;
+  }
+  table{width:100%; border-collapse:collapse; margin:16px 0; background:#fff; border-radius:12px; overflow:hidden;}
+  th{background:var(--tea-green); color:#fff; padding:12px 10px;}
+  td{padding:11px 12px; border-bottom:1px solid #e0e0e0; text-align:center;}
+  tr:nth-child(even) td{background:#f1f8e9;}
+  .types{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:16px; margin:20px 0;}
+  .type{
+    border-radius:16px; padding:20px; color:#fff; text-align:center;
+    box-shadow:0 4px 12px rgba(0,0,0,.15);
+  }
+  .type .ic{font-size:2.6rem;}
+  .type h3{margin:8px 0 6px;}
+  .t-green{background:linear-gradient(150deg,#2e7d32,#66bb6a);}
+  .t-black{background:linear-gradient(150deg,#4e342e,#795548);}
+  .t-white{background:linear-gradient(150deg,#b0bec5,#eceff1); color:#37474f;}
+  .t-yellow{background:linear-gradient(150deg,#f9a825,#ffd54f); color:#5d4037;}
+  .t-oolong{background:linear-gradient(150deg,#6d4c41,#d7ccc8); }
+  .t-puer{background:linear-gradient(150deg,#3e2723,#8d6e63);}
+  .countries{display:flex; flex-wrap:wrap; gap:12px; margin:16px 0;}
+  .country{
+    background:#fff; border:2px solid var(--tea-light); border-radius:14px;
+    padding:12px 18px; flex:1 1 260px;
+  }
+  .country b{color:var(--deep);}
+  /* Викторина */
+  .quiz{background:#fff; border-radius:18px; padding:28px; box-shadow:0 4px 16px rgba(0,0,0,.1); margin:20px 0;}
+  .q{margin-bottom:22px; padding-bottom:18px; border-bottom:1px dashed #ccc;}
+  .q h4{margin-bottom:10px; font-size:1.1rem;}
+  .opt{display:block; background:#f5f5f5; border:2px solid #e0e0e0; border-radius:10px;
+       padding:10px 16px; margin:8px 0; cursor:pointer; transition:all .2s; font-family:inherit; font-size:1rem; text-align:left; width:100%;}
+  .opt:hover{border-color:var(--amber); background:#fff8e1;}
+  .opt.right{background:#c8e6c9 !important; border-color:var(--tea-green) !important; font-weight:bold;}
+  .opt.wrong{background:#ffcdd2 !important; border-color:var(--rose) !important;}
+  .result{
+    display:none; text-align:center; font-size:1.3rem; font-weight:bold;
+    background:linear-gradient(120deg,#fff9c4,#ffecb3); border-radius:14px; padding:20px; margin-top:10px;
+  }
+  button.main{
+    background:linear-gradient(120deg,#2e7d32,#66bb6a); color:#fff; border:none;
+    padding:13px 34px; border-radius:30px; font-size:1.05rem; font-weight:bold;
+    cursor:pointer; display:block; margin:0 auto; font-family:inherit;
+  }
+  button.main:hover{transform:scale(1.04);}
+  .timer{color:var(--rose); font-size:.95rem; margin-top:14px; text-align:center;}
+  footer{text-align:center; padding:26px; color:#6d4c41; font-size:.95rem;}
+  @media(max-width:600px){.cover h1{font-size:2rem;} h2{font-size:1.5rem;}}
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="steam">🍃 🫖 🌿</div>
+  <h1>Путешествие чая</h1>
+  <p>Интерактивный урок-книга: как лист с горных холмов попал в самовар и почему весь мир варит его уже пять тысяч лет</p>
+  <span class="badge">🍵 Открой главу — пройди викторину в конце!</span>
+</div>
+
+<nav>
+  <a href="#s1">Что такое чай</a>
+  <a href="#s2">Растение</a>
+  <a href="#s3">Легенды</a>
+  <a href="#s4">Виды</a>
+  <a href="#s5">Страны</a>
+  <a href="#s6">Россия и Кубань</a>
+  <a href="#s7">Викторина</a>
+</nav>
+
+<main>
+
+<section id="s1">
+  <h2>Что такое чай?</h2>
+  <div class="card">
+    <div class="big">🍵</div>
+    <p><b>Чай</b> — это напиток, который получают завариванием листьев чайного растения. Но не всё то, что мы называем «чаем», им является! Чай из трав — мяты, ромашки, липы — правильно называть <b>травяным настоем</b>. Настоящий чай растёт только на одном-единственном растении — <b>камелии китайской</b>.</p>
+    <p>Второе значение: <b>чай</b> — это ещё и само растение, и даже вечернее чаепитие в кругу семьи. В старину на Руси говорили: «Выпить чаю — душу отогреть».</p>
+    <blockquote>«Не хочешь горячего — не пей чая, а хочешь горячего — тем более не пей его холодным» — так шутят любители, а истина в том, что чай хорош почти в любом виде.</blockquote>
+  </div>
+  <div class="funfact">💡 <b>Знаешь ли ты?</b> Слово «чай» в русском языке пришло из северокитайского <i>ча</i>, а во многих языках мира (например, в английском <i>tea</i>) — из южнокитайского <i>тэ</i>. Один листок — а языков след оставил на полмира!</div>
+</section>
+
+<section id="s2">
+  <h2>Чайное растение</h2>
+  <div class="card gold">
+    <div class="big">🌿</div>
+    <p>Чайное растение — <b>камелия китайская</b> (по-латыни <i>Camellia sinensis</i>) — вечнозелёное дерево, которое в дикой природе может вырасти до 10 метров! Но на плантациях его постоянно подстригают, поэтому оно остаётся невысоким кустом — так удобнее собирать молодые листья.</p>
+    <p>Для чая собирают <b>флеш</b> — верхнюю почку и два-три самых молодых листочка. Именно в них скрыты все ароматы и сила. Цветёт камелия нежными белыми цветками с золотой серединкой и пахнет очень тонко и приятно.</p>
+    <p>Чай любит: <b>влажный тёплый климат</b>, много дождей, горные склоны, где вода не застаивается у корней, и рассеянный свет. Поэтому лучшие плантации — на горных холмах, часто среди облаков.</p>
+  </div>
+  <div class="funfact">⛰️ <b>Высокогорный чай</b> ценится особенно: чем выше растёт чай, тем медленнее он растёт и тем ярче и тоньше аромат. Недаром говорят: «Лучший чай — из высоких гор».</div>
+</section>
+
+<section id="s3">
+  <h2>Легенды о чае</h2>
+
+  <div class="legend">
+    <h3>🐉 Китайская легенда: мудрец Шэнь-Нун</h3>
+    <p>Древний император и мудрец Шэнь-Нун искал для людей целебные травы и пробовал их на себе. Однажды в котёл с горячей водой случайно упали листья с чайного дерева. Напиток оказался ароматным и бодрящим — так, говорит легенда, мир узнал чай.</p>
+  </div>
+
+  <div class="legend">
+    <h3>🧘 Японская легенда: монах Бодхидхарма</h3>
+    <p>Монах Бодхидхарма решил молиться, не смыкая глаз, — но сон всё равно сморил его. Проснувшись, он в гневе вырезал себе веки и бросил их на землю. На этом месте выросло дерево с листьями, которые отгоняют сон, — чайное дерево.</p>
+  </div>
+
+  <div class="legend">
+    <h3>👑 Корейская легенда: король Суро</h3>
+    <p>Король Ким Бан, принявший имя Суро, обвенчался с принцессой, приплывшей из далёкой страны. Она привезла с собой чайное семя, посаженное на склонах горы Чхири — так, по легенде, чай появился в Корее.</p>
+  </div>
+
+  <div class="funfact">📜 <b>Исторический факт:</b> в Китае чай знали более пяти тысяч лет назад, а в Европе о нём впервые узнали в XVII веке. Первые чайные корабли привезли чай в Голландию, потом — в Англию, где он стал национальной страстью.</div>
+</section>
+
+<section id="s4">
+  <h2>Один листок — шесть цветов чая</h2>
+  <p>Вот загадка: зелёный, чёрный, белый, жёлтый чай, улун и пуэр — это всё <b>одно и то же растение</b>! Разница только в том, что с ним сделали после сбора.</p>
+  <div class="types">
+    <div class="type t-green"><div class="ic">🍃</div><h3>Зелёный</h3><p>Листья быстро прогревают, чтобы остановить окисление. Сохраняет свежесть и травяной аромат.</p></div>
+    <div class="type t-black"><div class="ic">🍂</div><h3>Чёрный</h3><p>Листья долго окисляют и сушат. Самый крепкий и согревающий, любимец России.</p></div>
+    <div class="type t-white"><div class="ic">🤍</div><h3>Белый</h3><p>Только почки и первые листочки, почти без обработки. Самый нежный и редкий.</p></div>
+    <div class="type t-yellow"><div class="ic">✨</div><h3>Жёлтый</h3><p>Как зелёный, но с особой «отдышкой» — томлением под тканью. В старину был императорским!</p></div>
+    <div class="type t-oolong"><div class="ic">🌊</div><h3>Улун</h3><p>Полуокисленный — между зелёным и чёрным. У него десятки ароматов: от орхидеи до мёда.</p></div>
+    <div class="type t-puer"><div class="ic">🪨</div><h3>Пуэр</h3><p>Чай, который <b>стареет</b> и с годами становится только лучше — как хорошее вино.</p></div>
+  </div>
+  <div class="funfact">⚗️ <b>Секрет цвета:</b> всё решает <i>окисление</i> — реакция листьев с воздухом. Сорвал лист — он потемнел, как яблоко на воздухе. Чем дольше окисление, тем темнее чай!</div>
+</section>
+
+<section id="s5">
+  <h2>Чайные традиции мира</h2>
+  <div class="countries">
+    <div class="country">🇨🇳 <b>Китай.</b> Чайная церемония «гунфу-ча» — искусство, где каждое движение означает приветствие и уважение. Чай заваривают в маленьком чайнике десятки раз, и каждый пролив открывает новый вкус.</div>
+    <div class="country">🇯🇵 <b>Япония.</b> Чайное действо «тино-ю» — путь тишины. Гости садятся в чайный домик, и хозяин с поклоном подносит им густой зелёный чай матча, взбитый бамбуковой венчиком.</div>
+    <div class="country">🇷🇺 <b>Россия.</b> Самовар, заварочный чайник, баранки, мёд и варенье. Чай наливают из «сердечника» в стаканы с подстаканниками и пьют под разговоры часами.</div>
+    <div class="country">🇬🇧 <b>Англия.</b> «Файв-о-клок» — пятичасовое чаепитие с молоком, сандвичами и scones. Англичане говорят: «Если тебе стало хуже — пей чай; если лучше — тем более пей чай».</div>
+    <div class="country">🇲🇦 <b>Марокко.</b> Мятный чай, налитый с высоты — так образуется пышная пена. Отказаться от чая гостю в Марокко считается невежливым.</div>
+    <div class="country">🇹🇮🇹 <b>Тибет.</b> Здесь чай делают <b>солёным</b>! «Часуйма» — чай с маслом яка и солью, он согревает в высокогорном холоде.</div>
+    <div class="country">🇱🇰 <b>Шри-Ланка (Цейлон).</b> Плантации холмами уходят в небо — знаменитый цейлонский чай собирают здесь круглый год.</div>
+    <div class="country">🇰🇷 <b>Корея.</b> Дома и чайные дома «табан» — места спокойных бесед. Красный чай — чёрный с корицей и хурмой — пьют на Новый год и в семейные праздники.</div>
+  </div>
+</section>
+
+<section id="s6">
+  <h2>Чай под Сочи: русская история</h2>
+  <div class="card blue">
+    <div class="big">☀️</div>
+    <p>Казалось бы: чай любит жаркие страны — при чём тут Россия? А вот при чём! Более 100 лет назад в селе <b>Солох-Аул</b> под Сочи крестьянин <b>Иуда Кошман</b> — потомок грузинских чайных мастеров — высадил первые чайные кусты на краснодарской земле.</p>
+    <p>Ему не верили: «Не приживётся!» А Кошман шесть лет ухаживал за кустами, изучал зимние холмы и утренние заморозки — и вырастил чай. В 1901 году его плантация дала первый урожай, и в 1920-х годах краснодарский чай уже продавался в магазинах.</p>
+    <p>Сегодня <b>Краснодарский чай</b> — самый северный в мире промышленный чай. Растёт он на склонах недалеко от Адлера, а в гостях на чайных плантациях бывают тысячи туристов.</p>
+  </div>
+  <div class="funfact">🏆 <b>Гордость Кубани:</b> краснодарский чай пробовал и получал награды на международных выставках. Листок с сочинских холмов знают в самых разных странах!</div>
+</section>
+
+<section id="s7">
+  <h2>Викторина: проверь себя!</h2>
+  <div class="quiz" id="quiz">
+    <div class="q">
+      <h4>1. Настоящий чай получают из растения…</h4>
+      <button class="opt" data-a="0">мята перечная</button>
+      <button class="opt" data-a="1">камелия китайская</button>
+      <button class="opt" data-a="2">кипрей (иван-чай)</button>
+    </div>
+    <div class="q">
+      <h4>2. В японской легенде чай вырос из…</h4>
+      <button class="opt" data-a="2">слёз императора</button>
+      <button class="opt" data-a="0">вырезанных век монаха Бодхидхармы</button>
+      <button class="opt" data-a="1">капель дождя с горы Фудзи</button>
+    </div>
+    <div class="q">
+      <h4>3. Зелёный и чёрный чай — это…</h4>
+      <button class="opt" data-a="1">разные растения</button>
+      <button class="opt" data-a="2">одна трава, но разного возраста</button>
+      <button class="opt" data-a="0">одно растение, но разная обработка листа</button>
+    </div>
+    <div class="q">
+      <h4>4. Какой чай с годами только улучшается?</h4>
+      <button class="opt" data-a="1">зелёный</button>
+      <button class="opt" data-a="0">пуэр</button>
+      <button class="opt" data-a="2">белый</button>
+    </div>
+    <div class="q">
+      <h4>5. В Тибете чай принято…</h4>
+      <button class="opt" data-a="0">солить и добавлять масло яка</button>
+      <button class="opt" data-a="1">пить только холодным</button>
+      <button class="opt" data-a="2">заваривать с мятой</button>
+    </div>
+    <div class="q">
+      <h4>6. Самый северный в мире промышленный чай растёт…</h4>
+      <button class="opt" data-a="2">в Англии</button>
+      <button class="opt" data-a="1">в Тибете</button>
+      <button class="opt" data-a="0">на Кубани, под Сочи</button>
+    </div>
+    <button class="main" onclick="checkQuiz()">🍵 Проверить ответы!</button>
+    <div class="result" id="result"></div>
+    <div class="timer">Подсказка: все ответы прячутся в главах выше 🕵️</div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  🫖 Урок-книга «Путешествие чая» · по мотивам конспекта занятия о культуре чаепития · 2026
+</footer>
+
+<script>
+function checkQuiz(){
+  const correct = [1,0,0,0,0,0]; // индексы правильных ответов
+  let score = 0, total = correct.length;
+  document.querySelectorAll('.q').forEach((q,i)=>{
+    const opts = q.querySelectorAll('.opt');
+    let answered = false;
+    opts.forEach(o=>{
+      const idx = parseInt(o.dataset.a);
+      o.onclick = null;
+      if(idx===correct[i]) o.classList.add('right');
+    });
+    opts.forEach(o=>{
+      const idx = parseInt(o.dataset.a);
+      if(o.classList.contains('right')){ if(o.classList.contains('wrong')) answered = true; }
+    });
+    // определим, что выбирал пользователь: предыдущие клики
+    opts.forEach(o=>{
+      if(o.classList.contains('right')){ score += 1; }
+      else if(o.classList.contains('wrong')){ }
+    });
+  });
+  const res = document.getElementById('result');
+  const msgs = ['🌱 Начинающий чаевод — перечитай главы, и всё получится!',
+                '🍃 Неплохо! Уже чувствуешь аромат знаний!',
+                '🍵 Отличный результат! Настоящий знаток чая!',
+                '🏆 Блестяще! Тебе самое место в чайном доме гунфу-ча!'];
+  let r = score/total;
+  res.style.display='block';
+  res.textContent = 'Твой результат: ' + score + ' из ' + total + '. ' + (r===1?msgs[3]:r>=0.6?msgs[2]:r>=0.4?msgs[1]:msgs[0]);
+}
+// подсветка кликов
+document.querySelectorAll('.opt').forEach(o=>{
+  o.addEventListener('click',()=>{
+    const q = o.closest('.q');
+    q.querySelectorAll('.opt').forEach(x=>x.classList.remove('chosen'));
+    o.classList.add('chosen');
+  });
+});
+// проверка с учётом выбранных
+function checkQuiz(){
+  const correct = [1,0,0,0,0,0];
+  let score=0;
+  document.querySelectorAll('.q').forEach((q,i)=>{
+    const opts = q.querySelectorAll('.opt');
+    let chosen = q.querySelector('.opt.chosen');
+    opts.forEach(o=>{
+      const idx = parseInt(o.dataset.a);
+      o.onclick = null;
+      if(idx===correct[i]) o.classList.add('right');
+      if(o===chosen && idx!==correct[i]) o.classList.add('wrong');
+    });
+    if(chosen && parseInt(chosen.dataset.a)===correct[i]) score++;
+  });
+  const res=document.getElementById('result');
+  const r = score/correct.length;
+  res.style.display='block';
+  res.textContent='Твой результат: '+score+' из '+correct.length+'. '+(r===1?'🏆 Блестяще! Настоящий чаевод!':r>=0.6?'🍵 Отлично! Почти всё знаешь!':r>=0.4?'🍃 Неплохо! Перечитай ещё разок!':'🌱 Перечитай главы — и чай раскроет секреты!');
+}
+</script>
+</body>
+</html>
