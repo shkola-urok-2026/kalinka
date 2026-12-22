@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚡ ЭнергоКвиз — С Днём энергетика!</title>
+<style>
+  :root{
+    --lime:#c8ff00;
+    --lime-soft:#e8ff7a;
+    --lime-deep:#8fd400;
+    --dark:#0d1206;
+    --dark-2:#161f08;
+    --dark-3:#1f2b0d;
+    --white:#f7ffe0;
+    --red:#ff4d5e;
+    --glow:0 0 24px rgba(200,255,0,.55);
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0;}
+
+  html,body{height:100%;}
+
+  body{
+    font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(200,255,0,.16), transparent 45%),
+      radial-gradient(circle at 85% 85%, rgba(143,212,0,.14), transparent 45%),
+      var(--dark);
+    color:var(--white);
+    min-height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  /* фоновая сетка */
+  body::before{
+    content:'';
+    position:fixed;
+    inset:0;
+    background-image:
+      linear-gradient(rgba(200,255,0,.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(200,255,0,.055) 1px, transparent 1px);
+    background-size:44px 44px;
+    pointer-events:none;
+    z-index:0;
+  }
+
+  /* плавающие искры */
+  .spark{
+    position:fixed;
+    width:6px;height:6px;
+    border-radius:50%;
+    background:var(--lime);
+    box-shadow:0 0 12px var(--lime);
+    opacity:.5;
+    animation:float 9s linear infinite;
+    pointer-events:none;
+    z-index:0;
+  }
+  @keyframes float{
+    0%{transform:translateY(0) scale(1);opacity:0;}
+    10%{opacity:.6;}
+    90%{opacity:.6;}
+    100%{transform:translateY(-110vh) scale(.4);opacity:0;}
+  }
+
+  .wrap{
+    position:relative;
+    z-index:2;
+    width:100%;
+    max-width:760px;
+  }
+
+  .card{
+    background:linear-gradient(160deg, rgba(31,43,13,.92), rgba(13,18,6,.96));
+    border:1.5px solid rgba(200,255,0,.35);
+    border-radius:26px;
+    padding:34px 30px 30px;
+    box-shadow:
+      0 0 0 1px rgba(200,255,0,.08) inset,
+      0 24px 70px rgba(0,0,0,.65),
+      0 0 60px rgba(200,255,0,.09);
+    backdrop-filter:blur(6px);
+    animation:pop .45s cubic-bezier(.2,1.4,.4,1);
+  }
+  @keyframes pop{
+    from{opacity:0;transform:translateY(18px) scale(.97);}
+    to{opacity:1;transform:none;}
+  }
+
+  .badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-size:12px;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    font-weight:800;
+    color:var(--dark);
+    background:var(--lime);
+    padding:7px 14px;
+    border-radius:999px;
+    box-shadow:var(--glow);
+    margin-bottom:18px;
+  }
+
+  h1{
+    font-size:clamp(26px,5vw,40px);
+    line-height:1.08;
+    letter-spacing:-.02em;
+    margin-bottom:14px;
+    font-weight:900;
+  }
+  h1 span{
+    color:var(--lime);
+    text-shadow:0 0 26px rgba(200,255,0,.5);
+  }
+
+  .lead{
+    color:rgba(247,255,224,.72);
+    font-size:16px;
+    line-height:1.6;
+    margin-bottom:26px;
+    max-width:52ch;
+  }
+
+  .btn{
+    font-family:inherit;
+    font-size:16px;
+    font-weight:800;
+    letter-spacing:.01em;
+    border:none;
+    cursor:pointer;
+    border-radius:16px;
+    padding:16px 30px;
+    background:var(--lime);
+    color:var(--dark);
+    box-shadow:0 0 0 rgba(200,255,0,0), 0 10px 30px rgba(200,255,0,.25);
+    transition:transform .15s ease, box-shadow .2s ease, background .2s ease;
+  }
+  .btn:hover{
+    transform:translateY(-2px);
+    box-shadow:0 0 34px rgba(200,255,0,.55), 0 14px 34px rgba(200,255,0,.3);
+    background:var(--lime-soft);
+  }
+  .btn:active{transform:translateY(0) scale(.985);}
+
+  .btn-ghost{
+    background:transparent;
+    color:var(--lime);
+    border:1.5px solid rgba(200,255,0,.45);
+    box-shadow:none;
+  }
+  .btn-ghost:hover{
+    background:rgba(200,255,0,.1);
+    box-shadow:0 0 22px rgba(200,255,0,.25);
+  }
+
+  /* прогресс и счёт */
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    margin-bottom:20px;
+  }
+  .counter{
+    font-size:13px;
+    font-weight:800;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:rgba(247,255,224,.55);
+  }
+  .score{
+    font-size:14px;
+    font-weight:900;
+    color:var(--lime);
+    background:rgba(200,255,0,.1);
+    border:1px solid rgba(200,255,0,.3);
+    padding:6px 13px;
+    border-radius:999px;
+    white-space:nowrap;
+  }
+
+  .bar{
+    height:8px;
+    border-radius:999px;
+    background:rgba(200,255,0,.12);
+    overflow:hidden;
+    margin-bottom:26px;
+  }
+  .bar > i{
+    display:block;
+    height:100%;
+    width:0%;
+    border-radius:999px;
+    background:linear-gradient(90deg,var(--lime-deep),var(--lime));
+    box-shadow:0 0 16px rgba(200,255,0,.7);
+    transition:width .4s cubic-bezier(.3,1.2,.4,1);
+  }
+
+  .question{
+    font-size:clamp(19px,3vw,24px);
+    font-weight:800;
+    line-height:1.35;
+    margin-bottom:22px;
+  }
+
+  .options{
+    display:grid;
+    gap:11px;
+  }
+
+  .opt{
+    font-family:inherit;
+    text-align:left;
+    font-size:16px;
+    font-weight:600;
+    color:var(--white);
+    background:rgba(200,255,0,.05);
+    border:1.5px solid rgba(200,255,0,.22);
+    border-radius:15px;
+    padding:16px 18px;
+    cursor:pointer;
+    transition:all .18s ease;
+    display:flex;
+    align-items:center;
+    gap:13px;
+    line-height:1.4;
+  }
+  .opt .key{
+    flex:0 0 28px;
+    height:28px;
+    display:grid;
+    place-items:center;
+    border-radius:9px;
+    background:rgba(200,255,0,.14);
+    color:var(--lime);
+    font-weight:900;
+    font-size:14px;
+    transition:all .18s ease;
+  }
+  .opt:hover:not(.locked){
+    border-color:var(--lime);
+    background:rgba(200,255,0,.11);
+    transform:translateX(4px);
+    box-shadow:0 0 24px rgba(200,255,0,.18);
+  }
+  .opt:hover:not(.locked) .key{background:var(--lime);color:var(--dark);}
+
+  .opt.locked{cursor:default;}
+
+  .opt.correct{
+    border-color:var(--lime);
+    background:rgba(200,255,0,.2);
+    box-shadow:0 0 30px rgba(200,255,0,.35);
+  }
+  .opt.correct .key{background:var(--lime);color:var(--dark);}
+
+  .opt.wrong{
+    border-color:var(--red);
+    background:rgba(255,77,94,.14);
+    box-shadow:0 0 26px rgba(255,77,94,.22);
+  }
+  .opt.wrong .key{background:var(--red);color:#fff;}
+
+  .opt.dim{opacity:.42;}
+
+  .feedback{
+    margin-top:20px;
+    padding:16px 18px;
+    border-radius:15px;
+    font-size:15px;
+    line-height:1.55;
+    border:1.5px solid rgba(200,255,0,.3);
+    background:rgba(200,255,0,.07);
+    display:none;
+    animation:pop .3s ease;
+  }
+  .feedback.show{display:block;}
+  .feedback b{color:var(--lime);}
+  .feedback.bad{
+    border-color:rgba(255,77,94,.4);
+    background:rgba(255,77,94,.08);
+  }
+  .feedback.bad b{color:var(--red);}
+
+  .actions{
+    margin-top:22px;
+    display:flex;
+    justify-content:flex-end;
+  }
+
+  /* финал */
+  .result{
+    text-align:center;
+    padding:8px 0 4px;
+  }
+  .result .big{
+    font-size:clamp(46px,10vw,74px);
+    font-weight:900;
+    color:var(--lime);
+    text-shadow:0 0 40px rgba(200,255,0,.45);
+    line-height:1;
+    margin-bottom:6px;
+  }
+  .result .sub{
+    font-size:13px;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:rgba(247,255,224,.5);
+    font-weight:800;
+    margin-bottom:22px;
+  }
+  .rank{
+    display:inline-block;
+    font-size:clamp(18px,3vw,23px);
+    font-weight:900;
+    padding:12px 22px;
+    border-radius:14px;
+    background:rgba(200,255,0,.12);
+    border:1.5px solid rgba(200,255,0,.4);
+    margin-bottom:20px;
+    box-shadow:0 0 30px rgba(200,255,0,.14);
+  }
+  .result p{
+    color:rgba(247,255,224,.75);
+    font-size:16px;
+    line-height:1.6;
+    max-width:46ch;
+    margin:0 auto 26px;
+  }
+  .result .actions{justify-content:center;gap:12px;flex-wrap:wrap;}
+
+  .hidden{display:none;}
+
+  /* конфетти */
+  .confetti{
+    position:fixed;
+    top:-12px;
+    width:9px;height:14px;
+    border-radius:2px;
+    pointer-events:none;
+    z-index:99;
+    animation:fall linear forwards;
+  }
+  @keyframes fall{
+    to{transform:translateY(105vh) rotate(720deg);opacity:0;}
+  }
+
+  .shake{animation:shake .35s ease;}
+  @keyframes shake{
+    0%,100%{transform:translateX(0);}
+    25%{transform:translateX(-7px);}
+    50%{transform:translateX(7px);}
+    75%{transform:translateX(-4px);}
+  }
+
+  @media (max-width:520px){
+    .card{padding:26px 20px 24px;border-radius:20px;}
+    .opt{font-size:15px;padding:14px 15px;}
+    .actions{justify-content:stretch;}
+    .actions .btn{width:100%;}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="card" id="card">
+
+    <!-- СТАРТ -->
+    <section id="screen-start">
+      <div class="badge">⚡ 22 декабря · День энергетика</div>
+      <h1>Энерго<span>Квиз</span><br>для своих</h1>
+      <p class="lead">
+        Восемь вопросов о токе, напряжении и здравом смысле. Проверьте, кто в вашей команде
+        настоящий энергогений — а кто пока просто хорошо считает ватты.
+      </p>
+      <button class="btn" id="btn-start">Начать игру →</button>
+    </section>
+
+    <!-- ИГРА -->
+    <section id="screen-game" class="hidden">
+      <div class="topbar">
+        <div class="counter" id="counter">Вопрос 1 / 8</div>
+        <div class="score" id="score">0 баллов</div>
+      </div>
+      <div class="bar"><i id="progress"></i></div>
+
+      <div class="question" id="question"></div>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback"></div>
+
+      <div class="actions">
+        <button class="btn hidden" id="btn-next">Дальше →</button>
+      </div>
+    </section>
+
+    <!-- ФИНАЛ -->
+    <section id="screen-result" class="hidden">
+      <div class="result">
+        <div class="big" id="final-score">0</div>
+        <div class="sub">из 8 баллов</div>
+        <div class="rank" id="rank">Энергогений</div>
+        <p id="final-text"></p>
+        <div class="actions">
+          <button class="btn" id="btn-restart">Играть снова</button>
+          <button class="btn btn-ghost" id="btn-share">Скопировать результат</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+/* ---------- искры на фоне ---------- */
+for(let i=0;i<16;i++){
+  const s=document.createElement('div');
+  s.className='spark';
+  s.style.left=Math.random()*100+'vw';
+  s.style.bottom='-20px';
+  s.style.animationDuration=(7+Math.random()*8)+'s';
+  s.style.animationDelay=(-Math.random()*12)+'s';
+  s.style.opacity=(0.25+Math.random()*0.5);
+  s.style.background = Math.random()>0.75 ? '#fff' : '#c8ff00';
+  document.body.appendChild(s);
+}
+
+/* ---------- вопросы ---------- */
+const QUESTIONS = [
+  {
+    q:'В чём измеряется электрическое напряжение?',
+    options:['В амперах','В вольтах','В ваттах','В омах'],
+    correct:1,
+    fact:'Напряжение — это разность потенциалов, и измеряется оно в вольтах. Амперы — сила тока, ватты — мощность, омы — сопротивление.'
+  },
+  {
+    q:'Сколько ватт в одном киловатте?',
+    options:['100','1000','10 000','1 000 000'],
+    correct:1,
+    fact:'Киловатт — это ровно 1000 ватт. Именно поэтому чайник на 2 кВт «съедает» 2 киловатта мощности.'
+  },
+  {
+    q:'Какой частоты переменный ток в бытовой сети России?',
+    options:['50 Гц','60 Гц','100 Гц','400 Гц'],
+    correct:0,
+    fact:'В России и большинстве стран Европы стандарт — 50 Гц. В США и части стран Азии — 60 Гц.'
+  },
+  {
+    q:'Что означает «косинус фи» в электротехнике?',
+    options:['Частоту вращения ротора','Коэффициент мощности','Сопротивление изоляции','Класс защиты корпуса'],
+    correct:1,
+    fact:'cos φ — коэффициент мощности. Чем он ближе к единице, тем эффективнее используется энергия и тем меньше реактивной мощности гуляет по сети.'
+  },
+  {
+    q:'Какое напряжение считается смертельно опасным для человека?',
+    options:['Только выше 10 000 В','Уже от 42 В в сырых условиях','Только постоянное','Напряжение вообще не опасно, опасен ток'],
+    correct:3,
+    fact:'Формально опасен именно ток, а не напряжение. Но на практике даже 42 В переменного тока в сыром помещении могут быть смертельны — поэтому ПУЭ требует осторожности с любым напряжением.'
+  },
+  {
+    q:'Какой автомат обычно ставят на обычную розеточную линию в квартире?',
+    options:['6 А','16 А','63 А','100 А'],
+    correct:1,
+    fact:'Стандарт для розеточной группы — автомат 16 А. Для освещения обычно 10 А, для вводного — 32–40 А и выше.'
+  },
+  {
+    q:'Что произойдёт при коротком замыкании?',
+    options:['Ток резко упадёт','Ток резко вырастет, сработает защита','Напряжение вырастет вдвое','Ничего, если есть заземление'],
+    correct:1,
+    fact:'При КЗ сопротивление цепи почти нулевое, ток взлетает до огромных значений. Именно поэтому нужны автоматы и предохранители — они разрывают цепь за доли секунды.'
+  },
+  {
+    q:'Как расшифровывается аббревиатура «ТЭЦ»?',
+    options:['Тепловая электроцентраль','Теплоэлектроцентраль','Техническая электростанция','Топливно-энергетический центр'],
+    correct:1,
+    fact:'ТЭЦ — теплоэлектроцентраль. Она производит не только электричество, но и тепло для отопления и горячей воды — за счёт этого КПД выше.'
+  }
+];
+
+/* ---------- состояние ---------- */
+let current = 0;
+let score = 0;
+let locked = false;
+
+const el = id => document.getElementById(id);
+const screens = {
+  start: el('screen-start'),
+  game:  el('screen-game'),
+  result:el('screen-result')
+};
+
+function show(name){
+  Object.values(screens).forEach(s=>s.classList.add('hidden'));
+  screens[name].classList.remove('hidden');
+  el('card').style.animation='none';
+  void el('card').offsetWidth;
+  el('card').style.animation='pop .4s cubic-bezier(.2,1.4,.4,1)';
+}
+
+/* ---------- старт ---------- */
+function startGame(){
+  current = 0;
+  score = 0;
+  locked = false;
+  show('game');
+  renderQuestion();
+}
+
+/* ---------- рендер вопроса ---------- */
+function renderQuestion(){
+  locked = false;
+  const q = QUESTIONS[current];
+
+  el('counter').textContent = `Вопрос ${current+1} / ${QUESTIONS.length}`;
+  el('score').textContent = `${score} ${plural(score,'балл','балла','баллов')}`;
+  el('progress').style.width = ((current)/QUESTIONS.length*100) + '%';
+
+  el('question').textContent = q.q;
+
+  const box = el('options');
+  box.innerHTML = '';
+  const keys = ['A','B','C','D'];
+
+  q.options.forEach((text, i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.innerHTML = `<span class="key">${keys[i]}</span><span>${text}</span>`;
+    btn.addEventListener('click', ()=>choose(i, btn));
+    box.appendChild(btn);
+  });
+
+  const fb = el('feedback');
+  fb.className = 'feedback';
+  fb.innerHTML = '';
+  el('btn-next').classList.add('hidden');
+}
+
+function plural(n, one, few, many){
+  const m10 = n % 10, m100 = n % 100;
+  if(m10 === 1 && m100 !== 11) return one;
+  if(m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return few;
+  return many;
+}
+
+/* ---------- выбор ответа ---------- */
+function choose(index, btn){
+  if(locked) return;
+  locked = true;
+
+  const q = QUESTIONS[current];
+  const all = [...el('options').children];
+  all.forEach(b=>b.classList.add('locked'));
+
+  const isRight = index === q.correct;
+
+  if(isRight){
+    score++;
+    btn.classList.add('correct');
+    all.forEach((b,i)=>{ if(i!==q.correct) b.classList.add('dim'); });
+    el('score').textContent = `${score} ${plural(score,'балл','балла','баллов')}`;
+  } else {
+    btn.classList.add('wrong');
+    all[q.correct].classList.add('correct');
+    el('card').classList.add('shake');
+    setTimeout(()=>el('card').classList.remove('shake'), 380);
+  }
+
+  const fb = el('feedback');
+  fb.className = 'feedback show' + (isRight ? '' : ' bad');
+  fb.innerHTML = `<b>${isRight ? '✅ Верно!' : '❌ Не угадали.'}</b> ${q.fact}`;
+
+  el('progress').style.width = ((current+1)/QUESTIONS.length*100) + '%';
+
+  const next = el('btn-next');
+  next.textContent = (current === QUESTIONS.length-1) ? 'Показать результат →' : 'Дальше →';
+  next.classList.remove('hidden');
+}
+
+/* ---------- следующий ---------- */
+el('btn-next').addEventListener('click', ()=>{
+  if(current < QUESTIONS.length-1){
+    current++;
+    renderQuestion();
+  } else {
+    showResult();
+  }
+});
+
+/* ---------- результат ---------- */
+function showResult(){
+  show('result');
+  const total = QUESTIONS.length;
+  el('final-score').textContent = score;
+
+  const ranks = [
+    {min:8, title:'⚡ Энергогений', text:'Идеально! Вы знаете сеть не хуже диспетчера. С вами можно идти в ночную смену без страха.'},
+    {min:6, title:'💡 Главный по щитку', text:'Отличный результат! Пара мелочей — и вы уже тянете на главного энергетика предприятия.'},
+    {min:4, title:'🔌 Уверенный пользователь', text:'Неплохо! Основа есть, а детали подтянутся. Главное — не забывайте про технику безопасности.'},
+    {min:0, title:'🕯️ Пока со свечкой', text:'Начало положено! Зато теперь вы знаете, откуда в доме берётся свет. Поздравляем — и приходите играть ещё.'}
+  ];
+  const r = ranks.find(x=>score >= x.min);
+  el('rank').textContent = r.title;
+  el('final-text').textContent = r.text;
+
+  if(score >= 6) burstConfetti(90);
+  else if(score >= 4) burstConfetti(35);
+}
+
+/* ---------- конфетти ---------- */
+function burstConfetti(n){
+  const colors = ['#c8ff00','#e8ff7a','#8fd400','#ffffff','#f7ffe0'];
+  for(let i=0;i<n;i++){
+    const c = document.createElement('div');
+    c.className='confetti';
+    c.style.left = Math.random()*100+'vw';
+    c.style.background = colors[Math.floor(Math.random()*colors.length)];
+    c.style.animationDuration = (1.6 + Math.random()*1.8)+'s';
+    c.style.animationDelay = (Math.random()*0.5)+'s';
+    c.style.width = (6+Math.random()*7)+'px';
+    c.style.height = (10+Math.random()*10)+'px';
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(), 4200);
+  }
+}
+
+/* ---------- кнопки ---------- */
+el('btn-start').addEventListener('click', startGame);
+el('btn-restart').addEventListener('click', startGame);
+
+el('btn-share').addEventListener('click', async ()=>{
+  const text = `Я прошёл ЭнергоКвиз ко Дню энергетика и набрал ${score} из ${QUESTIONS.length}! ⚡ Попробуй и ты.`;
+  try{
+    await navigator.clipboard.writeText(text);
+    const b = el('btn-share');
+    const old = b.textContent;
+    b.textContent = '✓ Скопировано';
+    setTimeout(()=>b.textContent = old, 1800);
+  }catch(e){
+    alert(text);
+  }
+});
+
+/* ---------- клавиатура ---------- */
+document.addEventListener('keydown', e=>{
+  if(screens.game.classList.contains('hidden')) return;
+  const k = e.key.toUpperCase();
+  const map = {'1':0,'2':1,'3':2,'4':3,'A':0,'B':1,'C':2,'D':3};
+  if(k in map && !locked){
+    const btn = el('options').children[map[k]];
+    if(btn) choose(map[k], btn);
+  }
+  if(e.key === 'Enter' && !el('btn-next').classList.contains('hidden')){
+    el('btn-next').click();
+  }
+});
+</script>
+</body>
+</html>
