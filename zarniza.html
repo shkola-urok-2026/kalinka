@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Зарница — военно-патриотическая игра</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Segoe UI",Roboto,Arial,sans-serif;
+  background:radial-gradient(circle at 20% 0%,#2a3620 0%,#131a10 55%,#0b0f08 100%);
+  color:#eef3e2;min-height:100vh;
+}
+#app{max-width:1020px;margin:0 auto;padding:16px}
+.screen{display:none;animation:fade .35s ease}
+.screen.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1.logo{font-size:clamp(28px,6vw,52px);text-align:center;margin:18px 0 6px;letter-spacing:4px;
+  color:#ffb020;text-shadow:0 4px 0 #7a4d00,0 0 24px rgba(255,176,32,.45)}
+.sub{text-align:center;opacity:.85;margin:0 auto 18px;max-width:660px;line-height:1.5}
+h3{margin:22px 0 10px;color:#cfe08a;text-transform:uppercase;letter-spacing:2px;font-size:15px}
+.btn{
+  display:inline-block;border:none;cursor:pointer;font-weight:700;font-size:16px;
+  padding:14px 26px;border-radius:14px;color:#251a00;
+  background:linear-gradient(180deg,#ffd25e,#ff9d18);
+  box-shadow:0 6px 0 #a35c00,0 8px 22px rgba(255,157,24,.35);
+  transition:transform .08s, box-shadow .08s;
+}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #a35c00}
+.btn:disabled{filter:grayscale(.6) brightness(.7);cursor:not-allowed;box-shadow:0 6px 0 #444}
+.btn.small{font-size:14px;padding:10px 18px;border-radius:11px}
+.btn.big{font-size:20px;padding:18px 34px}
+.btn.ghost{background:transparent;color:#cfe08a;border:2px solid #4a5c33;box-shadow:none}
+.btn.ghost:active{transform:translateY(2px)}
+.btn.danger{background:linear-gradient(180deg,#ff8b7a,#e03a2f);color:#2a0600;box-shadow:0 6px 0 #7c1a12}
+.center{text-align:center}
+
+/* герои */
+.hero-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.hero-card{
+  background:linear-gradient(160deg,#26301b,#161d11);border:2px solid #38482a;border-radius:16px;
+  padding:14px 10px;text-align:center;cursor:pointer;transition:.16s;position:relative;overflow:hidden;
+}
+.hero-card:hover{transform:translateY(-4px);border-color:var(--c);box-shadow:0 10px 24px rgba(0,0,0,.5)}
+.hero-card.sel{border-color:var(--c);box-shadow:0 0 0 3px var(--c),0 10px 24px rgba(0,0,0,.5);transform:translateY(-4px)}
+.hero-card .ico{font-size:46px;line-height:1;filter:drop-shadow(0 0 12px var(--c))}
+.hero-card .nm{font-weight:800;margin-top:8px;font-size:15px;color:var(--c)}
+.hero-card .pk{font-size:12px;opacity:.8;margin-top:6px;line-height:1.35}
+.hero-card .ph{font-size:11px;opacity:.6;margin-top:6px;font-style:italic}
+
+/* правила */
+.rules-list{list-style:none;padding:0;margin:0 0 20px}
+.rules-list li{
+  background:#1e2618;border-left:4px solid #ffb020;border-radius:10px;
+  padding:12px 14px;margin-bottom:10px;line-height:1.5;font-size:15px;
+}
+.rules-list li b{color:#ffd25e}
+
+/* хаб */
+.hub-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.hero-chip{display:flex;gap:12px;align-items:center;background:#1e2618;border:2px solid var(--c);
+  border-radius:14px;padding:10px 16px;min-width:240px}
+.hero-chip .hero-ico{font-size:32px;filter:drop-shadow(0 0 10px var(--c))}
+.hero-chip b{color:var(--c);display:block;font-size:15px}
+.hero-chip small{opacity:.75;font-size:12px}
+.progress-wrap{height:16px;background:#141a10;border-radius:10px;overflow:hidden;border:1px solid #33422a}
+.progress-fill{height:100%;width:0;border-radius:10px;transition:width .5s;
+  background:linear-gradient(90deg,#19c08a,#ffd25e,#ff9d18)}
+.hub-meta{display:flex;justify-content:space-between;font-size:13px;opacity:.85;margin:8px 0 16px}
+.stage-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:18px}
+.stage-card{
+  background:linear-gradient(160deg,#232c19,#151b10);border:2px solid #33422a;border-radius:16px;
+  padding:14px;position:relative;transition:.16s;
+}
+.stage-card:hover{border-color:#8a9a5b;transform:translateY(-3px)}
+.stage-card.done{border-color:#19c08a}
+.stage-card .sc-num{position:absolute;top:8px;right:12px;font-size:26px;font-weight:900;opacity:.18}
+.stage-card .sc-icon{font-size:34px}
+.stage-card .sc-name{font-weight:800;margin:6px 0 4px;color:#ffd25e;font-size:16px}
+.stage-card .sc-desc{font-size:12.5px;opacity:.78;line-height:1.4;min-height:36px}
+.stage-card .sc-status{font-size:12px;margin:8px 0 10px;color:#9dbb6a}
+.stage-card.done .sc-status{color:#19c08a;font-weight:700}
+
+/* этап */
+.stage-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
+.stage-top h2{margin:0 0 4px;color:#ffd25e;font-size:22px}
+.stage-top p{margin:0;font-size:13.5px;opacity:.8;max-width:640px}
+.stage-hud{background:#1e2618;border:2px solid #4a5c33;border-radius:12px;padding:10px 16px;
+  font-weight:800;font-size:18px;white-space:nowrap;color:#cfe08a}
+.stage-hud.warn{border-color:#e03a2f;color:#ff8b7a;animation:pulse .6s infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.stage-area{position:relative;background:#182013;border:2px solid #33422a;border-radius:16px;
+  padding:16px;min-height:340px;display:flex;flex-direction:column;justify-content:center}
+.stage-hint{text-align:center;font-size:14px;color:#9dbb6a;margin:12px 0;min-height:20px}
+.stage-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+
+/* оверлей результата */
+.overlay{position:fixed;inset:0;background:rgba(6,10,5,.82);display:none;align-items:center;
+  justify-content:center;padding:16px;z-index:50;backdrop-filter:blur(3px)}
+.overlay.show{display:flex;animation:fade .25s}
+.overlay-card{background:linear-gradient(160deg,#26301b,#151b10);border:3px solid #ffb020;
+  border-radius:20px;padding:26px 30px;text-align:center;max-width:420px;width:100%;
+  box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.ov-emoji{font-size:56px;line-height:1}
+.overlay-card h2{margin:8px 0 2px;font-size:20px;color:#ffd25e}
+.ov-score{font-size:52px;font-weight:900;color:#ffb020;line-height:1}
+.ov-score span{font-size:20px;opacity:.6;font-weight:700}
+.ov-msg{opacity:.85;margin:10px 0;line-height:1.45}
+.ov-stars{font-size:28px;letter-spacing:6px;color:#ffd25e;margin-bottom:16px}
+
+/* мини-игра: строевая */
+.drill-wrap{display:flex;flex-direction:column;align-items:center;gap:16px}
+.cmd{font-size:clamp(22px,5vw,36px);font-weight:900;color:#ffd25e;letter-spacing:2px;min-height:44px;
+  text-shadow:0 0 18px rgba(255,176,32,.5)}
+.track{position:relative;width:100%;max-width:640px;height:52px;background:#0e1309;border-radius:26px;
+  border:2px solid #33422a;overflow:hidden}
+.track .zone{position:absolute;left:38%;width:24%;top:0;bottom:0;
+  background:linear-gradient(180deg,rgba(25,192,138,.28),rgba(25,192,138,.55));border-left:2px solid #19c08a;
+  border-right:2px solid #19c08a}
+.track .marker{position:absolute;top:6px;bottom:6px;width:10px;margin-left:-5px;border-radius:6px;
+  background:#ffb020;box-shadow:0 0 16px #ffb020}
+.drill-info{font-size:13.5px;opacity:.8}
+.drill-stats{display:flex;gap:20px;font-size:14px;color:#cfe08a}
+
+/* мини-игра: полоса препятствий */
+.run-wrap{display:flex;flex-direction:column;align-items:center;gap:8px}
+#runCanvas{width:100%;max-width:800px;height:auto;border-radius:12px;display:block;touch-action:manipulation;cursor:pointer}
+.run-hud{display:flex;justify-content:space-between;width:100%;max-width:800px;font-weight:700;font-size:15px}
+.run-tip{font-size:12.5px;opacity:.7}
+
+/* стрельба */
+.shoot-wrap{position:relative;height:300px;border-radius:12px;overflow:hidden;
+  background:radial-gradient(circle at 70% 20%,#3a4a28,#1a2214 70%)}
+.shoot-hud{position:absolute;left:12px;top:10px;display:flex;gap:16px;font-size:14px;font-weight:700;
+  color:#cfe08a;z-index:3}
+.target{position:absolute;width:60px;height:60px;border-radius:50%;border:3px solid #ffb020;cursor:pointer;
+  background:radial-gradient(circle,#e03a2f 0 30%,#fff 30% 42%,#e03a2f 42% 66%,#fff 66% 78%,#e03a2f 78%);
+  font-size:0;transition:opacity .18s;animation:pop .18s};
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.target.gone{opacity:.25;transform:scale(.6)}
+.target:after{content:"";position:absolute;inset:-3px;border-radius:50%;box-shadow:0 0 20px rgba(255,176,32,.7)}
+
+/* разведка */
+.recon-help{text-align:center;font-size:15px;margin-bottom:12px;color:#cfe08a}
+.recon-help b{font-size:22px;margin:0 2px}
+.recon-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;max-width:520px;margin:0 auto}
+.rc{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-size:24px;
+  background:#20291a;border:2px solid #33422a;border-radius:12px;cursor:pointer;transition:.12s}
+.rc:hover{border-color:#8a9a5b;transform:scale(1.05)}
+.rc.found{background:#123a2b;border-color:#19c08a;cursor:default}
+.rc.wrong{background:#3a1512;border-color:#e03a2f;opacity:.45;cursor:default}
+
+/* минное поле */
+.mine-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;max-width:400px;margin:0 auto}
+.mc{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-size:26px;
+  background:linear-gradient(160deg,#2b3620,#1a2214);border:2px solid #3d4d2e;border-radius:12px;
+  cursor:pointer;transition:.12s;user-select:none}
+.mc:hover{border-color:#8a9a5b;transform:scale(1.04)}
+.mc.boom{background:#e03a2f;border-color:#ff8b7a}
+.mc.safe{background:#123a2b;border-color:#19c08a;cursor:default}
+.mc.shown-mine{background:#3a1512;border-color:#e03a2f}
+.mc.locked{cursor:default;pointer-events:none}
+.mine-msg{text-align:center;margin-top:14px;font-size:15px;color:#cfe08a}
+
+/* викторина */
+.quiz-wrap{max-width:720px;margin:0 auto;width:100%}
+.quiz-top{display:flex;justify-content:space-between;font-size:13px;color:#9dbb6a;margin-bottom:10px}
+.quiz-q{font-size:18px;font-weight:700;line-height:1.45;margin-bottom:16px;color:#ffd25e}
+.quiz-opts{display:grid;gap:10px}
+.opt{text-align:left;padding:14px 16px;border-radius:12px;border:2px solid #3d4d2e;background:#20291a;
+  color:#eef3e2;font-size:15px;cursor:pointer;transition:.14s;font-family:inherit}
+.opt:hover{border-color:#ffb020;transform:translateX(4px)}
+.opt.correct{background:#123a2b;border-color:#19c08a;color:#8ff0c8;font-weight:700}
+.opt.wrong{background:#3a1512;border-color:#e03a2f;color:#ffb3aa}
+.opt:disabled{cursor:default;transform:none}
+.quiz-fb{margin-top:14px;font-size:14px;line-height:1.45;min-height:22px;color:#cfe08a}
+
+/* связисты */
+.sig-wrap{display:flex;flex-direction:column;align-items:center;gap:18px}
+.sig-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(360px,80vw)}
+.sig-btn{aspect-ratio:1/1;border-radius:18px;border:3px solid #33422a;font-size:34px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:.12s;background:#1a2214}
+.sig-btn.lit{transform:scale(1.08);box-shadow:0 0 32px var(--c);border-color:var(--c);background:var(--c)}
+.sig-status{font-size:15px;color:#cfe08a;text-align:center;min-height:22px}
+
+/* эстафета */
+.relay-wrap{display:flex;flex-direction:column;align-items:center;gap:16px;width:100%}
+.relay-pads{display:flex;gap:16px;width:min(560px,100%)}
+.pad{flex:1;aspect-ratio:2/1;border-radius:18px;border:3px solid #33422a;background:#1a2214;
+  display:flex;align-items:center;justify-content:center;font-size:44px;cursor:pointer;transition:.1s;user-select:none}
+.pad:active{transform:scale(.96)}
+.pad.active{border-color:#ffb020;box-shadow:0 0 30px rgba(255,176,32,.55);background:#2a2210}
+.relay-bar{width:min(560px,100%);height:18px;background:#141a10;border-radius:10px;overflow:hidden;border:1px solid #33422a}
+.relay-fill{height:100%;width:0;background:linear-gradient(90deg,#19c08a,#ffd25e);transition:width .1s}
+.relay-num{font-size:17px;font-weight:800;color:#ffd25e}
+
+/* финал */
+.rank-big{font-size:clamp(30px,7vw,56px);font-weight:900;text-align:center;color:#ffb020;letter-spacing:3px;
+  text-shadow:0 4px 0 #7a4d00,0 0 30px rgba(255,176,32,.5)}
+.medal{font-size:80px;text-align:center;line-height:1}
+.result-table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+.result-table td{padding:9px 10px;border-bottom:1px solid #2c3722}
+.result-table td:last-child{text-align:right;color:#ffd25e;font-weight:700}
+.bar{height:6px;background:#33422a;border-radius:4px;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#19c08a,#ffd25e)}
+@media(max-width:600px){
+  .stage-area{padding:12px}
+  .recon-grid{gap:6px}
+  .rc{font-size:20px}
+  .target{width:52px;height:52px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== СТАРТ / ВЫБОР ГЕРОЯ ===== -->
+  <section class="screen active" id="scr-start">
+    <h1 class="logo">⭐ ЗАРНИЦА ⭐</h1>
+    <p class="sub">Военно-патриотическая игра. Выбери бойца, пройди все этапы маршрутного листа,
+      набери баллы и заслужи воинское звание!</p>
+    <h3>Выбери своего героя</h3>
+    <div class="hero-grid" id="heroGrid"></div>
+    <div class="center">
+      <button class="btn" id="btnToRules" disabled>Выбрать героя</button>
+    </div>
+  </section>
+
+  <!-- ===== ПРАВИЛА ===== -->
+  <section class="screen" id="scr-rules">
+    <h1 class="logo" style="font-size:28px">📜 Правила игры</h1>
+    <ul class="rules-list">
+      <li><b>Маршрутный лист.</b> Игра состоит из 9 этапов. Проходить их можно в любом порядке, но пройти нужно все.</li>
+      <li><b>Баллы.</b> За каждый этап начисляется от 0 до 100 баллов. Всего можно набрать 900 баллов.</li>
+      <li><b>Время.</b> На большинство этапов даётся ограниченное время — следи за таймером в правом верхнем углу.</li>
+      <li><b>Попытки.</b> На этапах «Полоса препятствий» и «Минное поле» есть жизни — три ошибки, и этап заканчивается.</li>
+      <li><b>Повтор.</b> Любой этап можно пройти заново — в зачёт идёт лучший результат.</li>
+      <li><b>Запрещено:</b> спорить с судьёй, подсказывать, срезать маршрут и мешать товарищам. За нарушение — штраф и минус баллы.</li>
+      <li><b>Победа.</b> Побеждает тот, кто прошёл все этапы, набрал больше всего баллов и получил звание от рядового до генерала.</li>
+    </ul>
+    <div class="center">
+      <button class="btn" id="btnToHub">Понятно, на старт!</button>
+    </div>
+  </section>
+
+  <!-- ===== МАРШРУТНЫЙ ЛИСТ ===== -->
+  <section class="screen" id="scr-hub">
+    <div class="hub-top">
+      <div id="hubHero"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn ghost small" id="btnSound">🔊 Звук: вкл</button>
+        <button class="btn ghost small" id="btnBackStart">Сменить героя</button>
+      </div>
+    </div>
+    <h1 class="logo" style="font-size:26px;margin:6px 0 14px">🗺 Маршрутный лист</h1>
+    <div class="progress-wrap"><div class="progress-fill" id="hubProgress"></div></div>
+    <div class="hub-meta">
+      <span id="hubProgressText">Пройдено этапов: 0 / 9</span>
+      <span id="hubTotal">0 очков</span>
+    </div>
+    <div class="stage-grid" id="hubGrid"></div>
+    <div class="center">
+      <button class="btn big" id="btnFinal" disabled>🏆 Итоговое построение</button>
+    </div>
+  </section>
+
+  <!-- ===== ЭТАП ===== -->
+  <section class="screen" id="scr-stage">
+    <div class="stage-top">
+      <div>
+        <h2 id="stageTitle"></h2>
+        <p id="stageDesc"></p>
+      </div>
+      <div class="stage-hud" id="stageTimer">⏱ —</div>
+    </div>
+    <div class="stage-area" id="stageArea"></div>
+    <div class="stage-hint" id="stageHint"></div>
+    <div class="stage-foot">
+      <button class="btn ghost small" id="btnLeave">← Вернуться в маршрутный лист</button>
+      <span style="font-size:12px;opacity:.6">Судья always на связи 👀</span>
+    </div>
+  </section>
+
+  <!-- ===== ФИНАЛ ===== -->
+  <section class="screen" id="scr-final">
+    <h1 class="logo" style="font-size:28px">🏆 Итоговое построение</h1>
+    <div class="medal" id="finMedal">🏅</div>
+    <div class="rank-big" id="finRank">РЯДОВОЙ</div>
+    <p class="sub" id="finText"></p>
+    <table class="result-table" id="finTable"></table>
+    <div class="center" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <button class="btn" id="btnFinalAgain">Играть снова</button>
+      <button class="btn ghost" id="btnFinalHub">Вернуться к маршрутному листу</button>
+    </div>
+  </section>
+
+</div>
+
+<div class="overlay" id="resultOverlay"></div>
+
+<script>
+/* =========================================================
+   ЗАРНИЦА — военно-патриотическая игра
+   Всё в одном файле: разметка, стили, логика
+   ========================================================= */
+
+/* ---------- утилиты ---------- */
+const $  = (s) => document.querySelector(s);
+const $$ = (s) => Array.from(document.querySelectorAll(s));
+const qs = (id) => document.getElementById(id);
+const rnd = (n) => Math.floor(Math.random() * n);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const shuffle = (arr) => arr.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);
+
+/* ---------- состояние игры ---------- */
+const state = {
+  hero: null,      // выбранный герой
+  results: {},     // id этапа -> лучший балл
+  sound: true
+};
+
+/* ---------- звук (Web Audio API) ---------- */
+let actx = null;
+function beep(freq, dur, type, vol) {
+  if (!state.sound) return;
+  try {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator();
+    const g = actx.createGain();
+    o.type = type || 'square';
+    o.frequency.value = freq || 440;
+    const t = actx.currentTime;
+    const v = vol || 0.05;
+    g.gain.setValueAtTime(v, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + (dur || 0.12));
+    o.connect(g); g.connect(actx.destination);
+    o.start(t); o.stop(t + (dur || 0.12) + 0.03);
+  } catch (e) { /* звук недоступен — не страшно */ }
+}
+const sfxOk  = () => { beep(880, 0.09); setTimeout(() => beep(1180, 0.1), 90); };
+const sfxBad = () => { beep(170, 0.22, 'sawtooth', 0.06); };
+const sfxTap = () => beep(620, 0.05, 'triangle', 0.04);
+const sfxWin = () => { [660, 880, 1100, 1320].forEach((f, i) => setTimeout(() => beep(f, 0.14, 'triangle', 0.05), i * 110)); };
+
+/* ---------- герои ---------- */
+const HEROES = [
+  { id: 'sniper',    name: 'Снайпер Меткий',  icon: '🎯', color: '#2f7fe0', perk: 'Мишени в тире держатся дольше — легче попадать', phrase: 'Вижу цель!' },
+  { id: 'scout',     name: 'Разведчик Тень',  icon: '🕵️', color: '#7b5cff', perk: 'Легче прыжок на полосе препятствий', phrase: 'Тихо и незаметно.' },
+  { id: 'sapper',    name: 'Сапёр Искра',     icon: '💣', color: '#ff7a2f', perk: 'На минном поле на одну мину меньше', phrase: 'Не спеши — ошибиться можно раз.' },
+  { id: 'signal',    name: 'Связист Эхо',     icon: '📡', color: '#19c08a', perk: 'Один повтор сигнала в запасе', phrase: 'Связь установлена!' },
+  { id: 'medic',     name: 'Медсестра Ромашка', icon: '🩺', color: '#e04f8a', perk: 'Подсказка в медпункте', phrase: 'Держись, я рядом!' },
+  { id: 'commander', name: 'Командир Орёл',   icon: '🦅', color: '#ffc02f', perk: '+7% ко всем баллам за этап', phrase: 'За мной, ребята!' }
+];
+
+/* ---------- переключение экранов ---------- */
+function showScreen(id) {
+  $$('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+  window.scrollTo(0, 0);
+}
+
+/* ---------- экран выбора героя ---------- */
+function renderHeroes() {
+  const grid = qs('heroGrid');
+  grid.innerHTML = HEROES.map(h => `
+    <div class="hero-card" data-hero="${h.id}" style="--c:${h.color}">
+      <div class="ico">${h.icon}</div>
+      <div class="nm">${h.name}</div>
+      <div class="pk">${h.perk}</div>
+      <div class="ph">«${h.phrase}»</div>
+    </div>`).join('');
+
+  grid.querySelectorAll('.hero-card').forEach(card => {
+    card.onclick = () => {
+      grid.querySelectorAll('.hero-card').forEach(c => c.classList.remove('sel'));
+      card.classList.add('sel');
+      state.hero = HEROES.find(h => h.id === card.dataset.hero);
+      qs('btnToRules').disabled = false;
+      sfxTap();
+    };
+  });
+}
+
+/* ---------- маршрутный лист ---------- */
+function renderHub() {
+  const hero = state.hero;
+  qs('hubHero').innerHTML = `
+    <div class="hero-chip" style="--c:${hero.color}">
+      <span class="hero-ico">${hero.icon}</span>
+      <div><b>${hero.name}</b><small>${hero.perk}</small></div>
+    </div>`;
+
+  qs('hubGrid').innerHTML = STAGES.map((s, i) => {
+    const sc = state.results[s.id];
+    const done = sc != null;
+    return `<div class="stage-card ${done ? 'done' : ''}">
+      <div class="sc-num">${i + 1}</div>
+      <div class="sc-icon">${s.icon}</div>
+      <div class="sc-name">${s.name}</div>
+      <div class="sc-desc">${s.desc}</div>
+      <div class="sc-status">${done ? '✔ ' + sc + ' баллов' : '— этап не пройден'}</div>
+      <button class="btn small" data-play="${s.id}">${done ? 'Пройти снова' : 'Начать этап'}</button>
+    </div>`;
+  }).join('');
+
+  qs('hubGrid').querySelectorAll('[data-play]').forEach(b => {
+    b.onclick = () => runStage(b.dataset.play);
+  });
+
+  const doneCount = STAGES.filter(s => state.results[s.id] != null).length;
+  qs('hubProgress').style.width = Math.round(doneCount / STAGES.length * 100) + '%';
+  qs('hubProgressText').textContent = `Пройдено этапов: ${doneCount} / ${STAGES.length}`;
+  const total = STAGES.reduce((a, s) => a + (state.results[s.id] || 0), 0);
+  qs('hubTotal').textContent = total + ' очков из ' + (STAGES.length * 100);
+  qs('btnFinal').disabled = doneCount < STAGES.length;
+}
+
+/* =========================================================
+   ЗАПУСК ЭТАПА
+   ========================================================= */
+let activeCleanup = null;   // функция остановки текущего этапа
+
+function runStage(id) {
+  const stage = STAGES.find(s => s.id === id);
+  if (!stage) return;
+
+  showScreen('scr-stage');
+  qs('stageTitle').textContent = stage.icon + ' ' + stage.name;
+  qs('stageDesc').textContent = stage.desc;
+  qs('stageHint').textContent = '';
+  qs('resultOverlay').classList.remove('show');
+
+  const area = qs('stageArea');
+  area.innerHTML = '';
+
+  let timers = [];
+  let ended = false;
+
+  const addTimeout = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
+  const addInterval = (fn, ms) => { const t = setInterval(fn, ms); timers.push(t); return t; };
+
+  function cleanup() {
+    timers.forEach(t => { clearTimeout(t); clearInterval(t); });
+    timers = [];
+    if (api.onCleanup) { try { api.onCleanup(); } catch (e) {} }
+  }
+  activeCleanup = () => { if (!ended) { ended = true; cleanup(); } };
+
+  /* ---- объект-помощник для мини-игр ---- */
+  const api = {
+    area, qs, state, hero: state.hero,
+    addTimeout, addInterval,
+    sfxOk, sfxBad, sfxTap, sfxWin, beep, rnd, clamp, shuffle,
+    partial: 0,
+    onTimeout: null,
+    onCleanup: null,
+    setHint(text) { qs('stageHint').innerHTML = text || ''; }
+  };
+
+  /* ---- таймер этапа ---- */
+  const hudEl = qs('stageTimer');
+  if (stage.time) {
+    let left = stage.time;
+    hudEl.className = 'stage-hud';
+    hudEl.textContent = '⏱ ' + left + ' с';
+    addInterval(() => {
+      if (ended) return;
+      left--;
+      hudEl.textContent = '⏱ ' + Math.max(0, left) + ' с';
+      hudEl.className = 'stage-hud' + (left <= 8 ? ' warn' : '');
+      if (left <= 0) {
+        if (api.onTimeout) api.onTimeout();
+        else api.finish(api.partial, 'Время вышло!');
+      }
+    }, 1000);
+  } else {
+    hudEl.className = 'stage-hud';
+    hudEl.textContent = '⏱ без ограничения';
+  }
+
+  /* ---- завершение этапа ---- */
+  api.finish = function (raw, msg) {
+    if (ended) return;
+    ended = true;
+    cleanup();
+
+    const hero = state.hero;
+    const mult = (hero && hero.id === 'commander') ? 1.07 : 1;
+    const score = clamp(Math.round(clamp(raw, 0, 100) * mult), 0, 100);
+
+    const prev = state.results[id];
+    state.results[id] = (prev == null) ? score : Math.max(prev, score);
+
+    const stars = Math.round(score / 20);
+    const emoji = score >= 80 ? '🏅' : score >= 50 ? '🎖️' : '💪';
+    const text = msg || (score >= 80 ? 'Отличный результат, боец!'
+                    : score >= 50 ? 'Неплохо, но есть куда стремиться.'
+                    : 'Есть над чем поработать.');
+
+    const ov = qs('resultOverlay');
+    ov.innerHTML = `<div class="overlay-card">
+      <div class="ov-emoji">${emoji}</div>
+      <h2>${stage.name}</h2>
+      <div class="ov-score">${score}<span> / 100</span></div>
+      <div class="ov-stars">${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}</div>
+      <p class="ov-msg">${text}</p>
+      <button class="btn" id="ovBack">К маршрутному листу</button>
+    </div>`;
+    ov.classList.add('show');
+    qs('ovBack').onclick = () => { ov.classList.remove('show'); showScreen('scr-hub'); renderHub(); };
+
+    if (score >= 80) sfxWin(); else if (score >= 50) sfxOk(); else sfxBad();
+  };
+
+  /* ---- запуск мини-игры ---- */
+  try {
+    stage.init(api);
+  } catch (e) {
+    console.error('Ошибка этапа', id, e);
+    api.finish(0, 'Этап недоступен.');
+  }
+}
+
+/* =========================================================
+   ЭТАПЫ ИГРЫ (мини-игры)
+   ========================================================= */
+
+/* ---------- вопросы викторины ---------- */
+const QUIZ = [
+  { q: 'Сколько цветов на флаге России?', o: ['Два', 'Три', 'Четыре', 'Пять'], a: 1, p: 4, e: 'Белый, синий и красный — три цвета.' },
+  { q: 'Кто изображён на гербе России?', o: ['Двуглавый орёл', 'Лев', 'Медведь', 'Конь'], a: 0, p: 4, e: 'На гербе России — золотой двуглавый орёл.' },
+  { q: 'Какое из этих званий выше?', o: ['Сержант', 'Лейтенант', 'Рядовой', 'Ефрейтор'], a: 1, p: 6, e: 'Лейтенант — офицерское звание, оно выше сержантского.' },
+  { q: 'Как называется солдатская зимняя шапка с ушками?', o: ['Будёновка', 'Ушанка', 'Пилотка', 'Бескозырка'], a: 1, p: 4, e: 'Ушанка — тёплая шапка с ушками.' },
+  { q: 'Как называют бойца, который ведёт наблюдение за противником?', o: ['Разведчик', 'Сапёр', 'Связист', 'Повар'], a: 0, p: 4, e: 'Разведчик первым замечает опасность и докладывает о ней.' },
+  { q: 'Какой город — столица России?', o: ['Санкт-Петербург', 'Москва', 'Казань', 'Новосибирск'], a: 1, p: 4, e: 'Москва — столица нашей Родины.' },
+  { q: 'Что означает слово «зарница»?', o: ['Отблеск на небе после заката', 'Утренний туман', 'Первый снег', 'Ливень'], a: 0, p: 6, e: 'Зарница — отблеск далёкой грозы на вечернем небе.' },
+  { q: 'Как называется главная торжественная песня страны?', o: ['Гимн', 'Марш', 'Вальс', 'Частушка'], a: 0, p: 4, e: 'Гимн исполняют стоя.' },
+  { q: 'Какой праздник отмечают 9 Мая?', o: ['День России', 'День Победы', 'День защитника Отечества', 'День знаний'], a: 1, p: 4, e: '9 Мая — День Победы в Великой Отечественной войне.' },
+  { q: 'Как называется построение солдат в одну линию?', o: ['Колонна', 'Шеренга', 'Круг', 'Клин'], a: 1, p: 6, e: 'Шеренга — строй в одну линию.' },
+  { q: 'Кто командует отделением солдат?', o: ['Рядовой', 'Сержант', 'Генерал', 'Курсант'], a: 1, p: 6, e: 'Отделением командует сержант.' },
+  { q: 'Сколько цветов у Георгиевской ленты?', o: ['Один', 'Два', 'Три', 'Пять'], a: 1, p: 6, e: 'Оранжевый и чёрный — цвета дыма и пламени.' },
+  { q: 'Какой океан омывает Россию с востока?', o: ['Атлантический', 'Тихий', 'Индийский', 'Северный Ледовитый'], a: 1, p: 6, e: 'С востока Россию омывает Тихий океан.' },
+  { q: 'Из носа пошла кровь. Что делать?', o: ['Запрокинуть голову назад', 'Сесть, наклонить голову вперёд и приложить холод', 'Лечь на спину', 'Выпить горячий чай'], a: 1, p: 8, e: 'Голову назад запрокидывать нельзя — кровь пойдёт в горло.' },
+  { q: '«Один в поле не…»', o: ['воин', 'герой', 'солдат', 'боец'], a: 0, p: 4, e: 'Пословица: «Один в поле не воин».' },
+  { q: 'Как называется здание, где живут солдаты воинской части?', o: ['Казарма', 'Штаб', 'Караул', 'Плац'], a: 0, p: 4, e: 'Казарма — жилое помещение для солдат.' },
+  { q: 'Какое дерево считается символом России?', o: ['Дуб', 'Берёза', 'Сосна', 'Клён'], a: 1, p: 4, e: 'Берёза — символ русской природы.' },
+  { q: 'Сколько голов у орла на гербе России?', o: ['Одна', 'Две', 'Три', 'Четыре'], a: 1, p: 4, e: 'Орёл двуглавый — смотрит и на запад, и на восток.' },
+  { q: 'Кто управляет кораблём?', o: ['Штурман', 'Капитан', 'Механик', 'Боцман'], a: 1, p: 6, e: 'Капитан — командир корабля.' },
+  { q: 'Что означает сигнал «Сирена»?', o: ['Отбой', 'Тревога', 'Построение', 'Обед'], a: 1, p: 4, e: 'Сирена — сигнал тревоги.' }
+];
+
+/* ---------- вопросы медпункта ---------- */
+const MEDIC_Q = [
+  { q: 'Товарищ порезал палец, идёт кровь. Что делать?', o: ['Промыть рану и перевязать бинтом', 'Помазать рану грязью', 'Подуть на палец и бежать дальше'], a: 0 },
+  { q: 'Товарищ упал, не может наступить на ногу, она распухла. Что делать?', o: ['Наложить шину и не двигать ногу', 'Прыгать на одной ноге', 'Размять ногу сильнее'], a: 0 },
+  { q: 'Товарищ обжёг руку кипятком. Что делать?', o: ['Охладить руку прохладной водой', 'Намазать маслом', 'Приложить горячее'], a: 0 },
+  { q: 'Товарищ потерял сознание, но дышит. Что делать?', o: ['Проверить дыхание и позвать взрослых', 'Дать ему конфету', 'Обрызгать водой и оставить одного'], a: 0 },
+  { q: 'Из носа пошла кровь. Что делать?', o: ['Сесть, наклонить голову вперёд и приложить холод', 'Запрокинуть голову назад', 'Лечь на спину'], a: 0 }
+];
+
+const STAGES = [
+
+  /* ===== 1. СТРОЕВАЯ ПОДГОТОВКА ===== */
+  {
+    id: 'drill', name: 'Строевая подготовка', icon: '🎖️', time: null,
+    desc: 'Слушай команды и выполняй их вовремя: нажимай нужную стрелку, когда маркер в зелёной зоне.',
+    init(api) {
+      const CMDS = [
+        { t: '«Налево!»', k: 'ArrowLeft', h: '←' },
+        { t: '«Направо!»', k: 'ArrowRight', h: '→' },
+        { t: '«Кругом!»', k: 'ArrowDown', h: '↓' },
+        { t: '«Смирно!»', k: 'ArrowUp', h: '↑' }
+      ];
+      api.area.innerHTML =
+        '<div class="drill-wrap">' +
+        '  <div class="cmd" id="drCmd">Приготовиться…</div>' +
+        '  <div class="track"><div class="zone"></div><div class="marker" id="drMarker" style="left:0%"></div></div>' +
+        '  <div class="drill-stats"><span>Выполнено: <b id="drOk">0</b></span>' +
+        '    <span>Ошибок: <b id="drBad">0</b></span>' +
+        '    <span>Команда <b id="drN">0</b>/10</span></div>' +
+        '  <div class="drill-info">← налево · → направо · ↓ кругом · ↑ смирно</div>' +
+        '</div>';
+
+      const marker = qs('drMarker'), cmdEl = qs('drCmd');
+      let n = 0, ok = 0, bad = 0, pos = 0, speed = 1.1, running = false, cur = null, over = false;
+
+      function next() {
+        if (over) return;
+        if (n >= 10) { over = true; api.finish(ok * 10, 'Строевая подготовка завершена!'); return; }
+        n++; qs('drN').textContent = n;
+        cur = CMDS[api.rnd(CMDS.length)];
+        cmdEl.textContent = cur.t;
+        pos = 0; marker.style.left = '0%';
+        speed = 1.05 + n * 0.055;
+        running = true;
+      }
+
+      api.addInterval(() => {
+        if (!running || over) return;
+        pos += speed;
+        marker.style.left = Math.min(pos, 100) + '%';
+        if (pos > 100) {
+          running = false; bad++; qs('drBad').textContent = bad;
+          api.sfxBad(); api.setHint('Мимо! Маркер вышел из зоны — надо было нажать ' + cur.h);
+          api.addTimeout(next, 700);
+        }
+      }, 16);
+
+      function onKey(e) {
+        if (!running || over) return;
+        if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].indexOf(e.key) === -1) return;
+        e.preventDefault();
+        running = false;
+        if (e.key === cur.k && pos >= 38 && pos <= 62) {
+          ok++; qs('drOk').textContent = ok; api.sfxOk();
+          api.setHint('✔ ' + cur.t + ' — верно!');
+        } else {
+          bad++; qs('drBad').textContent = bad; api.sfxBad();
+          api.setHint('✘ Ошибка: нужно было ' + cur.t + ' — ' + cur.h);
+        }
+        api.addTimeout(next, 620);
+      }
+      document.addEventListener('keydown', onKey);
+      api.onCleanup = () => document.removeEventListener('keydown', onKey);
+
+      api.setHint('Смотри на команду и жми нужную стрелку в зелёной зоне!');
+      api.addTimeout(next, 900);
+    }
+  },
+
+  /* ===== 2. ПОЛОСА ПРЕПЯТСТВИЙ ===== */
+  {
+    id: 'obstacle', name: 'Полоса препятствий', icon: '🏃', time: null,
+    desc: 'Пробеги 45 секунд, перепрыгивая ямы, барьеры и колючку. Три жизни — не подведи команду!',
+    init(api) {
+      api.area.innerHTML =
+        '<div class="run-wrap">' +
+        '  <div class="run-hud"><span>❤️ <b id="runLives">3</b></span>' +
+        '    <span>⏱ <b id="runTime">45</b> с</span>' +
+        '    <span>🏁 <b id="runDist">0</b> м</span></div>' +
+        '  <canvas id="runCanvas" width="800" height="300"></canvas>' +
+        '  <div class="run-tip">Пробел, ↑ или клик по полю — прыжок</div>' +
+        '</div>';
+
+      const cv = qs('runCanvas'), ctx = cv.getContext('2d');
+      const W = 800, H = 300, GROUND = 250;
+      const scout = api.hero.id === 'scout';
+      const G = scout ? 0.52 : 0.6, JV = scout ? -13.4 : -12.2;
+
+      let py = GROUND, vy = 0, onGround = true;
+      let obs = [], lives = 3, hits = 0, t = 45, dist = 0, speed = 5.2, spawnT = 40;
+      let over = false, raf = null;
+
+      function jump() {
+        if (over) return;
+        if (onGround) { vy = JV; onGround = false; api.sfxTap(); }
+      }
+      function onKey(e) {
+        if (e.key === ' ' || e.key === 'ArrowUp') { e.preventDefault(); jump(); }
+      }
+      document.addEventListener('keydown', onKey);
+      cv.addEventListener('click', jump);
+      cv.addEventListener('touchstart', (e) => { e.preventDefault(); jump(); }, { passive: false });
+
+      function spawn() {
+        const kinds = [
+          { w: 40, h: 28, e: '🪵' },
+          { w: 28, h: 60, e: '🚧' },
+          { w: 56, h: 20, e: '🌵' }
+        ];
+        const k = kinds[api.rnd(kinds.length)];
+        obs.push({ x: W + 20, w: k.w, h: k.h, e: k.e, hit: false });
+      }
+
+      function draw() {
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, '#243c22'); g.addColorStop(1, '#101a0e');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+        ctx.fillStyle = 'rgba(255,200,60,.22)';
+        ctx.beginPath(); ctx.arc(670, 62, 44, 0, 7); ctx.fill();
+
+        ctx.fillStyle = '#33422a'; ctx.fillRect(0, GROUND, W, H - GROUND);
+        ctx.fillStyle = '#4a5c33';
+        for (let i = 0; i < 20; i++) {
+          const x = i * 60 - (dist * 4) % 60;
+          ctx.fillRect(x, GROUND, 30, 4);
+        }
+
+        ctx.textAlign = 'center';
+        obs.forEach(o => {
+          ctx.font = Math.max(o.h, 24) + 'px serif';
+          ctx.fillText(o.e, o.x + o.w / 2, GROUND - 2);
+        });
+
+        ctx.font = '36px serif';
+        ctx.fillText('🏃', 92, py - 4);
+      }
+
+      function endGame(msg) {
+        if (over) return;
+        over = true;
+        if (raf) cancelAnimationFrame(raf);
+        const survived = 45 - t;
+        const score = Math.max(0, Math.round(survived / 45 * 100) - hits * 15);
+        api.finish(score, msg);
+      }
+
+      function loop() {
+        if (over) return;
+        vy += G; py += vy;
+        if (py >= GROUND) { py = GROUND; vy = 0; onGround = true; }
+
+        spawnT--;
+        if (spawnT <= 0) { spawn(); spawnT = 58 + api.rnd(38); }
+
+        for (let i = 0; i < obs.length; i++) {
+          const o = obs[i];
+          o.x -= speed;
+          if (!o.hit && o.x < 112 && o.x + o.w > 76 && py > GROUND - o.h + 8) {
+            o.hit = true; hits++; lives--;
+            qs('runLives').textContent = Math.max(0, lives);
+            api.sfxBad();
+            api.setHint('Ой! Препятствие задето. Жизней осталось: ' + Math.max(0, lives));
+            if (lives <= 0) { endGame('Жизни закончились — этап окончен!'); return; }
+          }
+        }
+        obs = obs.filter(o => o.x > -90);
+
+        speed += 0.0016;
+        dist += speed * 0.12;
+        qs('runDist').textContent = Math.floor(dist);
+        draw();
+        raf = requestAnimationFrame(loop);
+      }
+
+      api.addInterval(() => {
+        if (over) return;
+        t--; qs('runTime').textContent = Math.max(0, t);
+        if (t <= 0) endGame('Дистанция пройдена!');
+      }, 1000);
+
+      api.onCleanup = () => {
+        if (raf) cancelAnimationFrame(raf);
+        document.removeEventListener('keydown', onKey);
+      };
+
+      api.setHint('Прыгай через препятствия — вперёд, к финишу!');
+      raf = requestAnimationFrame(loop);
+    }
+  },
+
+  /* ===== 3. МЕТКИЙ СТРЕЛОК ===== */
+  {
+    id: 'shoot', name: 'Меткий стрелок', icon: '🎯', time: 20,
+    desc: 'За 20 секунд порази как можно больше мишеней. Каждая мишень живёт всего пару секунд!',
+    init(api) {
+      const total = 12;
+      let hits = 0, spawned = 0;
+      api.area.innerHTML =
+        '<div class="shoot-wrap" id="shWrap">' +
+        '  <div class="shoot-hud"><span>🎯 Попаданий: <b id="shHits">0</b></span>' +
+        '    <span>📦 Мишеней: <b id="shSpawn">0</b>/' + total + '</span></div>' +
+        '</div>';
+      const wrap = qs('shWrap');
+      const life = api.hero.id === 'sniper' ? 2200 : 1500;
+
+      function makeTarget() {
+        if (spawned >= total) return;
+        spawned++;
+        qs('shSpawn').textContent = spawned;
+
+        const t = document.createElement('div');
+        t.className = 'target';
+        const size = 60;
+        const maxX = Math.max(1, wrap.clientWidth - size - 10);
+        const maxY = Math.max(1, wrap.clientHeight - size - 50);
+        t.style.left = (5 + api.rnd(maxX)) + 'px';
+        t.style.top = (44 + api.rnd(maxY)) + 'px';
+        t.onclick = () => {
+          if (t.dataset.dead) return;
+          t.dataset.dead = '1';
+          t.classList.add('gone');
+          hits++;
+          qs('shHits').textContent = hits;
+          api.sfxOk();
+          api.addTimeout(() => t.remove(), 200);
+        };
+        wrap.appendChild(t);
+        api.addTimeout(() => {
+          if (!t.dataset.dead) { t.dataset.dead = '1'; t.classList.add('gone'); api.sfxBad(); api.addTimeout(() => t.remove(), 200); }
+        }, life);
+        if (spawned < total) api.addTimeout(makeTarget, 620);
+      }
+
+      api.onTimeout = () => api.finish(Math.round(hits / total * 100), 'Время вышло!');
+      api.setHint('Кликай по мишеням! Всего мишеней: ' + total);
+      api.addTimeout(makeTarget, 400);
+    }
+  },
+
+  /* ===== 4. РАЗВЕДКА ===== */
+  {
+    id: 'recon', name: 'Разведка', icon: '🔭', time: 30,
+    desc: 'Найди на карте все наблюдательные посты 🔭. Ошибка — штраф 8 баллов. Время ограничено!',
+    init(api) {
+      const need = 4;
+      let found = 0, wrong = 0;
+      const decoys = ['🌳', '🪨', '🌿', '🍄', '🪵', '🌾'];
+      const cells = [];
+      for (let i = 0; i < 36; i++) cells.push({ t: decoys[api.rnd(decoys.length)], target: false, opened: false });
+      const idx = api.shuffle(Array.from({ length: 36 }, (_, i) => i)).slice(0, need);
+      idx.forEach(i => { cells[i].t = '🔭'; cells[i].target = true; });
+
+      api.area.innerHTML =
+        '<div class="recon-help">Найди все <b>🔭</b> — наблюдательные посты! Найдено: <b id="rcFound">0</b>/' + need + '</div>' +
+        '<div class="recon-grid" id="rcGrid"></div>';
+
+      const grid = qs('rcGrid');
+      grid.innerHTML = cells.map((c, i) => '<div class="rc" data-i="' + i + '">?</div>').join('');
+
+      grid.querySelectorAll('.rc').forEach(el => {
+        el.onclick = () => {
+          const i = +el.dataset.i;
+          if (cells[i].opened) return;
+          cells[i].opened = true;
+          if (cells[i].target) {
+            el.classList.add('found');
+            el.textContent = '🔭';
+            found++;
+            qs('rcFound').textContent = found;
+            api.sfxOk();
+            api.setHint('✔ Наблюдательный пост найден!');
+            if (found >= need) api.finish(Math.max(0, 100 - wrong * 8), 'Все посты найдены!');
+          } else {
+            el.classList.add('wrong');
+            el.textContent = '✘';
+            wrong++;
+            api.sfxBad();
+            api.setHint('✘ Здесь пусто. Штраф −8 баллов.');
+          }
+        };
+      });
+
+      api.onTimeout = () => api.finish(Math.max(0, found * 25 - wrong * 8), 'Время вышло!');
+      api.setHint('Кликай по клеткам и ищи 🔭 — не спеши ошибаться!');
+    }
+  },
+
+  /* ===== 5. МИННОЕ ПОЛЕ ===== */
+  {
+    id: 'mine', name: 'Минное поле', icon: '💣', time: null,
+    desc: 'Открой 10 безопасных клеток. Цифра на клетке — сколько мин рядом. Три подрыва — и этап окончен.',
+    init(api) {
+      const N = 5;
+      const minesCount = api.hero.id === 'sapper' ? 4 : 5;
+      const cells = Array.from({ length: 25 }, () => ({ mine: false, open: false, n: 0 }));
+      api.shuffle(Array.from({ length: 25 }, (_, i) => i)).slice(0, minesCount).forEach(i => cells[i].mine = true);
+
+      for (let i = 0; i < 25; i++) {
+        const r = Math.floor(i / N), c = i % N;
+        let n = 0;
+        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+          if (!dr && !dc) continue;
+          const rr = r + dr, cc = c + dc;
+          if (rr >= 0 && rr < N && cc >= 0 && cc < N && cells[rr * N + cc].mine) n++;
+        }
+        cells[i].n = n;
+      }
+
+      let lives = 3, opened = 0, hits = 0, over = false;
+
+      api.area.innerHTML =
+        '<div class="mine-grid" id="mnGrid"></div>' +
+        '<div class="mine-msg" id="mnMsg">Открой 10 безопасных клеток · ❤️❤️❤️</div>';
+
+      const grid = qs('mnGrid');
+      grid.innerHTML = cells.map((c, i) => '<div class="mc" data-i="' + i + '"></div>').join('');
+
+      grid.querySelectorAll('.mc').forEach(el => {
+        el.onclick = () => {
+          if (over) return;
+          const i = +el.dataset.i, c = cells[i];
+          if (c.open) return;
+
+          if (c.mine) {
+            c.open = true;
+            el.classList.add('boom', 'shown-mine', 'locked');
+            el.textContent = '💥';
+            lives--; hits++;
+            api.sfxBad();
+            qs('mnMsg').textContent = '💥 Мина! Жизней осталось: ' + Math.max(0, lives) + ' ' + '❤️'.repeat(Math.max(0, lives));
+            if (lives <= 0) {
+              over = true;
+              cells.forEach((cc, j) => { if (cc.mine) grid.children[j].textContent = '💣'; });
+              api.finish(Math.max(0, opened * 10 - hits * 20), 'Подрыв! Этап окончен.');
+            }
+          } else {
+            c.open = true;
+            el.classList.add('safe', 'locked');
+            el.textContent = c.n ? c.n : '·';
+            opened++;
+            api.sfxTap();
+            api.setHint('Безопасно! Открыто клеток: ' + opened + ' / 10');
+            if (opened >= 10) {
+              over = true;
+              api.finish(Math.max(0, 100 - hits * 20), 'Минное поле пройдено!');
+            }
+          }
+        };
+      });
+
+      api.setHint('Цифра — сколько мин рядом с клеткой. Открой 10 безопасных клеток!');
+    }
+  },
+
+  /* ===== 6. МЕДИЦИНСКИЙ ПУНКТ ===== */
+  {
+    id: 'medic', name: 'Медицинский пункт', icon: '🩺', time: null,
+    desc: 'Окажи первую помощь товарищу: выбери правильное действие в каждой ситуации. 5 вопросов — 100 баллов.',
+    init(api) {
+      let idx = 0, gained = 0, locked = false;
+      const per = 100 / MEDIC_Q.length;
+      const medicHint = api.hero.id === 'medic';
+
+      api.area.innerHTML =
+        '<div class="quiz-wrap">' +
+        '  <div class="quiz-top"><span id="mdNum"></span><span id="mdPts"></span></div>' +
+        '  <div class="quiz-q" id="mdQ"></div>' +
+        '  <div class="quiz-opts" id="mdOpts"></div>' +
+        '  <div class="quiz-fb" id="mdFb"></div>' +
+        '</div>';
+
+      function render() {
+        locked = false;
+        const q = MEDIC_Q[idx];
+        qs('mdNum').textContent = 'Ситуация ' + (idx + 1) + ' из ' + MEDIC_Q.length;
+        qs('mdPts').textContent = 'Баллы: ' + Math.round(gained);
+        qs('mdQ').textContent = q.q;
+        qs('mdFb').textContent = '';
+
+        const opts = qs('mdOpts');
+        opts.innerHTML = '';
+        q.o.forEach((t, i) => {
+          const b = document.createElement('button');
+          b.className = 'opt';
+          b.textContent = String.fromCharCode(1040 + i) + '. ' + t + (medicHint && i === q.a ? '  💡' : '');
+          b.onclick = () => answer(i, b);
+          opts.appendChild(b);
+        });
+      }
+
+      function answer(i, btn) {
+        if (locked) return;
+        locked = true;
+        const q = MEDIC_Q[idx];
+        Array.from(qs('mdOpts').children).forEach((b, k) => {
+          b.disabled = true;
+          if (k === q.a) b.classList.add('correct');
+        });
+        if (i === q.a) {
+          gained += per;
+          api.sfxOk();
+          qs('mdFb').textContent = '✔ Верно! Так и надо действовать.';
+        } else {
+          btn.classList.add('wrong');
+          api.sfxBad();
+          qs('mdFb').textContent = '✘ Не совсем. Правильный ответ отмечен зелёным.';
+        }
+        qs('mdPts').textContent = 'Баллы: ' + Math.round(gained);
+        api.addTimeout(() => {
+          idx++;
+          if (idx >= MEDIC_Q.length) api.finish(Math.round(gained), 'Медпункт готов к приёму бойцов!');
+          else render();
+        }, 1500);
+      }
+
+      api.setHint(medicHint ? '💡 Твой герой-медик подсказывает правильный ответ!' : 'Внимательно читай ситуацию и выбирай действие.');
+      render();
+    }
+  },
+
+  /* ===== 7. СВЯЗИСТЫ ===== */
+  {
+    id: 'signal', name: 'Связисты', icon: '📡', time: null,
+    desc: 'Запомни и повтори последовательность сигналов. 5 раундов — от 3 до 7 сигналов. Не ошибайся!',
+    init(api) {
+      const pads = [
+        { c: '#ff4d4d', e: '🔴' },
+        { c: '#4d9bff', e: '🔵' },
+        { c: '#ffd24d', e: '🟡' },
+        { c: '#4dff9b', e: '🟢' }
+      ];
+      const rounds = [3, 4, 5, 6, 7];
+      let r = 0, seq = [], input = [], playing = true, score = 0, over = false;
+      let replays = api.hero.id === 'signal' ? 1 : 0;
+
+      api.area.innerHTML =
+        '<div class="sig-wrap">' +
+        '  <div class="sig-status" id="sgStatus">Приготовься…</div>' +
+        '  <div class="sig-grid" id="sgGrid"></div>' +
+        '  <button class="btn ghost small" id="sgReplay" style="display:none">🔁 Повторить сигнал (1)</button>' +
+        '</div>';
+
+      const grid = qs('sgGrid');
+      grid.innerHTML = pads.map((p, i) => '<div class="sig-btn" data-i="' + i + '" style="--c:' + p.c + '">' + p.e + '</div>').join('');
+      const btns = Array.from(grid.children);
+      const replayBtn = qs('sgReplay');
+
+      btns.forEach(b => { b.onclick = () => press(+b.dataset.i); });
+
+      function light(i, ms) {
+        btns[i].classList.add('lit');
+        api.beep(320 + i * 150, 0.18, 'triangle', 0.05);
+        api.addTimeout(() => btns[i].classList.remove('lit'), ms || 380);
+      }
+
+      function playSeq() {
+        playing = true;
+        input = [];
+        qs('sgStatus').textContent = 'Раунд ' + (r + 1) + ' — смотри внимательно…';
+        replayBtn.style.display = 'none';
+        seq.forEach((p, k) => api.addTimeout(() => light(p), 500 + k * 780));
+        api.addTimeout(() => {
+          playing = false;
+          qs('sgStatus').textContent = 'Твоя очередь! Повтори сигнал.';
+          if (replays > 0) { replayBtn.style.display = 'inline-block'; replayBtn.textContent = '🔁 Повторить сигнал (' + replays + ')'; }
+        }, 500 + seq.length * 780);
+      }
+
+      function nextRound() {
+        if (over) return;
+        if (r >= rounds.length) { over = true; api.finish(score, 'Связь держали до конца!'); return; }
+        seq = Array.from({ length: rounds[r] }, () => api.rnd(4));
+        playSeq();
+      }
+
+      function press(i) {
+        if (playing || over) return;
+        light(i, 220);
+        input.push(i);
+        const k = input.length - 1;
+
+        if (input[k] !== seq[k]) {
+          api.sfxBad();
+          qs('sgStatus').textContent = '✘ Сигнал искажён! Раунд не засчитан.';
+          playing = true;
+          r++;
+          api.addTimeout(nextRound, 1100);
+          return;
+        }
+        if (input.length === seq.length) {
+          score += 20;
+          api.sfxOk();
+          qs('sgStatus').textContent = '✔ Сигнал принят! +20';
+          playing = true;
+          r++;
+          api.addTimeout(nextRound, 900);
+        }
+      }
+
+      replayBtn.onclick = () => {
+        if (replays <= 0 || playing || over) return;
+        replays--;
+        playSeq();
+      };
+
+      api.setHint('Смотри на сигналы и повтори их в том же порядке!');
+      api.addTimeout(nextRound, 900);
+    }
+  },
+
+  /* ===== 8. ЭСТАФЕТА ===== */
+  {
+    id: 'relay', name: 'Эстафета', icon: '🚩', time: null,
+    desc: 'Быстро передавай флаг: жми по той стороне, где горит 🚩. Успей сделать 26 передач за 12 секунд!',
+    init(api) {
+      const need = 26;
+      let time = 12, taps = 0, side = api.rnd(2), over = false;
+
+      api.area.innerHTML =
+        '<div class="relay-wrap">' +
+        '  <div class="relay-num" id="rlMsg">Хватай флаг и передавай дальше!</div>' +
+        '  <div class="relay-bar"><div class="relay-fill" id="rlFill"></div></div>' +
+        '  <div class="relay-pads"><div class="pad" id="padL">🚩</div><div class="pad" id="padR">🚩</div></div>' +
+        '  <div class="relay-num">Передано: <b id="rlTaps">0</b> / ' + need + ' · ⏱ <b id="rlTime">12</b> с</div>' +
+        '</div>';
+
+      const padL = qs('padL'), padR = qs('padR');
+
+      function paint() {
+        padL.classList.toggle('active', side === 0);
+        padR.classList.toggle('active', side === 1);
+      }
+
+      function tap(which) {
+        if (over) return;
+        if (which === side) {
+          taps++;
+          api.sfxTap();
+          side = 1 - side;
+          paint();
+        } else {
+          taps = Math.max(0, taps - 1);
+          api.sfxBad();
+        }
+        qs('rlTaps').textContent = taps;
+        qs('rlFill').style.width = Math.min(100, taps / need * 100) + '%';
+        if (taps >= need) end('Флаг передан — отличная скорость!');
+      }
+
+      function end(msg) {
+        if (over) return;
+        over = true;
+        api.finish(Math.min(100, Math.round(taps / need * 100)), msg);
+      }
+
+      padL.onclick = () => tap(0);
+      padR.onclick = () => tap(1);
+      paint();
+
+      api.addInterval(() => {
+        if (over) return;
+        time--;
+        qs('rlTime').textContent = Math.max(0, time);
+        if (time <= 0) end('Время вышло!');
+      }, 1000);
+
+      api.setHint('Жми только по горящей стороне — за промах минус передача!');
+    }
+  },
+
+  /* ===== 9. ВИКТОРИНА ===== */
+  {
+    id: 'quiz', name: 'Викторина «Знатоки»', icon: '🧠', time: null,
+    desc: '20 вопросов об истории, армии, географии и первой помощи. На каждый вопрос — 20 секунд.',
+    init(api) {
+      const maxPts = QUIZ.reduce((s, q) => s + q.p, 0);
+      let idx = 0, gained = 0, locked = false, qInt = null, qLeft = 20;
+
+      api.area.innerHTML =
+        '<div class="quiz-wrap">' +
+        '  <div class="quiz-top"><span id="qzNum"></span><span id="qzTime">⏱ 20</span><span id="qzPts"></span></div>' +
+        '  <div class="quiz-q" id="qzQ"></div>' +
+        '  <div class="quiz-opts" id="qzOpts"></div>' +
+        '  <div class="quiz-fb" id="qzFb"></div>' +
+        '</div>';
+
+      function stopTimer() { if (qInt) { clearInterval(qInt); qInt = null; } }
+
+      function startTimer() {
+        stopTimer();
+        qLeft = 20;
+        qs('qzTime').textContent = '⏱ 20';
+        qInt = api.addInterval(() => {
+          qLeft--;
+          qs('qzTime').textContent = '⏱ ' + Math.max(0, qLeft);
+          if (qLeft <= 0) { stopTimer(); timeUp(); }
+        }, 1000);
+      }
+
+      function nextQuestion() {
+        idx++;
+        if (idx >= QUIZ.length) {
+          api.finish(Math.round(gained / maxPts * 100), 'Викторина пройдена!');
+        } else {
+          render();
+        }
+      }
+
+      function render() {
+        locked = false;
+        const q = QUIZ[idx];
+        qs('qzNum').textContent = 'Вопрос ' + (idx + 1) + ' из ' + QUIZ.length;
+        qs('qzPts').textContent = 'Баллы: ' + gained;
+        qs('qzQ').textContent = q.q;
+        qs('qzFb').textContent = '';
+
+        const opts = qs('qzOpts');
+        opts.innerHTML = '';
+        q.o.forEach((t, i) => {
+          const b = document.createElement('button');
+          b.className = 'opt';
+          b.textContent = String.fromCharCode(1040 + i) + '. ' + t;
+          b.onclick = () => answer(i, b);
+          opts.appendChild(b);
+        });
+        startTimer();
+      }
+
+      function answer(i, btn) {
+        if (locked) return;
+        locked = true;
+        stopTimer();
+        const q = QUIZ[idx];
+        Array.from(qs('qzOpts').children).forEach((b, k) => {
+          b.disabled = true;
+          if (k === q.a) b.classList.add('correct');
+        });
+        if (i === q.a) {
+          gained += q.p;
+          api.sfxOk();
+          qs('qzFb').textContent = '✔ Верно! +' + q.p + (q.e ? ' ' + q.e : '');
+        } else {
+          btn.classList.add('wrong');
+          api.sfxBad();
+          qs('qzFb').textContent = '✘ Неверно. ' + (q.e || '');
+        }
+        qs('qzPts').textContent = 'Баллы: ' + gained;
+        api.addTimeout(nextQuestion, 1700);
+      }
+
+      function timeUp() {
+        if (locked) return;
+        locked = true;
+        const q = QUIZ[idx];
+        Array.from(qs('qzOpts').children).forEach((b, k) => {
+          b.disabled = true;
+          if (k === q.a) b.classList.add('correct');
+        });
+        api.sfxBad();
+        qs('qzFb').textContent = '⏰ Время вышло! Правильный ответ отмечен. ' + (q.e || '');
+        api.addTimeout(nextQuestion, 1800);
+      }
+
+      api.setHint('Выбирай ответ — за быстрый и верный ответ дают больше баллов!');
+      render();
+    }
+  }
+];
+
+/* =========================================================
+   ИТОГОВОЕ ПОСТРОЕНИЕ
+   ========================================================= */
+function showFinal() {
+  const total = STAGES.reduce((a, s) => a + (state.results[s.id] || 0), 0);
+  const max = STAGES.length * 100;
+  const pct = total / max;
+
+  let rank, medal, text;
+  if (pct >= 0.85) { rank = 'ГЕНЕРАЛ'; medal = '🏆'; text = 'Блестящая победа! Ты — настоящий командир и пример для всей команды.'; }
+  else if (pct >= 0.7) { rank = 'КАПИТАН'; medal = '🥇'; text = 'Отличный результат! До генерала рукой подать — попробуй пройти этапы ещё лучше.'; }
+  else if (pct >= 0.5) { rank = 'ЛЕЙТЕНАНТ'; medal = '🥈'; text = 'Хорошая работа! Пройди этапы ещё раз и подними свой результат.'; }
+  else if (pct >= 0.3) { rank = 'СЕРЖАНТ'; medal = '🥉'; text = 'Начало положено! Тренируйся и возвращайся за новыми победами.'; }
+  else { rank = 'РЯДОВОЙ'; medal = '🎖️'; text = 'Ты в строю! Пройди этапы ещё раз — и звание обязательно повысится.'; }
+
+  qs('finMedal').textContent = medal;
+  qs('finRank').textContent = rank;
+  qs('finText').innerHTML = (state.hero ? state.hero.icon + ' <b>' + state.hero.name + '</b><br>' : '') +
+    text + '<br><b>' + total + ' из ' + max + ' очков</b> (' + Math.round(pct * 100) + '%)';
+
+  qs('finTable').innerHTML = STAGES.map(s => {
+    const sc = state.results[s.id] || 0;
+    return '<tr><td>' + s.icon + ' ' + s.name +
+      '<div class="bar"><i style="width:' + sc + '%"></i></div></td>' +
+      '<td>' + sc + '</td></tr>';
+  }).join('');
+
+  showScreen('scr-final');
+  sfxWin();
+}
+
+/* =========================================================
+   ЗАПУСК ИГРЫ
+   ========================================================= */
+function initGame() {
+  renderHeroes();
+
+  qs('btnToRules').onclick = () => showScreen('scr-rules');
+  qs('btnToHub').onclick = () => { showScreen('scr-hub'); renderHub(); };
+
+  qs('btnSound').onclick = () => {
+    state.sound = !state.sound;
+    qs('btnSound').textContent = state.sound ? '🔊 Звук: вкл' : '🔇 Звук: выкл';
+    if (state.sound) sfxTap();
+  };
+
+  qs('btnBackStart').onclick = () => showScreen('scr-start');
+
+  qs('btnLeave').onclick = () => {
+    if (activeCleanup) activeCleanup();
+    qs('resultOverlay').classList.remove('show');
+    showScreen('scr-hub');
+    renderHub();
+  };
+
+  qs('btnFinal').onclick = () => { showFinal(); };
+
+  qs('btnFinalAgain').onclick = () => {
+    state.results = {};
+    showScreen('scr-hub');
+    renderHub();
+  };
+  qs('btnFinalHub').onclick = () => { showScreen('scr-hub'); renderHub(); };
+}
+
+document.addEventListener('DOMContentLoaded', initGame);
+</script>
+</body>
+</html>
