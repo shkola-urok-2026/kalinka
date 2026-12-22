@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="ТЕХНОПОЛИС·5 — зачётная игра по технологии для 5 класса. Темы 1–34. Одна попытка.">
+<title>ТЕХНОПОЛИС·5 · Большая зачётная игра · Технология, 5 класс</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color:#14213d;
+  background:
+    radial-gradient(1100px 520px at 8% -10%, #dbe7ff 0%, rgba(219,231,255,0) 60%),
+    radial-gradient(900px 480px at 106% 4%, #ffe9c7 0%, rgba(255,233,199,0) 55%),
+    linear-gradient(180deg,#f5f8fe 0%, #e9effa 100%);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+#app{max-width:980px;margin:0 auto;padding:18px 16px 48px}
+.screen{animation:rise .28s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+:root{--acc:#2f6bd8;--acc2:#7c3aed;--ink:#14213d;--muted:#5b6b8c;--line:#dbe3f3;
+  --green:#12a150;--green-bg:#e7f8ee;--red:#dd2c4a;--red-bg:#fdecef;--amber:#f59e0b}
+.b0{--acc:#2f6bd8;--acc2:#7c3aed}
+.b1{--acc:#d9822b;--acc2:#b45309}
+.b2{--acc:#12a150;--acc2:#0d8b6a}
+.b3{--acc:#c2410c;--acc2:#a21caf}
+
+/* ---------- верхняя панель ---------- */
+.topbar{display:flex;align-items:center;gap:10px;padding:8px 4px 6px;flex-wrap:wrap}
+.brand{font-weight:900;letter-spacing:.05em;font-size:19px}
+.brand span{color:var(--acc)}
+.pill{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13.5px;font-weight:700;color:var(--muted)}
+.score{margin-left:auto;background:var(--acc);color:#fff;border-radius:999px;padding:6px 14px;font-size:13.5px;font-weight:600}
+.score b{font-size:17px}
+.progress{height:10px;background:#dfe7f5;border-radius:999px;overflow:hidden}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:999px;transition:width .3s}
+.statline{font-size:13px;color:var(--muted);margin:8px 2px 14px}
+
+/* ---------- карточка задания ---------- */
+.card{background:#fff;border-radius:22px;padding:26px 26px 24px;box-shadow:0 18px 45px rgba(25,45,95,.12)}
+.kicker{font-size:12.5px;font-weight:800;letter-spacing:.04em;color:var(--acc);text-transform:uppercase}
+.q{font-size:24px;font-weight:800;line-height:1.28;margin:10px 0 18px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#f6f9ff;border:2px solid #dbe5f7;border-radius:14px;padding:13px 16px;font:inherit;font-size:17px;color:var(--ink);cursor:pointer;transition:border-color .15s, background .15s}
+.opt:hover{border-color:var(--acc);background:#eef4ff}
+.opt .num{flex:0 0 28px;height:28px;border-radius:50%;background:#dbe5f7;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#40507a}
+.opt.sel{border-color:var(--acc);background:#e3edff}
+.opt.sel .num{background:var(--acc);color:#fff}
+.opt.static{cursor:default}
+.opt.static:hover{border-color:#dbe5f7;background:#f6f9ff}
+.opt.ok{border-color:var(--green);background:var(--green-bg)}
+.opt.ok:hover{border-color:var(--green);background:var(--green-bg)}
+.opt.ok .num{background:var(--green);color:#fff}
+.opt.bad{border-color:var(--red);background:var(--red-bg)}
+.opt.bad:hover{border-color:var(--red);background:var(--red-bg)}
+.opt.bad .num{background:var(--red);color:#fff}
+.opt .mk{margin-left:auto;font-weight:900;font-size:20px}
+.opt.ok .mk{color:var(--green)}
+.opt.bad .mk{color:var(--red)}
+
+.btn{border:0;border-radius:14px;padding:14px 22px;font:inherit;font-size:17px;font-weight:800;cursor:pointer;transition:transform .1s, box-shadow .15s, opacity .15s}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;box-shadow:0 10px 24px rgba(47,107,216,.3)}
+.btn.primary:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.btn.ghost{background:#fff;border:2px solid var(--line);color:var(--ink)}
+.btn.big{font-size:19px;padding:16px 26px}
+.card>.btn{margin-top:18px}
+
+.verdict{display:flex;justify-content:space-between;align-items:center;gap:10px;border-radius:14px;padding:12px 16px;font-weight:800;font-size:18px;margin-bottom:14px}
+.verdict.v-ok{background:var(--green-bg);color:#0b7a3c}
+.verdict.v-mid{background:#fff6e0;color:#9a6400}
+.verdict.v-bad{background:var(--red-bg);color:#b2162f}
+.v-pts{font-size:15px;font-weight:700;opacity:.85;white-space:nowrap}
+.explain{margin:16px 0 4px;background:#f3f7ff;border-left:5px solid var(--acc);border-radius:10px;padding:12px 16px;font-size:15.5px;line-height:1.5;color:#2a3a5e}
+.explain b{color:var(--acc)}
+
+/* ---------- найди пару ---------- */
+.match{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:8px 0 4px}
+.mcol{display:grid;gap:10px;align-content:start}
+.mcard{font:inherit;font-size:15.5px;line-height:1.3;text-align:left;border:2px solid #dbe5f7;background:#f6f9ff;border-radius:14px;padding:12px 14px;cursor:pointer;color:var(--ink);transition:border-color .15s, background .15s}
+.mcard:hover{border-color:var(--acc)}
+.mcard.sel{border-color:var(--acc);background:#e3edff}
+.mcard.ok{border-color:var(--green);background:var(--green-bg);cursor:default}
+.mcard.bad{border-color:var(--red);background:var(--red-bg);cursor:default;color:#9a2238}
+.mcard.done{cursor:default}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.mcard.shake{animation:shake .3s}
+.hintline{font-size:13px;color:var(--muted);margin:8px 2px 10px;line-height:1.4}
+.mstat{font-weight:800;font-size:15px;color:var(--acc);margin-bottom:12px}
+
+/* ---------- цепочка операций ---------- */
+.slots{display:grid;gap:8px;margin:4px 0 14px}
+.slot{display:flex;gap:10px;align-items:center;width:100%;text-align:left;min-height:52px;border:2px dashed #c9d6ee;border-radius:12px;background:#fbfdff;padding:8px 12px;font:inherit;font-size:16px;cursor:pointer;color:var(--ink)}
+.slot .sn{flex:0 0 30px;height:30px;border-radius:50%;background:#e8eefb;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#3b4b73}
+.slot.empty{color:#93a1bd;cursor:default}
+.slot:not(.empty){border-style:solid;border-color:var(--acc);background:#eef4ff}
+.slot:not(.empty) .sn{background:var(--acc);color:#fff}
+.slot .st{font-weight:600}
+.pool{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px}
+.chip{font:inherit;font-size:15.5px;border:2px solid #dbe5f7;background:#fff;border-radius:999px;padding:10px 16px;cursor:pointer;color:var(--ink)}
+.chip:hover{border-color:var(--acc);background:#eef4ff}
+.chip.used{display:none}
+
+.pairs{display:grid;gap:8px}
+.pair{display:grid;grid-template-columns:1fr 26px 1fr;gap:10px;align-items:center;background:#f6f9ff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:15.5px}
+.par{text-align:center;color:var(--muted);font-weight:800}
+.pl{font-weight:700}
+.chain{margin:6px 0 12px;padding-left:24px;font-size:16px;line-height:1.6}
+.blockfin{margin-top:14px;background:#fff7e6;border:1px solid #f2d9a0;border-radius:12px;padding:10px 14px;font-weight:700;color:#8a5a00;font-size:15px}
+
+/* ---------- стартовый экран ---------- */
+.hero{text-align:center;padding:24px 10px 6px}
+.logo{display:inline-block;font-weight:900;letter-spacing:.06em;font-size:15px;color:#fff;background:linear-gradient(135deg,#0f2d66,#2f6bd8);padding:7px 14px;border-radius:999px}
+.logo span{color:#ffd166}
+h1{font-size:44px;line-height:1.08;margin:16px 0 8px;letter-spacing:-.01em}
+.lead{color:var(--muted);font-size:17px}
+.bgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0 16px}
+.bcard{background:#fff;border-radius:18px;padding:16px 14px;border-top:6px solid var(--acc);box-shadow:0 10px 24px rgba(25,45,95,.08)}
+.b-ic{font-size:26px;line-height:1}
+.b-name{font-weight:800;font-size:16.5px;margin:6px 0 4px}
+.b-sub{font-size:12.5px;color:var(--muted);line-height:1.35}
+.b-meta{margin-top:8px;font-size:12.5px;font-weight:800;color:var(--acc)}
+.panel{background:#fff;border-radius:18px;padding:18px 22px;margin-bottom:14px;box-shadow:0 10px 24px rgba(25,45,95,.07)}
+.panel h3{margin:4px 0 8px;font-size:18px}
+.rules{margin:0 0 8px 18px;padding:0;line-height:1.55;font-size:15.5px}
+.rules li{margin-bottom:5px}
+.scale{width:100%;border-collapse:collapse;font-size:14.5px}
+.scale th,.scale td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+.scale th{background:#f1f5fd;font-size:13px;color:var(--muted)}
+.startbox{background:#fff;border-radius:18px;padding:20px 22px;box-shadow:0 10px 24px rgba(25,45,95,.07)}
+.fields{display:grid;grid-template-columns:1fr 150px;gap:12px;margin-bottom:14px}
+.fields label{display:block;font-size:13px;font-weight:700;color:var(--muted)}
+.fields input{width:100%;margin-top:5px;padding:12px 14px;border-radius:12px;border:2px solid #dbe5f7;font:inherit;font-size:16px;outline:none}
+.fields input:focus{border-color:var(--acc)}
+.fields input.err{border-color:var(--red);background:var(--red-bg)}
+.warn{margin-top:10px;font-size:14px;color:#9a6400;font-weight:700}
+.confirm-title{font-size:21px;font-weight:800;margin-bottom:6px}
+.confirm-text{font-size:15.5px;color:#3b4b73;line-height:1.5;margin-bottom:14px}
+.confirm-btns{display:flex;gap:10px;flex-wrap:wrap}
+
+/* ---------- результат ---------- */
+.result .rhead{text-align:center;padding:16px 0 2px}
+.rwho{font-size:16px;font-weight:700;color:var(--muted);margin-top:8px}
+.rcard{display:flex;gap:28px;align-items:center;justify-content:center;flex-wrap:wrap;background:#fff;border-radius:24px;padding:26px 28px;box-shadow:0 18px 45px rgba(25,45,95,.12);margin:14px 0}
+.ring{--c:#12a150;width:184px;height:184px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%), #e3e9f7 0);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.ring.g5{--c:#12a150}
+.ring.g4{--c:#2f6bd8}
+.ring.g3{--c:#f59e0b}
+.ring.g2{--c:#dd2c4a}
+.ring-in{width:150px;height:150px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+.ring-in b{font-size:46px;font-weight:900;color:var(--ink)}
+.ring-in span{font-size:13px;color:var(--muted)}
+.rgrade{min-width:250px}
+.r-title{text-transform:uppercase;font-size:13px;font-weight:800;letter-spacing:.05em;color:var(--muted)}
+.r-g{font-size:26px;font-weight:900;margin:6px 0 8px}
+.r-g .big{font-size:52px}
+.r-badge{display:inline-block;border-radius:999px;padding:7px 16px;font-weight:900;letter-spacing:.06em;color:#fff;font-size:16px}
+.r-badge.yes{background:var(--green)}
+.r-badge.no{background:var(--red)}
+.r-pct{margin-top:10px;font-weight:700;color:#2a3a5e}
+.r-time{font-size:13.5px;color:var(--muted);margin-top:2px}
+.rblocks{display:grid;gap:10px;margin-bottom:14px}
+.rb{display:grid;grid-template-columns:230px 1fr 80px;gap:12px;align-items:center;background:#fff;border-radius:14px;padding:10px 16px;box-shadow:0 6px 16px rgba(25,45,95,.06)}
+.rb-name{font-weight:800;font-size:14.5px}
+.rb-bar{height:10px;background:#e3e9f7;border-radius:999px;overflow:hidden}
+.rb-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.rb-num{text-align:right;font-weight:800;font-size:15px}
+.mist{background:#fff;border-radius:16px;padding:14px 18px;margin-bottom:14px;box-shadow:0 6px 16px rgba(25,45,95,.06)}
+.mist summary{cursor:pointer;font-weight:800}
+.mrow{border-top:1px solid var(--line);padding:10px 0;font-size:14.5px;line-height:1.45}
+.mq{font-weight:700}
+.ma{color:#0b7a3c}
+.mgot{color:var(--muted);font-size:13px}
+.perfect{background:var(--green-bg);color:#0b7a3c;font-weight:800;border-radius:14px;padding:12px 16px;margin-bottom:14px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.lock{margin-top:16px;text-align:center;font-size:13.5px;color:var(--muted);font-weight:700}
+.sc-row{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:6px 0;font-size:14.5px}
+.sc-row:last-child{border-bottom:0}
+
+@media (max-width:760px){
+  h1{font-size:32px}
+  .bgrid{grid-template-columns:1fr 1fr}
+  .match{grid-template-columns:1fr}
+  .fields{grid-template-columns:1fr}
+  .rb{grid-template-columns:1fr 60px}
+  .rb-bar{grid-column:1 / -1}
+  .q{font-size:21px}
+  .card{padding:20px 16px}
+  .pill{margin-left:0}
+  .score{margin-left:auto}
+  .pair{grid-template-columns:1fr;gap:4px}
+  .par{text-align:left}
+  .rb-name{grid-column:1 / -1}
+}
+@media print{
+  body{background:#fff}
+  .actions,.lock,.progress,.statline{display:none}
+  .card,.rcard,.rb,.panel,.mist,.bcard{box-shadow:none;border:1px solid #c9c9c9}
+}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ============================================================
+   ТЕХНОПОЛИС·5 — банк заданий зачётной игры по технологии, 5 класс
+   Темы 1–34 КТП (сентябрь 2026 — январь 2027): первая половина курса
+   ============================================================ */
+const DATA = [
+{
+  icon: '📐', name: 'Бюро конструкторов',
+  sub: 'Модели и механизмы · черчение · компьютерная графика',
+  theme: 'Темы 1–12',
+  rep: 'Повтори темы 1–12: модель и эскиз, линии чертежа, кинематические схемы, растровая и векторная графика.',
+  tasks: [
+    { type: 'choice', p: 2,
+      q: 'Что называют моделью?',
+      opts: ['Точную копию предмета в натуральную величину',
+             'Упрощённое представление объекта, сохраняющее его главные свойства',
+             'Любой рисунок в тетради',
+             'Готовое изделие, изготовленное на станке'],
+      ans: 1,
+      explain: 'Модель — это упрощённый заменитель реального объекта. Она передаёт самые важные его свойства: форму, размеры, устройство. Копия в натуральную величину — не обязательное условие.' },
+
+    { type: 'choice', p: 2,
+      q: 'Как называется предварительный рисунок будущего изделия, выполненный от руки карандашом?',
+      opts: ['Чертёж', 'Эскиз', 'Технологическая карта', 'Кинематическая схема'],
+      ans: 1,
+      explain: 'Эскиз выполняют от руки, без точных размеров. Чертёж — уже точное изображение детали по правилам черчения.' },
+
+    { type: 'choice', p: 2,
+      q: 'Какой линией на чертеже показывают видимый контур детали?',
+      opts: ['Штриховой (прерывистой)', 'Сплошной толстой основной', 'Штрихпунктирной', 'Волнистой'],
+      ans: 1,
+      explain: 'Сплошная толстая линия — видимый контур. Штриховая — невидимый контур, штрихпунктирная — ось симметрии.' },
+
+    { type: 'choice', p: 2,
+      q: 'Что показывает кинематическая схема?',
+      opts: ['Внешний вид здания', 'Как в механизме передаётся движение', 'Порядок приготовления блюда', 'Цену материалов'],
+      ans: 1,
+      explain: 'Кинематическая схема условными знаками показывает, как передаётся движение: от вала к валу, через шестерни, ремень или цепь.' },
+
+    { type: 'choice', p: 2,
+      q: 'Из чего состоит растровое изображение?',
+      opts: ['Из пикселей — точек', 'Из звуков', 'Из слов', 'Из линий и кривых'],
+      ans: 0,
+      explain: 'Растровое изображение как мозаика: из маленьких точек-пикселей. Векторное изображение — из линий, кривых и фигур.' },
+
+    { type: 'choice', p: 2,
+      q: 'Что из перечисленного — печатная продукция, которую создают в графическом редакторе?',
+      opts: ['Принтер', 'Плакат', 'Монитор', 'Клавиатура'],
+      ans: 1,
+      explain: 'К печатной продукции относятся плакаты, буклеты, открытки, листовки, обложки. Принтер и монитор — устройства, а не продукция.' },
+
+    { type: 'match',
+      q: 'Найди пару: понятие — его определение',
+      pairs: [
+        ['Эскиз', 'Предварительный рисунок от руки'],
+        ['Чертёж', 'Изображение детали с точными размерами по правилам черчения'],
+        ['3D-модель', 'Объёмная компьютерная модель объекта'],
+        ['Графический редактор', 'Программа для создания и обработки изображений'],
+        ['Блок-схема', 'Изображение алгоритма с помощью фигур'],
+        ['Архитектор', 'Специалист, который проектирует здания и сооружения']
+      ],
+      explain: 'Эти понятия — «рабочий язык» конструктора: от эскиза и чертежа — к объёмной модели и компьютерному изображению.' }
+  ]
+},
+{
+  icon: '⚙️', name: 'Металлический цех',
+  sub: 'Металлы и сплавы · тонколистовой металл · проект «Изделие из металла»',
+  theme: 'Темы 13–26',
+  rep: 'Повтори темы 13–26: свойства металлов, разметка, кернение, резание, гибка, сверление, сборка, контроль качества.',
+  tasks: [
+    { type: 'tf', p: 2, st: 'Металлы хорошо проводят тепло и электрический ток.', ans: true,
+      explain: 'Теплопроводность и электропроводность — важнейшие свойства металлов.' },
+    { type: 'tf', p: 2, st: 'Сталь — это сплав железа с углеродом.', ans: true,
+      explain: 'Сталь — сплав железа с углеродом. Она прочнее чистого железа.' },
+    { type: 'tf', p: 2, st: 'Алюминий — это сплав меди с цинком.', ans: false,
+      explain: 'Алюминий — лёгкий металл серебристо-белого цвета. Сплав меди с цинком называется латунь.' },
+    { type: 'tf', p: 2, st: 'Тонколистовой металл режут слесарными ножницами по металлу.', ans: true,
+      explain: 'Тонкий лист режут специальными ножницами по металлу; толстый — резанием на станках.' },
+    { type: 'tf', p: 2, st: 'Сверло — это инструмент для разметки заготовки.', ans: false,
+      explain: 'Сверло нужно для сверления отверстий. Разметку делают чертилкой по линейке.' },
+    { type: 'tf', p: 2, st: 'Кернером намечают центр будущего отверстия.', ans: true,
+      explain: 'Кернение — маленькая лунка-углубление, чтобы сверло не скользило по металлу.' },
+    { type: 'tf', p: 2, st: 'Киянка — деревянный молоток, которым гнут тонколистовой металл.', ans: true,
+      explain: 'Киянка мягче металла, поэтому не портит лист при гибке и правке.' },
+    { type: 'tf', p: 2, st: 'Проволоку нельзя гнуть — она сразу ломается.', ans: false,
+      explain: 'Проволоку гнут плоскогубцами и круглогубцами — она хорошо гнётся.' },
+
+    { type: 'order',
+      q: 'Расположи операции по порядку: изготовление изделия из тонколистового металла (по технологической карте)',
+      items: [
+        'Разметка заготовки по чертежу',
+        'Кернение центра отверстия',
+        'Резание металла ножницами',
+        'Гибка заготовки',
+        'Сверление отверстия',
+        'Сборка и контроль качества'
+      ],
+      explain: 'Такой порядок задаёт технологическая карта: сначала разметка, затем обработка, в конце — сборка и контроль качества.' },
+
+    { type: 'choice', p: 4,
+      q: 'При сверлении отверстие «уводит» в сторону, сверло скользит по листу. Что мастер пропустил?',
+      opts: ['Накернить центр отверстия', 'Покрасить заготовку', 'Согнуть заготовку', 'Смочить заготовку водой'],
+      ans: 0,
+      explain: 'Кернение (лунка от кернера) удерживает сверло в начале работы — отверстие получается точно в нужном месте.' },
+
+    { type: 'choice', p: 4,
+      q: 'После резания у заготовки остались острые заусенцы. Что нужно сделать перед сборкой?',
+      opts: ['Зачистить кромки напильником или надфилем', 'Обмотать заготовку изолентой', 'Ничего: это неважно', 'Опустить заготовку в воду'],
+      ans: 0,
+      explain: 'Острые кромки зачищают напильником, надфилем или шлифовальной шкуркой — иначе можно пораниться, а изделие будет неаккуратным.' }
+  ]
+},
+{
+  icon: '🍳', name: 'Кулинарный цех',
+  sub: 'Рациональное питание · молоко · тесто · профессии кондитера и хлебопёка',
+  theme: 'Темы 27–34',
+  rep: 'Повтори темы 27–34: молоко и кисломолочные продукты, органолептика, тесто и разрыхлители, профессии кондитера и хлебопёка.',
+  tasks: [
+    { type: 'choice', p: 2,
+      q: 'Какой из продуктов — кисломолочный?',
+      opts: ['Кефир', 'Сливочное масло', 'Сахар', 'Мука'],
+      ans: 0,
+      explain: 'Кефир, ряженка, простокваша, йогурт — кисломолочные продукты: их получают сквашиванием молока.' },
+
+    { type: 'choice', p: 2,
+      q: 'Как определяют качество молочных продуктов органолептическим способом?',
+      opts: ['С помощью приборов',
+             'С помощью органов чувств: по вкусу, запаху, цвету и консистенции',
+             'По цене продукта',
+             'По цвету упаковки'],
+      ans: 1,
+      explain: '«Органолептический» — значит с помощью органов чувств: смотрят, нюхают, пробуют на вкус, оценивают консистенцию.' },
+
+    { type: 'choice', p: 2,
+      q: 'Какое блюдо готовят из творога?',
+      opts: ['Сырники', 'Гречневая каша', 'Борщ', 'Пельмени'],
+      ans: 0,
+      explain: 'Сырники лепят из творога с яйцом и мукой, а затем обжаривают.' },
+
+    { type: 'choice', p: 2,
+      q: 'Что такое тесто?',
+      opts: ['Смесь муки с жидкостью и другими продуктами', 'Готовая приправа к супу', 'Напиток из ягод', 'Молочный продукт'],
+      ans: 0,
+      explain: 'Тесто замешивают из муки, воды или молока, яиц, соли, сахара, масла; в него добавляют разрыхлители.' },
+
+    { type: 'choice', p: 2,
+      q: 'Что используют как разрыхлитель в дрожжевом тесте?',
+      opts: ['Дрожжи', 'Соль', 'Сахар', 'Крахмал'],
+      ans: 0,
+      explain: 'Дрожжи — живые микроорганизмы: они выделяют углекислый газ, и тесто поднимается, становится пышным.' },
+
+    { type: 'choice', p: 2,
+      q: 'Кто изготавливает торты и пирожные?',
+      opts: ['Кондитер', 'Хлебопёк', 'Повар', 'Слесарь'],
+      ans: 0,
+      explain: 'Кондитер — мастер по сладким блюдам: тортам, пирожным, печенью. Хлебопёк печёт хлеб.' },
+
+    { type: 'match',
+      q: 'Найди пару: продукт или понятие — его характеристика',
+      pairs: [
+        ['Молоко', 'Сырьё для кефира, сметаны и творога'],
+        ['Дрожжи', 'Разрыхлитель, благодаря которому тесто поднимается'],
+        ['Органолептические показатели', 'Вкус, запах, цвет и консистенция'],
+        ['Технологическая карта блюда', 'Порядок приготовления и нормы закладки продуктов'],
+        ['Хлебопёк', 'Специалист по выпечке хлеба']
+      ],
+      explain: 'Эти понятия — основа работы кулинара: из сырья получают продукт по технологической карте.' },
+
+    { type: 'tf', p: 2, st: 'Перед приготовлением пищи нужно вымыть руки, надеть фартук и убрать волосы.', ans: true,
+      explain: 'Это правила личной гигиены — они обязательны на кухне.' },
+    { type: 'tf', p: 2, st: 'Срок годности продукта перед использованием проверять не обязательно.', ans: false,
+      explain: 'Просроченный продукт может быть опасен — срок годности проверяют всегда.' },
+    { type: 'tf', p: 2, st: 'Молочные продукты хранят в холодильнике, отдельно от сырых овощей и бытовой химии.', ans: true,
+      explain: 'Так молочные продукты дольше остаются свежими и не впитывают посторонние запахи.' }
+  ]
+},
+{
+  icon: '⚡', name: 'Блиц: профессии и защита проекта',
+  sub: 'Профессии · технологическая карта · защита проекта · контроль качества',
+  theme: 'Темы 12, 25, 26, 33, 34',
+  rep: 'Повтори профессии и работу над проектом: технологическая карта, защита проекта, контроль качества изделия.',
+  tasks: [
+    { type: 'choice', p: 2,
+      q: 'Кто из мастеров работает на токарном станке?',
+      opts: ['Токарь', 'Фрезеровщик', 'Слесарь', 'Сварщик'],
+      ans: 0,
+      explain: 'Токарь обрабатывает заготовки на токарном станке: точит детали вращения.' },
+
+    { type: 'choice', p: 2,
+      q: 'Кто изготавливает детали на фрезерном станке?',
+      opts: ['Фрезеровщик', 'Токарь', 'Слесарь', 'Кузнец'],
+      ans: 0,
+      explain: 'Фрезеровщик работает на фрезерном станке: фреза снимает материал и придаёт детали форму.' },
+
+    { type: 'choice', p: 2,
+      q: 'Кто выполняет ручную обработку металла: разметку, резку, гибку, сверление, сборку?',
+      opts: ['Слесарь', 'Архитектор', 'Кондитер', 'Швея'],
+      ans: 0,
+      explain: 'Слесарь выполняет ручные операции по металлу: разметку, резку, гибку, сверление, сборку.' },
+
+    { type: 'choice', p: 2,
+      q: 'Чем занимается инженер-конструктор?',
+      opts: ['Разрабатывает чертежи и конструкции новых изделий', 'Шьёт одежду', 'Готовит еду', 'Продаёт билеты'],
+      ans: 0,
+      explain: 'Инженер-конструктор придумывает изделие и разрабатывает его чертежи и конструкцию.' },
+
+    { type: 'choice', p: 2,
+      q: 'Чем занимается хлебопёк?',
+      opts: ['Выпекает хлеб', 'Изготавливает торты и пирожные', 'Проектирует здания', 'Ремонтирует машины'],
+      ans: 0,
+      explain: 'Хлебопёк — специалист по выпечке хлеба. Торты и пирожные — работа кондитера.' },
+
+    { type: 'choice', p: 2,
+      q: 'Что обязательно надо сделать на защите проекта?',
+      opts: ['Назвать цель и этапы работы, показать изделие и сделать выводы',
+             'Только показать изделие',
+             'Рассказать о погоде',
+             'Ничего: достаточно принести изделие'],
+      ans: 0,
+      explain: 'Защита проекта — это рассказ: цель, этапы работы, изделие, выводы.' },
+
+    { type: 'choice', p: 2,
+      q: 'Как называется документ, в котором записан порядок изготовления изделия с указанием операций, инструментов и материалов?',
+      opts: ['Технологическая карта', 'Эскиз', 'Блок-схема', 'Квитанция'],
+      ans: 0,
+      explain: 'Технологическая карта — «маршрут» изготовления изделия: операции, инструменты, материалы.' },
+
+    { type: 'choice', p: 2,
+      q: 'Что нужно сделать с заготовкой перед началом работы?',
+      opts: ['Разметить её по чертежу', 'Покрасить её', 'Опустить в воду', 'Согнуть пополам'],
+      ans: 0,
+      explain: 'Разметка по чертежу — первая операция: она задаёт размеры и контуры будущего изделия.' },
+
+    { type: 'choice', p: 2,
+      q: 'Что оценивают при контроле качества готового изделия?',
+      opts: ['Соответствие чертежу, размерам и требованиям', 'Только цвет', 'Только цену материалов', 'Ничего: главное — сделать быстро'],
+      ans: 0,
+      explain: 'При контроле качества проверяют, совпадает ли изделие с чертежом, нет ли дефектов, выполнены ли требования.' }
+  ]
+}
+];
+
+'use strict';
+/* =============================================================
+   ТЕХНОПОЛИС·5 — зачётная игра по технологии, 5 класс.
+   Одна попытка: состояние хранится в localStorage, кнопки «заново» нет.
+   ============================================================= */
+
+var KEY = 'tehnopolis5_zachet_v1';
+var S = null;
+var LS = null;
+try { LS = window.localStorage; LS.setItem('__t', '1'); LS.removeItem('__t'); } catch (e) { LS = null; }
+
+function save() { if (LS) { try { LS.setItem(KEY, JSON.stringify(S)); } catch (e) {} } }
+function load() { if (!LS) return null; try { var v = LS.getItem(KEY); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+
+/* ---------- плоский список заданий ---------- */
+var FLAT = [];
+for (var bi = 0; bi < DATA.length; bi++) {
+  for (var ti = 0; ti < DATA[bi].tasks.length; ti++) {
+    FLAT.push({ bi: bi, ti: ti, t: DATA[bi].tasks[ti], idx: FLAT.length, id: bi + '.' + ti });
+  }
+}
+
+function taskMax(t) {
+  if (t.type === 'choice' || t.type === 'tf') return t.p || 2;
+  if (t.type === 'match') return t.pairs.length * 2;
+  if (t.type === 'order') return t.items.length;
+  return 0;
+}
+var TOTAL_MAX = 0;
+FLAT.forEach(function (f) { TOTAL_MAX += taskMax(f.t); });
+var BLOCK_MAX = DATA.map(function (b) {
+  return b.tasks.reduce(function (s, t) { return s + taskMax(t); }, 0);
+});
+
+/* ---------- утилиты ---------- */
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, function (m) {
+    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[m];
+  });
+}
+function shuffle(a) {
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var x = a[i]; a[i] = a[j]; a[j] = x;
+  }
+  return a;
+}
+function mount(html) {
+  var a = document.getElementById('app');
+  a.innerHTML = html;
+  try { window.scrollTo(0, 0); } catch (e) {}
+}
+function sumGot() {
+  var s = 0;
+  for (var i = 0; i < S.items.length; i++) { if (S.items[i]) s += S.items[i].got; }
+  return s;
+}
+function blockScore(bi2) {
+  var got = 0, max = 0;
+  FLAT.forEach(function (f) {
+    if (f.bi === bi2) {
+      max += taskMax(f.t);
+      if (S.items[f.idx]) got += S.items[f.idx].got;
+    }
+  });
+  return { got: got, max: max };
+}
+function gradeOf(pct) {
+  if (pct >= 85) return { grade: 5, txt: 'отлично', cls: 'g5', zachet: true };
+  if (pct >= 70) return { grade: 4, txt: 'хорошо', cls: 'g4', zachet: true };
+  if (pct >= 60) return { grade: 3, txt: 'удовлетворительно', cls: 'g3', zachet: true };
+  return { grade: 2, txt: 'неудовлетворительно', cls: 'g2', zachet: false };
+}
+
+/* ---------- шапка задания ---------- */
+function headerHtml() {
+  var f = FLAT[S.current], b = DATA[f.bi];
+  var pctW = Math.round(S.current / FLAT.length * 100);
+  return '' +
+    '<div class="topbar">' +
+      '<div class="brand">ТЕХНОПОЛИС<span>·5</span></div>' +
+      '<div class="pill">' + b.icon + ' ' + esc(b.name) + '</div>' +
+      '<div class="score"><b>' + sumGot() + '</b> / ' + TOTAL_MAX + ' баллов</div>' +
+    '</div>' +
+    '<div class="progress"><i style="width:' + pctW + '%"></i></div>' +
+    '<div class="statline">Задание ' + (S.current + 1) + ' из ' + FLAT.length + ' · ' + esc(b.theme) + '</div>';
+}
+
+/* ============================ СТАРТ ============================ */
+function renderIntro() {
+  var blocksHtml = DATA.map(function (b, i) {
+    return '<div class="bcard b' + i + '">' +
+      '<div class="b-ic">' + b.icon + '</div>' +
+      '<div class="b-name">' + esc(b.name) + '</div>' +
+      '<div class="b-sub">' + esc(b.sub) + '</div>' +
+      '<div class="b-meta">' + b.tasks.length + ' заданий · ' + BLOCK_MAX[i] + ' баллов</div>' +
+    '</div>';
+  }).join('');
+
+  mount('' +
+  '<div class="screen intro">' +
+    '<div class="hero">' +
+      '<div class="logo">ТЕХНОПОЛИС<span>·5</span></div>' +
+      '<h1>Большая зачётная игра</h1>' +
+      '<div class="lead">Технология (труд) · 5 класс · темы 1–34 · сентябрь 2026 — январь 2027</div>' +
+    '</div>' +
+    '<div class="bgrid">' + blocksHtml + '</div>' +
+    '<div class="panel">' +
+      '<h3>Как устроена игра</h3>' +
+      '<ul class="rules">' +
+        '<li>В игре <b>' + FLAT.length + ' заданий</b> на <b>' + TOTAL_MAX + ' баллов</b>: выбор ответа, «верно — неверно», «найди пару», «собери цепочку операций», кейсы.</li>' +
+        '<li><b>Одна попытка.</b> Переиграть игру или начать заново <b>нельзя</b>.</li>' +
+        '<li>Ответ фиксируется сразу после нажатия «Ответить» / «Проверить» — изменить его нельзя.</li>' +
+        '<li>Время не ограничено. За ошибку баллы не снимаются — они просто не начисляются.</li>' +
+        '<li>Прогресс сохраняется: если страница закроется, игра продолжится с того же места.</li>' +
+      '</ul>' +
+      '<h3>Шкала оценивания</h3>' +
+      '<table class="scale">' +
+        '<tr><th>Баллы</th><th>Оценка</th><th>Зачёт</th></tr>' +
+        '<tr><td>85–100</td><td>5 · отлично</td><td>зачёт</td></tr>' +
+        '<tr><td>70–84</td><td>4 · хорошо</td><td>зачёт</td></tr>' +
+        '<tr><td>60–69</td><td>3 · удовлетворительно</td><td>зачёт</td></tr>' +
+        '<tr><td>0–59</td><td>2 · неудовлетворительно</td><td>не зачёт</td></tr>' +
+      '</table>' +
+    '</div>' +
+    '<div class="startbox" id="startbox">' +
+      '<div class="fields">' +
+        '<label>Фамилия и имя<input id="nm" maxlength="60" placeholder="Иванов Иван" autocomplete="off"></label>' +
+        '<label>Класс<input id="cl" maxlength="6" placeholder="5А" autocomplete="off"></label>' +
+      '</div>' +
+      '<button class="btn primary big" id="go">Начать игру →</button>' +
+      '<div class="warn">⚠ У тебя одна попытка: переиграть игру будет нельзя.</div>' +
+    '</div>' +
+  '</div>');
+
+  document.getElementById('go').addEventListener('click', askStart);
+  document.getElementById('nm').addEventListener('input', function () { this.classList.remove('err'); });
+}
+
+function askStart() {
+  var nmEl = document.getElementById('nm');
+  var nm = nmEl.value.trim();
+  var cl = document.getElementById('cl').value.trim();
+  if (!nm) { nmEl.classList.add('err'); nmEl.focus(); return; }
+  document.getElementById('startbox').innerHTML = '' +
+    '<div class="confirm">' +
+      '<div class="confirm-title">Всё готово, ' + esc(nm) + (cl ? ' (' + esc(cl) + ')' : '') + '?</div>' +
+      '<div class="confirm-text">Сейчас начнётся игра. У тебя <b>одна попытка</b>: переиграть или начать заново нельзя. Ответы нельзя будет изменить.</div>' +
+      '<div class="confirm-btns">' +
+        '<button class="btn primary" id="yes">Да, начинаю</button>' +
+        '<button class="btn ghost" id="no">Я ещё читаю правила</button>' +
+      '</div>' +
+    '</div>';
+  document.getElementById('yes').addEventListener('click', function () { startGame(nm, cl); });
+  document.getElementById('no').addEventListener('click', renderIntro);
+}
+
+function startGame(name, cls) {
+  S = { v: 1, name: name, cls: cls, current: 0, items: [], startedAt: Date.now(), finished: false, finishedAt: null };
+  save();
+  renderCurrent();
+}
+
+/* ============================ ЗАДАНИЯ ============================ */
+function renderCurrent() {
+  if (S.items[S.current]) { renderFeedback(); return; }
+  renderTask();
+}
+
+function normalize(t) {
+  if (t.type === 'tf') {
+    return { q: t.st, opts: ['Верно', 'Неверно'], ans: t.ans ? 0 : 1, p: t.p || 2, prompt: 'Верно или неверно?' };
+  }
+  return { q: t.q, opts: t.opts, ans: t.ans, p: t.p || 2, prompt: 'Выбери один правильный ответ' };
+}
+
+function renderTask() {
+  var f = FLAT[S.current], t = f.t, body = '';
+  if (t.type === 'choice' || t.type === 'tf') body = choiceHtml(t);
+  else if (t.type === 'match') body = matchHtml(t);
+  else if (t.type === 'order') body = orderHtml(t);
+  mount('<div class="screen b' + f.bi + '">' + headerHtml() + '<div class="card">' + body + '</div></div>');
+  if (t.type === 'choice' || t.type === 'tf') bindChoice(t);
+  else if (t.type === 'match') bindMatch(t);
+  else if (t.type === 'order') bindOrder(t);
+}
+
+/* ----- выбор ответа / верно-неверно ----- */
+function choiceHtml(t) {
+  var n = normalize(t);
+  return '' +
+    '<div class="kicker">' + esc(n.prompt) + ' · максимум ' + n.p + ' балла</div>' +
+    '<div class="q">' + esc(n.q) + '</div>' +
+    '<div class="opts" id="opts">' +
+      n.opts.map(function (o, i) {
+        return '<button class="opt" data-i="' + i + '"><span class="num">' + (i + 1) + '</span><span class="txt">' + esc(o) + '</span></button>';
+      }).join('') +
+    '</div>' +
+    '<button class="btn primary" id="answer" disabled>Ответить</button>';
+}
+
+function bindChoice(t) {
+  var n = normalize(t);
+  var sel = -1;
+  var opts = Array.prototype.slice.call(document.querySelectorAll('#opts .opt'));
+  var btn = document.getElementById('answer');
+  opts.forEach(function (o) {
+    o.addEventListener('click', function () {
+      sel = +o.dataset.i;
+      opts.forEach(function (x) { x.classList.remove('sel'); });
+      o.classList.add('sel');
+      btn.disabled = false;
+    });
+  });
+  btn.addEventListener('click', function () {
+    var got = (sel === n.ans) ? n.p : 0;
+    S.items[S.current] = { got: got, max: n.p, ok: got === n.p, given: sel, kind: t.type };
+    save();
+    renderFeedback();
+  });
+}
+
+/* ----- найди пару ----- */
+function matchHtml(t) {
+  var pairs = t.pairs;
+  var L = pairs.map(function (p, i) { return { i: i, text: p[0] }; });
+  var R = pairs.map(function (p, i) { return { i: i, text: p[1] }; });
+  shuffle(L); shuffle(R);
+  return '' +
+    '<div class="kicker">Найди пару · ' + pairs.length + ' пар · по 2 балла за пару</div>' +
+    '<div class="q">' + esc(t.q) + '</div>' +
+    '<div class="match">' +
+      '<div class="mcol" id="mleft">' + L.map(function (x) { return '<button class="mcard" data-k="' + x.i + '">' + esc(x.text) + '</button>'; }).join('') + '</div>' +
+      '<div class="mcol" id="mright">' + R.map(function (x) { return '<button class="mcard" data-k="' + x.i + '">' + esc(x.text) + '</button>'; }).join('') + '</div>' +
+    '</div>' +
+    '<div class="hintline">Нажми карточку слева, затем подходящую ей карточку справа. После выбора пару изменить нельзя.</div>' +
+    '<div class="mstat" id="mstat">Совпало: 0 из ' + pairs.length + ' пар · +0 баллов</div>' +
+    '<div id="mdone"></div>';
+}
+
+function bindMatch(t) {
+  var pairs = t.pairs, total = pairs.length;
+  var sel = null, resolved = 0, correct = 0;
+  var L = Array.prototype.slice.call(document.querySelectorAll('#mleft .mcard'));
+  var R = Array.prototype.slice.call(document.querySelectorAll('#mright .mcard'));
+  var stat = document.getElementById('mstat');
+  var done = document.getElementById('mdone');
+
+  L.forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (b.classList.contains('done')) return;
+      L.forEach(function (x) { x.classList.remove('sel'); });
+      b.classList.add('sel');
+      sel = b;
+    });
+  });
+
+  R.forEach(function (r) {
+    r.addEventListener('click', function () {
+      if (!sel || r.classList.contains('done')) return;
+      var hit = sel.dataset.k === r.dataset.k;
+      sel.classList.remove('sel');
+      if (hit) {
+        sel.classList.add('ok', 'done');
+        r.classList.add('ok', 'done');
+        correct += 1;
+      } else {
+        sel.classList.add('bad', 'done');
+        sel.innerHTML = '✗ ' + sel.innerHTML;
+        r.classList.add('shake');
+        setTimeout(function () { r.classList.remove('shake'); }, 350);
+      }
+      resolved += 1;
+      sel = null;
+      stat.textContent = 'Совпало: ' + correct + ' из ' + total + ' пар · +' + (correct * 2) + ' баллов';
+      if (resolved === total) {
+        done.innerHTML = '<button class="btn primary" id="mnext">' +
+          (S.current === FLAT.length - 1 ? 'Показать результат →' : 'Дальше →') + '</button>';
+        document.getElementById('mnext').addEventListener('click', function () {
+          S.items[S.current] = { got: correct * 2, max: total * 2, ok: correct === total, given: 'match', kind: 'match' };
+          save();
+          renderFeedback();
+        });
+      }
+    });
+  });
+}
+
+/* ----- цепочка операций ----- */
+function orderHtml(t) {
+  var pool = shuffle(t.items.map(function (_, i) { return i; }));
+  return '' +
+    '<div class="kicker">Собери цепочку · ' + t.items.length + ' шагов · по 1 баллу за шаг</div>' +
+    '<div class="q">' + esc(t.q) + '</div>' +
+    '<div class="slots" id="oslots">' +
+      t.items.map(function (_, i) {
+        return '<button class="slot empty" data-s="' + i + '"><span class="sn">' + (i + 1) + '</span></button>';
+      }).join('') +
+    '</div>' +
+    '<div class="pool" id="opool">' +
+      pool.map(function (i) { return '<button class="chip" data-i="' + i + '">' + esc(t.items[i]) + '</button>'; }).join('') +
+    '</div>' +
+    '<div class="hintline">Нажимай операции по порядку — они встанут в ячейки. Чтобы вернуть операцию, нажми на ячейку.</div>' +
+    '<button class="btn primary" id="ocheck" disabled>Проверить цепочку</button>';
+}
+
+function bindOrder(t) {
+  var n = t.items.length;
+  var placed = [];
+  var slots = Array.prototype.slice.call(document.querySelectorAll('#oslots .slot'));
+  var chips = Array.prototype.slice.call(document.querySelectorAll('#opool .chip'));
+  var btn = document.getElementById('ocheck');
+
+  function paint() {
+    slots.forEach(function (s, i) {
+      var v = placed[i];
+      if (v === undefined) {
+        s.classList.add('empty');
+        s.innerHTML = '<span class="sn">' + (i + 1) + '</span>';
+      } else {
+        s.classList.remove('empty');
+        s.innerHTML = '<span class="sn">' + (i + 1) + '</span><span class="st">' + esc(t.items[v]) + '</span>';
+      }
+    });
+    chips.forEach(function (c) { c.classList.toggle('used', placed.indexOf(+c.dataset.i) !== -1); });
+    btn.disabled = (placed.length !== n);
+  }
+
+  chips.forEach(function (c) {
+    c.addEventListener('click', function () {
+      var i = +c.dataset.i;
+      if (placed.indexOf(i) !== -1 || placed.length === n) return;
+      placed.push(i);
+      paint();
+    });
+  });
+
+  slots.forEach(function (s, i) {
+    s.addEventListener('click', function () {
+      if (placed[i] === undefined) return;
+      placed.splice(i, 1);
+      paint();
+    });
+  });
+
+  btn.addEventListener('click', function () {
+    var got = 0;
+    placed.forEach(function (v, i) { if (v === i) got += 1; });
+    S.items[S.current] = { got: got, max: n, ok: got === n, given: 'order', kind: 'order' };
+    save();
+    renderFeedback();
+  });
+}
+
+/* ============================ ОБРАТНАЯ СВЯЗЬ ============================ */
+function renderFeedback() {
+  var f = FLAT[S.current], t = f.t, b = DATA[f.bi];
+  var it = S.items[S.current];
+  var full = it.got === it.max;
+  var vclass = full ? 'v-ok' : (it.got > 0 ? 'v-mid' : 'v-bad');
+  var vword = full ? 'Верно!' : (it.got > 0 ? 'Частично верно' : 'Неверно');
+  var body = '<div class="verdict ' + vclass + '"><span class="v-word">' + vword + '</span>' +
+             '<span class="v-pts">+' + it.got + ' из ' + it.max + '</span></div>';
+
+  if (t.type === 'choice' || t.type === 'tf') {
+    var n = normalize(t);
+    body += '<div class="q">' + esc(n.q) + '</div><div class="opts">';
+    n.opts.forEach(function (o, i) {
+      var c = '', mk = '';
+      if (i === n.ans) { c = ' ok'; mk = '<span class="mk">✓</span>'; }
+      else if (i === it.given) { c = ' bad'; mk = '<span class="mk">✗</span>'; }
+      body += '<div class="opt static' + c + '"><span class="num">' + (i + 1) + '</span><span class="txt">' + esc(o) + '</span>' + mk + '</div>';
+    });
+    body += '</div>';
+  } else if (t.type === 'match') {
+    body += '<div class="q">' + esc(t.q) + '</div><div class="pairs">';
+    t.pairs.forEach(function (p) {
+      body += '<div class="pair"><div class="pl">' + esc(p[0]) + '</div><div class="par">→</div><div class="pr">' + esc(p[1]) + '</div></div>';
+    });
+    body += '</div>';
+  } else if (t.type === 'order') {
+    body += '<div class="q">' + esc(t.q) + '</div><ol class="chain">';
+    t.items.forEach(function (x) { body += '<li>' + esc(x) + '</li>'; });
+    body += '</ol>';
+  }
+
+  if (t.explain) body += '<div class="explain"><b>Пояснение.</b> ' + esc(t.explain) + '</div>';
+
+  var lastInBlock = (S.current === FLAT.length - 1) || (FLAT[S.current + 1].bi !== f.bi);
+  if (lastInBlock && S.current !== FLAT.length - 1) {
+    var bs = blockScore(f.bi);
+    body += '<div class="blockfin">Цех «' + esc(b.name) + '» пройден: ' + bs.got + ' из ' + bs.max + ' баллов</div>';
+  }
+
+  var isLast = S.current === FLAT.length - 1;
+  body += '<button class="btn primary" id="next">' + (isLast ? 'Показать результат →' : 'Следующее задание →') + '</button>';
+
+  mount('<div class="screen b' + f.bi + '">' + headerHtml() + '<div class="card">' + body + '</div></div>');
+  document.getElementById('next').addEventListener('click', function () {
+    if (isLast) { finishGame(); }
+    else { S.current += 1; save(); renderCurrent(); }
+  });
+}
+
+function finishGame() {
+  S.finished = true;
+  S.finishedAt = Date.now();
+  save();
+  renderResult();
+}
+
+/* ============================ РЕЗУЛЬТАТ ============================ */
+function renderResult() {
+  var total = TOTAL_MAX;
+  var got = sumGot();
+  var pct = Math.round(got / total * 100);
+  var g = gradeOf(pct);
+  var mins = Math.max(1, Math.round(((S.finishedAt || Date.now()) - S.startedAt) / 60000));
+
+  var rows = DATA.map(function (b, i) {
+    var bs = blockScore(i);
+    var w = Math.round(bs.got / bs.max * 100);
+    return '<div class="rb b' + i + '">' +
+      '<div class="rb-name">' + b.icon + ' ' + esc(b.name) + '</div>' +
+      '<div class="rb-bar"><i style="width:' + w + '%"></i></div>' +
+      '<div class="rb-num">' + bs.got + ' / ' + bs.max + '</div>' +
+    '</div>';
+  }).join('');
+
+  var mistakes = [];
+  FLAT.forEach(function (f) {
+    var it = S.items[f.idx];
+    if (it && it.got < it.max) mistakes.push({ f: f, it: it });
+  });
+
+  var mistakesHtml;
+  if (mistakes.length) {
+    mistakesHtml = '<details class="mist"><summary>Разбор ошибок (' + mistakes.length + ')</summary>' +
+      mistakes.map(function (m) {
+        var t = m.f.t, q = '', a = '';
+        if (t.type === 'choice') { q = t.q; a = t.opts[t.ans]; }
+        else if (t.type === 'tf') { q = t.st; a = t.ans ? 'Верно' : 'Неверно'; }
+        else if (t.type === 'match') { q = t.q; a = t.pairs.map(function (p) { return p[0] + ' → ' + p[1]; }).join('; '); }
+        else { q = t.q; a = t.items.join(' → '); }
+        return '<div class="mrow"><div class="mq">' + esc(q) + '</div>' +
+          '<div class="ma"><b>Правильно:</b> ' + esc(a) + '</div>' +
+          '<div class="mgot">Получено: ' + m.it.got + ' из ' + m.it.max + '</div></div>';
+      }).join('') + '</details>';
+  } else {
+    mistakesHtml = '<div class="perfect">Ошибок нет — блестящий результат!</div>';
+  }
+
+  var advice = DATA.map(function (b, i) {
+    var bs = blockScore(i);
+    return bs.got < bs.max ? '<li>' + esc(b.rep) + '</li>' : '';
+  }).join('');
+
+  mount('' +
+  '<div class="screen result">' +
+    '<div class="rhead">' +
+      '<div class="logo">ТЕХНОПОЛИС<span>·5</span></div>' +
+      '<div class="rwho">' + esc(S.name) + (S.cls ? ' · класс ' + esc(S.cls) : '') + '</div>' +
+    '</div>' +
+    '<div class="rcard">' +
+      '<div class="ring ' + g.cls + '" style="--p:' + pct + '"><div class="ring-in"><b>' + got + '</b><span>из ' + total + '</span></div></div>' +
+      '<div class="rgrade">' +
+        '<div class="r-title">Оценка за игру</div>' +
+        '<div class="r-g"><span class="big">' + g.grade + '</span> · ' + g.txt + '</div>' +
+        '<div class="r-badge ' + (g.zachet ? 'yes' : 'no') + '">' + (g.zachet ? 'ЗАЧЁТ' : 'НЕ ЗАЧЁТ') + '</div>' +
+        '<div class="r-pct">' + pct + '% · ' + got + ' из ' + total + ' баллов</div>' +
+        '<div class="r-time">Время игры: ' + mins + ' мин</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="rblocks">' + rows + '</div>' +
+    mistakesHtml +
+    (advice ? '<div class="panel"><h3>Что повторить</h3><ul class="rules">' + advice + '</ul></div>' : '') +
+    '<div class="panel">' +
+      '<h3>Шкала оценивания</h3>' +
+      '<div class="sc-row"><span>85–100 баллов</span><b>5 · отлично · зачёт</b></div>' +
+      '<div class="sc-row"><span>70–84 балла</span><b>4 · хорошо · зачёт</b></div>' +
+      '<div class="sc-row"><span>60–69 баллов</span><b>3 · удовлетворительно · зачёт</b></div>' +
+      '<div class="sc-row"><span>0–59 баллов</span><b>2 · неудовлетворительно · не зачёт</b></div>' +
+    '</div>' +
+    '<div class="actions">' +
+      '<button class="btn primary" id="dl">⬇ Скачать протокол</button>' +
+      '<button class="btn ghost" id="pr">Распечатать</button>' +
+    '</div>' +
+    '<div class="lock">Игра завершена. Переиграть игру нельзя.</div>' +
+  '</div>');
+
+  document.getElementById('dl').addEventListener('click', downloadProtocol);
+  document.getElementById('pr').addEventListener('click', function () { window.print(); });
+}
+
+function protocolText() {
+  var total = TOTAL_MAX;
+  var got = sumGot();
+  var pct = Math.round(got / total * 100);
+  var g = gradeOf(pct);
+  var when = new Date(S.finishedAt || Date.now());
+  var L = [];
+  L.push('ПРОТОКОЛ ЗАЧЁТНОЙ ИГРЫ «ТЕХНОПОЛИС·5»');
+  L.push('Технология (труд) · 5 класс · темы 1–34 (сентябрь 2026 — январь 2027)');
+  L.push('------------------------------------------------------------');
+  L.push('Ученик: ' + S.name + (S.cls ? ', ' + S.cls : ''));
+  L.push('Дата: ' + when.toLocaleString('ru-RU'));
+  L.push('Результат: ' + got + ' из ' + total + ' баллов (' + pct + '%)');
+  L.push('Оценка: ' + g.grade + ' (' + g.txt + '). ' + (g.zachet ? 'Зачёт' : 'Не зачёт'));
+  L.push('------------------------------------------------------------');
+  L.push('По цехам:');
+  DATA.forEach(function (b, i) {
+    var bs = blockScore(i);
+    L.push('  ' + b.name + ': ' + bs.got + ' из ' + bs.max);
+  });
+  L.push('------------------------------------------------------------');
+  var wrong = FLAT.filter(function (f) { var it = S.items[f.idx]; return it && it.got < it.max; });
+  L.push('Ошибок: ' + wrong.length);
+  wrong.forEach(function (f) {
+    var t = f.t, q = '', a = '';
+    if (t.type === 'choice') { q = t.q; a = t.opts[t.ans]; }
+    else if (t.type === 'tf') { q = t.st; a = t.ans ? 'Верно' : 'Неверно'; }
+    else if (t.type === 'match') { q = t.q; a = t.pairs.map(function (p) { return p[0] + ' -> ' + p[1]; }).join('; '); }
+    else { q = t.q; a = t.items.join(' -> '); }
+    L.push('  - ' + q);
+    L.push('      правильно: ' + a);
+  });
+  L.push('------------------------------------------------------------');
+  L.push('Одна попытка. Переиграть игру нельзя.');
+  return L.join('\r\n');
+}
+
+function downloadProtocol() {
+  var txt = protocolText();
+  var blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'Протокол_ТехноПолис-5_' + String(S.name || 'ученик').replace(/\s+/g, '_') + '.txt';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+}
+
+/* ============================ ЗАПУСК ============================ */
+(function init() {
+  var saved = load();
+  if (saved && saved.v === 1 && saved.finished) {
+    S = saved; renderResult(); return;
+  }
+  if (saved && saved.v === 1 && typeof saved.current === 'number' && saved.current < FLAT.length) {
+    S = saved; renderCurrent(); return;
+  }
+  renderIntro();
+})();
+
+</script>
+</body>
+</html>
