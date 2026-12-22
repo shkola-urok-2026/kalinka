@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сценарий урока «Символы великой страны» — ДНКР, 5 класс</title>
+<style>
+:root{
+  --violet-deep:#3b2463;
+  --violet:#5a3d99;
+  --violet-soft:#f0eafb;
+  --gold:#c9a227;
+  --gold-deep:#9a7a14;
+  --gold-light:#f3e3b3;
+  --cream:#faf6ec;
+  --ink:#2b2246;
+  --muted:#6b5f8a;
+  --paper:#ffffff;
+  --line:#e3d9c6;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"PT Sans",Arial,sans-serif;color:var(--ink);background:var(--cream);font-size:17px;line-height:1.55}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px}
+h1,h2,h3{line-height:1.25;margin:0 0 .4em}
+h2{font-size:1.7em;color:var(--violet-deep);border-bottom:3px solid var(--gold);display:inline-block;padding-bottom:.15em;margin-top:0}
+h3{font-size:1.2em;color:var(--violet)}
+p{margin:.4em 0}
+a{color:var(--violet)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* ---------- hero ---------- */
+.hero{background:var(--violet-deep);color:#fff;padding:44px 0 34px;position:relative;overflow:hidden}
+.hero .kicker{color:var(--gold-light);letter-spacing:.14em;text-transform:uppercase;font-size:.8em;margin-bottom:10px}
+.hero h1{font-size:2.3em;margin:0 0 12px;max-width:640px}
+.hero .sub{color:#e8e0f7;max-width:620px;margin-bottom:22px}
+.hero .flags svg{display:block}
+.badges{display:flex;flex-wrap:wrap;gap:10px}
+.badge{border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 14px;font-size:.85em;color:#fff;background:rgba(255,255,255,.08)}
+
+/* ---------- nav ---------- */
+nav.toc{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:26px 0;box-shadow:0 1px 0 rgba(43,34,70,.04)}
+nav.toc b{color:var(--violet-deep);display:block;margin-bottom:8px;font-size:.95em}
+nav.toc a{display:inline-block;margin:0 16px 6px 0;text-decoration:none;font-size:.95em;border-bottom:1px dashed var(--gold)}
+nav.toc a:hover{border-bottom-style:solid;color:var(--gold-deep)}
+
+/* ---------- reveal ---------- */
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion: reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+
+/* ---------- blocks ---------- */
+section{margin:40px 0}
+table{width:100%;border-collapse:collapse;background:var(--paper);font-size:.95em}
+th{background:var(--violet-deep);color:#fff;text-align:left;padding:9px 12px;font-weight:700}
+td{border:1px solid var(--line);padding:9px 12px;vertical-align:top}
+tr:nth-child(even) td{background:#fbf8f1}
+.tbl-scroll{overflow-x:auto}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:18px 0}
+.card h3{margin-top:0}
+.meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.meta-item{background:var(--violet-soft);border-left:4px solid var(--gold);border-radius:8px;padding:10px 14px}
+.meta-item b{display:block;font-size:.8em;text-transform:uppercase;letter-spacing:.06em;color:var(--violet);margin-bottom:3px}
+
+/* stage cards */
+.stage{background:var(--paper);border:1px solid var(--line);border-radius:14px;margin:22px 0;overflow:hidden}
+.stage-head{display:flex;align-items:center;gap:14px;background:var(--violet-soft);padding:14px 20px;border-bottom:2px solid var(--gold)}
+.stage-num{flex:none;width:46px;height:46px;border-radius:50%;background:var(--violet-deep);color:var(--gold-light);display:flex;align-items:center;justify-content:center;font-size:1.25em;font-weight:700}
+.stage-head h3{margin:0;flex:1}
+.time{flex:none;background:var(--gold);color:#fff;border-radius:999px;padding:4px 13px;font-size:.85em;white-space:nowrap}
+.stage-body{padding:18px 22px}
+.role-row{display:flex;gap:14px;flex-wrap:wrap}
+.role{border:1px solid var(--line);border-radius:10px;padding:10px 14px;flex:1 1 260px;background:#fbf8f1}
+.role b{color:var(--violet)}
+
+/* app cards */
+.app{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin:16px 0}
+.app-tag{display:inline-block;background:var(--gold);color:#fff;border-radius:6px;padding:2px 10px;font-size:.8em;margin-bottom:8px}
+.prim{background:var(--gold-light);border-left:4px solid var(--gold-deep);border-radius:8px;padding:12px 16px;margin:10px 0;font-size:.97em}
+ol li,ul li{margin:.35em 0}
+.word{display:inline-block;background:var(--violet-deep);color:var(--gold-light);border-radius:6px;padding:8px 12px;margin:3px;font-weight:700;letter-spacing:.1em}
+.code-field{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.code-cell{width:56px;height:64px;border:2px dashed var(--gold-deep);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.5em;font-weight:700;color:var(--violet-deep);background:#fff}
+
+footer{background:var(--violet-deep);color:#e8e0f7;margin-top:56px;padding:26px 0;font-size:.92em}
+footer b{color:var(--gold-light)}
+.totop{position:fixed;right:18px;bottom:18px;background:var(--violet-deep);color:#fff;text-decoration:none;border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(43,34,70,.35)}
+.totop:hover{background:var(--violet)}
+
+@media print{
+  .hero{background:#fff;color:var(--ink);padding:10px 0}
+  .hero h1,.hero .kicker{color:var(--violet-deep)}
+  .hero .sub{color:var(--ink)}
+  nav.toc,.totop{display:none}
+  .reveal{opacity:1;transform:none}
+  body{font-size:12pt;background:#fff}
+  .card,.stage,.app{break-inside:avoid}
+  .hero .flags svg .stripes{fill:#555}
+}
+</style>
+</head>
+<body id="top">
+
+<div class="hero">
+  <div class="wrap">
+    <div class="kicker">Индивидуальный проект · Сценарий урока ДНКР · Зачёт</div>
+    <h1>Символы великой страны</h1>
+    <p class="sub">Урок-экскурсия в «музее символов России» с элементами квеста «Код России». 5 класс, урок 5, раздел 1 «Россия — наша Родина».</p>
+    <div class="flags">
+      <svg width="120" height="80" viewBox="0 0 120 80" role="img" aria-label="Три полосы флага">
+        <rect class="stripes" x="0" y="0" width="120" height="27" fill="#ffffff"/>
+        <rect class="stripes" x="0" y="27" width="120" height="27" fill="#4d6db3"/>
+        <rect class="stripes" x="0" y="54" width="120" height="26" fill="#b03a3a"/>
+        <rect x="0" y="0" width="120" height="80" fill="none" stroke="#e8c96a" stroke-width="2"/>
+      </svg>
+    </div>
+    <div class="badges" style="margin-top:20px">
+      <span class="badge">5 класс</span>
+      <span class="badge">45 минут</span>
+      <span class="badge">Урок открытия нового знания</span>
+      <span class="badge">Указ Президента РФ № 809</span>
+    </div>
+    <div class="badges" style="margin-top:10px">
+      <span class="badge">Выполнила: Коялхот Галина Леонидовна, директор школы</span>
+      <span class="badge">Форма аттестации — зачёт</span>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+<nav class="toc" aria-label="Оглавление">
+  <b>Содержание сценария</b>
+  <a href="#card">Карточка урока</a>
+  <a href="#results">Планируемые результаты</a>
+  <a href="#equipment">Оборудование</a>
+  <a href="#hody">Ход урока</a>
+  <a href="#comment">Методический комментарий</a>
+  <a href="#apps">Приложения</a>
+</nav>
+
+<section id="card" class="reveal">
+  <h2>Карточка урока</h2>
+  <div class="meta-grid">
+    <div class="meta-item"><b>Тема</b>«Символы великой страны» (учебник, с. 30–31)</div>
+    <div class="meta-item"><b>Раздел</b>Раздел 1. «Россия — наша Родина»</div>
+    <div class="meta-item"><b>Класс</b>5 класс</div>
+    <div class="meta-item"><b>Урок</b>Урок 5</div>
+    <div class="meta-item"><b>Форма</b>Урок-экскурсия в «музее символов России» с элементами квеста «Код России»</div>
+    <div class="meta-item"><b>Тип</b>Урок открытия нового знания</div>
+    <div class="meta-item"><b>Время</b>45 минут</div>
+  </div>
+  <div class="card">
+    <h3>Главный вопрос урока</h3>
+    <p style="font-size:1.15em"><b>«Почему важно знать и уважать символы своей страны?»</b></p>
+    <h3>Цель урока</h3>
+    <p>Сформировать у пятиклассников представление о государственных символах России — флаге, гербе и гимне — как о знаках единства страны и истории её народа; создать условия для осознанного, эмоционально принятого уважения к символам и связи их с малой родиной.</p>
+    <h3>Задачи</h3>
+    <ul>
+      <li><b>Образовательные:</b> познакомить с историей и смыслом флага, герба и гимна России; научить правилам отношения к государственным символам.</li>
+      <li><b>Развивающие:</b> развивать умение работать с информацией, формулировать выводы, выступать перед аудиторией и оценивать выступления по критериям.</li>
+      <li><b>Воспитательные:</b> воспитывать патриотизм, гражданственность, чувство гордости за Родину и уважение к её истории и малой родине.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="results" class="reveal">
+  <h2>Планируемые результаты</h2>
+  <div class="card">
+    <h3>Личностные</h3>
+    <ul>
+      <li>испытывает чувство гордости за Родину и её символы;</li>
+      <li>осознаёт себя гражданином России, проявляет уважение к государственной символике в поведении (встаёт во время гимна, бережно относится к флагу и гербу);</li>
+      <li>связывает символы страны со своей семьёй и малой родиной.</li>
+    </ul>
+    <h3>Метапредметные</h3>
+    <ul>
+      <li><b>Познавательные:</b> извлекает информацию из текста и изображений, сравнивает и обобщает, формулирует вывод.</li>
+      <li><b>Коммуникативные:</b> договаривается в группе, распределяет роли, выступает с экскурсией, даёт уважительную обратную связь одноклассникам.</li>
+      <li><b>Регулятивные:</b> удерживает цель по маршрутному листу, оценивает результат по критериям.</li>
+    </ul>
+    <h3>Предметные</h3>
+    <ul>
+      <li>знает цвета флага России и их значения, элементы герба, историю и правила исполнения гимна;</li>
+      <li>объясняет, что такое символ и почему у страны, региона и города есть свои символы;</li>
+      <li>называет символы Краснодарского края и родного города;</li>
+      <li>приводит примеры уважительного отношения к символам из жизни и истории.</li>
+    </ul>
+    <h3>Ценности ДНКР (Указ Президента РФ № 809)</h3>
+    <p>
+      <span class="word">патриотизм</span><span class="word">гражданственность</span><span class="word">служение Отечеству</span><span class="word">историческая память</span><span class="word">единство народов России</span><span class="word">созидательный труд</span><span class="word">взаимопомощь и взаимоуважение</span>
+    </p>
+  </div>
+</section>
+
+<section id="equipment" class="reveal">
+  <h2>Оборудование</h2>
+  <div class="tbl-scroll">
+  <table>
+    <tr><th style="width:26%">Группа</th><th>Состав</th></tr>
+    <tr><td><b>1. Учебник и печатные материалы</b></td><td>Учебник ДНКР (с. 30–31); раздаточные карточки: маршрутные листы, путеводители экскурсовода, карточки-экспонаты по залам, «Код России», квиз, «билеты на выход», стикеры.</td></tr>
+    <tr><td><b>2. Техника</b></td><td>Компьютер, проектор, экран или интерактивная доска, колонки.</td></tr>
+    <tr><td><b>3. Аудио и видео</b></td><td>Запись Государственного гимна Российской Федерации; видеохроника запуска первого спутника (1957) и полёта Ю. А. Гагарина (1961).</td></tr>
+    <tr><td><b>4. Изобразительный ряд</b></td><td>Изображения Государственного флага, герба и текста гимна России; портрет Ю. А. Гагарина; карта России; изображения герба и флага Краснодарского края и города Сочи.</td></tr>
+    <tr><td><b>5. Раздаточный материал</b></td><td>«Чемодан музея» с предметами-экспонатами: флажок, монета с гербом, аудиозапись гимна, билет на поезд, фотография Гагарина; листы А3 и маркеры для «Стены символов».</td></tr>
+    <tr><td><b>6. Электронные ресурсы</b></td><td>РЭШ, «Моя школа», «Культура.РФ», НЭБ, виртуальные туры по Московскому Кремлю и музеям.</td></tr>
+    <tr><td><b>7. Региональные ресурсы</b></td><td>Материалы о символах Краснодарского края (герб, флаг, гимн «Ты, Кубань, ты — наша Родина») и родного города; краевые краеведческие порталы.</td></tr>
+  </table>
+  </div>
+</section>
+
+<section id="hody" class="reveal">
+  <h2>Ход урока</h2>
+  <p>Хронометраж: <b>5 + 6 + 21 + 13 = 45 минут</b>.</p>
+
+  <div class="stage">
+    <div class="stage-head">
+      <div class="stage-num">1</div>
+      <h3>«Экспонаты без подписи» и «Что в чемодане?»</h3>
+      <span class="time">5 минут</span>
+    </div>
+    <div class="stage-body">
+      <p><b>Деятельность учителя.</b> Приветствует класс, объявляет: «Сегодня наш кабинет превращается в музей, а вы — в его первых хранителей». Ставит перед классом «чемодан музея» с предметами: флажок, монета с гербом, аудиозапись, билет на поезд, фотография Гагарина. Предлагает достать по одному предмету и предположить, что их объединяет.</p>
+      <p><b>Деятельность учащихся.</b> Достают предметы, высказывают версии («это всё про Россию», «это знаки нашей страны»), помогают сформулировать тему и записывают главный вопрос урока.</p>
+      <p><b>Результат этапа.</b> Сформулированы тема «Символы великой страны» и главный вопрос: «Почему важно знать и уважать символы своей страны?»</p>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="stage-head">
+      <div class="stage-num">2</div>
+      <h3>«Расставь экспонаты по залам» и четыре бюро</h3>
+      <span class="time">6 минут</span>
+    </div>
+    <div class="stage-body">
+      <p><b>Деятельность учителя.</b> Делит класс на четыре «бюро» — группы хранителей залов: <b>«Флаг»</b>, <b>«Герб»</b>, <b>«Гимн»</b>, <b>«Наша малая родина»</b>. Раздаёт маршрутные листы (приложение 1), путеводители (приложение 2) и карточки залов (приложение 4). Помогает распределить роли.</p>
+      <div class="role-row">
+        <div class="role"><b>Хранитель</b> — держит карточку экспоната и отвечает за порядок в зале.</div>
+        <div class="role"><b>Экскурсовод</b> — готовит выступление на 2–3 минуты (приложение 3).</div>
+        <div class="role"><b>Летописец</b> — записывает факты и значения в маршрутный лист.</div>
+        <div class="role"><b>Хранитель времени</b> — следит за регламентом и подаёт сигнал.</div>
+      </div>
+      <p><b>Деятельность учащихся.</b> «Расставляют экспонаты по залам»: из предметов чемодана выбирают те, что относятся к их залу. Распределяют роли, читают маршрутный лист.</p>
+      <p><b>Результат этапа.</b> Группы готовы к исследованию своего экспоната.</p>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="stage-head">
+      <div class="stage-num">3</div>
+      <h3>Работа бюро: «линия смысла» гимна и «стоп-кадр» о Гагарине</h3>
+      <span class="time">21 минута</span>
+    </div>
+    <div class="stage-body">
+      <p><b>Деятельность учителя.</b> Организует работу в группах: каждая изучает свой экспонат по карточке зала и учебнику (с. 30–31), заполняет маршрутный лист и готовит экскурсию. Ведёт беседу по классу.</p>
+      <p><b>«Линия смысла» гимна.</b> После работы «бюро гимна» вместе разбираем строки: <i>«Россия — священная наша держава, Россия — любимая наша страна»</i>. Учитель спрашивает: «О чём эти слова? Что значит „священная“ и „любимая“? Почему гимн слушают стоя?» Дети ведут «линию смысла» — от первого слова к последнему, находя главную мысль: гимн — это песня-клятва всей страны.</p>
+      <p><b>«Стоп-кадр» о Гагарине.</b> Учитель показывает короткий видеофрагмент хроники (спутник 1957 года, полёт Гагарина 12 апреля 1961 года) и останавливает кадр. Спрашивает: «Что почувствовал человек, первым увидевший Землю сверху? Почему он говорил о Родине?» Класс приходит к выводу: символы страны сопровождают человека даже в космосе — флаг был на корабле, а имя Гагарина стало символом самой России.</p>
+      <p><b>Деятельность учащихся.</b> Читают карточки, записывают факты, репетируют выступление экскурсовода, отвечают на вопросы беседы.</p>
+      <p><b>Результат этапа.</b> У каждой группы — готовый текст экскурсии и заполненный маршрутный лист.</p>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="stage-head">
+      <div class="stage-num">4</div>
+      <h3>«Открытие музея», квест «Код России», «Стена символов», «Билет на выход»</h3>
+      <span class="time">13 минут</span>
+    </div>
+    <div class="stage-body">
+      <p><b>«Открытие музея» (≈5 мин).</b> Каждое бюро проводит экскурсию по своему залу (2–3 минуты). Класс слушает и оценивает выступления по критериям взаимооценки (приложение 7). За успешную экскурсию группа получает букву для «Кода России».</p>
+      <p><b>«Код России» (≈3 мин).</b> Четыре буквы групп плюс две буквы за общие ответы складываются в ключевое слово:</p>
+      <div class="code-field" aria-label="Ключевое слово РОССИЯ">
+        <div class="code-cell">Р</div><div class="code-cell">О</div><div class="code-cell">С</div><div class="code-cell">С</div><div class="code-cell">И</div><div class="code-cell">Я</div>
+      </div>
+      <p><b>«Верно — неверно» (≈3 мин).</b> Быстрый квиз на закрепление (приложение 6) — фронтально, с подъёмом карточек «да/нет».</p>
+      <p><b>«Стена символов» (≈1 мин).</b> Каждый ученик прикрепляет стикер: «Мой символ России» или «Мой символ малой родины» — на лист А3.</p>
+      <p><b>«Билет на выход» и домашнее задание (≈1 мин).</b> Рефлексия 3–2–1 (приложение 8). Домашнее задание по выбору:</p>
+      <ul>
+        <li><b>Вариант 1:</b> найти дома предмет с гербом или флагом России и подготовить о нём рассказ.</li>
+        <li><b>Вариант 2:</b> нарисовать герб своей семьи и объяснить его символы.</li>
+        <li><b>Вариант 3:</b> записать интервью с родными: «Какие символы России для вас главные?»</li>
+      </ul>
+      <p><b>Результат этапа.</b> Собран «Код России», проведена самооценка и взаимооценка, каждый получил билет-рефлексию.</p>
+    </div>
+  </div>
+</section>
+
+<section id="comment" class="reveal">
+  <h2>Методический комментарий</h2>
+  <div class="card">
+    <h3>1. Возрастные особенности пятиклассников</h3>
+    <p>Для пятиклассников характерны смена ведущей деятельности, высокая потребность в общении, признании и движении, при этом произвольное внимание ещё неустойчиво. Поэтому урок построен как игра с ролями и сменой деятельности каждые 5–7 минут: чемодан, бюро, экскурсия, квест. Наглядность (предметы, изображения, видеохроника) снижает нагрузку на абстрактное мышление, а короткие выступления соответствуют возможностям публичной речи в этом возрасте.</p>
+    <h3>2. Системно-деятельностный подход</h3>
+    <p>Знание не сообщается в готовом виде: группы сами изучают экспонаты, извлекают факты из карточек и учебника, формулируют смысл гимна на «линии смысла», строят выступления и оценивают друг друга по открытым критериям. Учитель выступает организатором деятельности и фасилитатором беседы, а не транслятором информации. Взаимооценка по критериям формирует регулятивные умения и культуру обратной связи.</p>
+    <h3>3. Дополнительные ресурсы, включая региональные</h3>
+    <p>Электронные платформы (РЭШ, «Моя школа», «Культура.РФ», НЭБ, виртуальные туры) дают доступ к документам и экспозициям, которых нет в классе. Региональный компонент — символы Краснодарского края и родного города — переводит разговор от «большой» России к «малой родине»: так федеральные символы перестают быть абстракцией и соединяются с личным опытом ребёнка. Зал «Наша малая родина» специально встроен в музей, чтобы замкнуть главный вопрос урока на жизнь ученика.</p>
+  </div>
+</section>
+
+<section id="apps" class="reveal">
+  <h2>Приложения</h2>
+
+  <div class="app">
+    <span class="app-tag">Приложение 1</span>
+    <h3>Маршрутный лист группы</h3>
+    <div class="tbl-scroll">
+    <table>
+      <tr><th>Этап</th><th>Что делаем</th><th>Отметка</th></tr>
+      <tr><td>1</td><td>Выбрали экспонаты нашего зала из «чемодана музея»</td><td>☐</td></tr>
+      <tr><td>2</td><td>Распределили роли: хранитель, экскурсовод, летописец, хранитель времени</td><td>☐</td></tr>
+      <tr><td>3</td><td>Изучили карточку зала и учебник (с. 30–31)</td><td>☐</td></tr>
+      <tr><td>4</td><td>Записали 3 факта и значения символа</td><td>☐</td></tr>
+      <tr><td>5</td><td>Подготовили выступление экскурсовода (2–3 минуты)</td><td>☐</td></tr>
+      <tr><td>6</td><td>Получили букву «Кода России»</td><td>☐</td></tr>
+    </table>
+    </div>
+  </div>
+
+  <div class="app">
+    <span class="app-tag">Приложение 2</span>
+    <h3>Путеводитель экскурсовода (шаблон)</h3>
+    <div class="prim">
+      «Добро пожаловать в зал ____________!<br>
+      Наш главный экспонат — ____________.<br>
+      Он появился (принят) ____________.<br>
+      Его цвета (элементы, слова) означают ____________.<br>
+      Правило уважения к этому символу: ____________.<br>
+      Мы предлагаем вам запомнить: ____________.<br>
+      Спасибо за внимание — наш зал открыт!»
+    </div>
+    <p>Экскурсовод может идти по шаблону или рассказывать своими словами — главное, чтобы прозвучали история, смысл и правило уважения.</p>
+  </div>
+
+  <div class="app">
+    <span class="app-tag">Приложение 3</span>
+    <h3>Карточка экскурсовода с примером</h3>
+    <p>Карточка выдаётся экскурсоводу и содержит подсказки: говорить вполоборота к классу, не читать с листа, показать экспонат, назвать одно правило уважения.</p>
+    <div class="prim"><b>Пример выступления (зал «Флаг»):</b> «Добро пожаловать в зал Флага! Наш главный экспонат — Государственный флаг России: три полосы — белая, синяя и красная. Белый цвет означает благородство и откровенность, синий — верность и честность, красный — мужество и любовь. Флаг поднимают над государственными зданиями, он летал в космос с экипажами кораблей. Правило уважения: флаг нельзя бросать, пачкать и использовать не по назначению. Запомните: 22 августа мы отмечаем День Государственного флага России. Спасибо за внимание — наш зал открыт!»</div>
+  </div>
+
+  <div class="app">
+    <span class="app-tag">Приложение 4</span>
+    <h3>Четыре зала (карточки-экспонаты)</h3>
+    <div class="role-row">
+      <div class="role"><b>Зал «Флаг».</b> Три полосы: белая — благородство, откровенность; синяя — верность, честность; красная — мужество, великодушие, любовь. День флага — 22 августа. Флаг — знак страны: на него смотрят иностранные гости, он поднимается на кораблях и в экспедициях.</div>
+      <div class="role"><b>Зал «Герб».</b> Красный щит с золотым двуглавым орлом. Орёл смотрит в две стороны — охраняет страну от Востока и Запада. В лапах — скипетр и держава, знаки власти и благополучия; над головами — короны. На груди орла — всадник, поражающий змея, — символ победы добра над злом.</div>
+      <div class="role"><b>Зал «Гимн».</b> Главная песня страны. Слова — Сергея Михалкова, музыка — Александра Александрова. Принят в декабре 2000 года. Слушают гимн стоя, молча; в словах — любовь к Родине и верность ей.</div>
+      <div class="role"><b>Зал «Наша малая родина».</b> У Краснодарского края есть свой герб, флаг и гимн («Ты, Кубань, ты — наша Родина»); есть символы и у родного города. К малой родине относятся памятники, заповедники, семейные реликвии — всё, чем гордятся местные жители.</div>
+    </div>
+  </div>
+
+  <div class="app">
+    <span class="app-tag">Приложение 5</span>
+    <h3>«Код России»</h3>
+    <p>Каждое бюро за успешную экскурсию получает одну букву; ещё две буквы зарабатывает класс общими ответами. Из шести букв складывается ключевое слово урока.</p>
+    <div class="code-field">
+      <div class="code-cell"></div><div class="code-cell"></div><div class="code-cell"></div><div class="code-cell"></div><div class="code-cell"></div><div class="code-cell"></div>
+    </div>
+    <p><b>Ответ:</b> РОССИЯ. Буквы раздаются на карточках (Р, О, С, С, И, Я); класс открывает их по очереди на доске.</p>
+  </div>
+
+  <div class="app">
+    <span class="app-tag">Приложение 6</span>
+    <h3>Квиз «Верно — неверно» (с ответами)</h3>
+    <div class="tbl-scroll">
+    <table>
+      <tr><th>Утверждение</th><th>Ответ</th></tr>
+      <tr><td>У флага России три полосы: белая, синяя и красная.</td><td>✔ Верно</td></tr>
+      <tr><td>Синий цвет флага означает верность и честность.</td><td>✔ Верно</td></tr>
+      <tr><td>На гербе России изображён двуглавый орёл.</td><td>✔ Верно</td></tr>
+      <tr><td>Красный цвет флага означает трусость.</td><td>✘ Неверно — мужество и любовь</td></tr>
+      <tr><td>Гимн России слушают сидя.</td><td>✘ Неверно — стоя</td></tr>
+      <tr><td>Гимн — это главная песня страны.</td><td>✔ Верно</td></tr>
+      <tr><td>Во время звучания гимна можно разговаривать.</td><td>✘ Неверно</td></tr>
+      <tr><td>У каждого региона России есть свои символы.</td><td>✔ Верно</td></tr>
+    </table>
+    </div>
+  </div>
+
+  <div class="app">
+    <span class="app-tag">Приложение 7</span>
+    <h3>Критерии взаимооценки экскурсоводов</h3>
+    <div class="tbl-scroll">
+    <table>
+      <tr><th>Критерий</th><th>0</th><th>1</th><th>2</th></tr>
+      <tr><td>Назвал символ и его историю</td><td>нет</td><td>частично</td><td>полностью</td></tr>
+      <tr><td>Объяснил смысл (цвета, элементы, слова)</td><td>нет</td><td>частично</td><td>полностью</td></tr>
+      <tr><td>Назвал правило уважения к символу</td><td>нет</td><td>частично</td><td>полностью</td></tr>
+      <tr><td>Говорил ясно, показывал экспонат</td><td>нет</td><td>частично</td><td>полностью</td></tr>
+    </table>
+    </div>
+    <p>Максимум — 8 баллов. Оценка «5» — 7–8 баллов, «4» — 5–6, «3» — 3–4. Класс показывает оценки жестом-шкалой, а не выкрикивает.</p>
+  </div>
+
+  <div class="app">
+    <span class="app-tag">Приложение 8</span>
+    <h3>Рефлексия «Билет на выход»</h3>
+    <p>На «билете» три строчки:</p>
+    <ul>
+      <li><b>3</b> — три слова, которые вспомнились при слове «Россия»;</li>
+      <li><b>2</b> — два новых факта о символах;</li>
+      <li><b>1</b> — один ответ на главный вопрос урока: почему символы важно знать и уважать.</li>
+    </ul>
+    <p>Билет «компостируется»: ученик опускает его в «кассу музея» — коробку на выходе.</p>
+  </div>
+
+  <div class="app">
+    <span class="app-tag">Приложение 9</span>
+    <h3>Словарь урока</h3>
+    <ul>
+      <li><b>Символ</b> — знак, который заменяет собой что-то большое и важное (страну, народ, память).</li>
+      <li><b>Флаг</b> — полотнище особых цветов, знак государства.</li>
+      <li><b>Герб</b> — отличительный знак государства или города на щите.</li>
+      <li><b>Гимн</b> — главная торжественная песня страны.</li>
+      <li><b>Патриотизм</b> — любовь к Родине и готовность заботиться о ней.</li>
+      <li><b>Малая родина</b> — место, где человек родился и живёт; у неё тоже есть свои символы.</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    <p><b>«Символы великой страны»</b> — сценарий урока ДНКР, 5 класс, раздел 1 «Россия — наша Родина».</p>
+    <p>Выполнила: Коялхот Галина Леонидовна, директор школы. Индивидуальный проект, форма аттестации — зачёт.</p>
+  </div>
+</footer>
+
+<a class="totop" href="#top" aria-label="Наверх">↑</a>
+
+<script>
+(function(){
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+  },{threshold:0.08});
+  document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+})();
+</script>
+
+</body>
+</html>
