@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Профили семей с детьми в системе профилактики социального сиротства — пособие для специалистов</title>
+<style>
+  :root{
+    --teal:#0d4f5f;
+    --teal-dark:#083a46;
+    --teal-light:#2b7f92;
+    --gold:#b48a4e;
+    --gold-light:#d8b98a;
+    --bg:#f6f8f9;
+    --card:#ffffff;
+    --callout:#e8f1f5;
+    --text:#1e2b30;
+    --muted:#5d7079;
+    --line:#dbe4e8;
+    --radius:14px;
+    --shadow:0 2px 10px rgba(13,79,95,.07);
+    --shadow-lg:0 12px 40px rgba(13,79,95,.13);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    font-family:"Segoe UI","PT Sans","Helvetica Neue",Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    line-height:1.6;
+    font-size:16px;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ── Обложка ─────────────────────────────── */
+  .cover{
+    position:relative;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    padding:6vh 8vw;
+    background:
+      radial-gradient(1200px 600px at 110% 10%, rgba(180,138,78,.16), transparent 60%),
+      radial-gradient(900px 500px at -10% 90%, rgba(43,127,146,.22), transparent 60%),
+      linear-gradient(140deg,#0d4f5f 0%,#0a3f4d 45%,#072f3a 100%);
+    color:#fff;
+    overflow:hidden;
+  }
+  .cover::after{
+    content:"";
+    position:absolute;right:-6vw;top:50%;transform:translateY(-50%);
+    width:min(620px,55vw);height:min(620px,55vw);
+    border-radius:50%;
+    border:1px solid rgba(216,185,138,.35);
+    box-shadow:0 0 0 40px rgba(216,185,138,.06), inset 0 0 120px rgba(216,185,138,.10);
+    pointer-events:none;
+  }
+  .cover-org{
+    font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--gold-light);font-weight:600;
+    border-left:3px solid var(--gold);padding-left:14px;
+    max-width:520px;line-height:1.7;
+    margin-bottom:auto;
+  }
+  .cover-main{margin-top:auto}
+  .cover h1{
+    font-size:clamp(2rem,4.6vw,3.6rem);
+    line-height:1.12;margin:0 0 22px;font-weight:700;letter-spacing:-.01em;
+    max-width:16ch;
+  }
+  .cover .subtitle{
+    font-size:clamp(1rem,1.5vw,1.28rem);
+    color:#c9e0e6;max-width:44ch;font-weight:400;margin:0 0 34px;
+  }
+  .cover .author{
+    font-size:1rem;font-weight:600;color:#fff;
+    border-top:1px solid rgba(216,185,138,.35);
+    padding-top:20px;max-width:520px;
+  }
+  .cover .author span{display:block;font-weight:400;color:#a9c8d0;font-size:.9rem;margin-top:4px}
+  .cover .hint{
+    margin-top:26px;font-size:.82rem;color:#8fb3bc;letter-spacing:.02em;
+  }
+  .cover .hint b{color:var(--gold-light)}
+
+  /* ── Навигация ───────────────────────────── */
+  .topbar{
+    position:sticky;top:0;z-index:60;
+    background:rgba(255,255,255,.92);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+    display:flex;align-items:center;gap:16px;
+    padding:10px 22px;
+  }
+  .topbar .brand{
+    font-weight:700;color:var(--teal);font-size:.9rem;letter-spacing:.02em;
+    white-space:nowrap;
+  }
+  .topbar .brand small{display:block;font-weight:400;color:var(--muted);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase}
+  .topbar nav{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+  .topbar nav a{
+    font-size:.82rem;color:var(--teal);text-decoration:none;
+    padding:6px 12px;border-radius:999px;transition:.18s;
+    border:1px solid transparent;
+  }
+  .topbar nav a:hover{background:var(--callout);border-color:#cfe1e8}
+
+  /* ── Контент ─────────────────────────────── */
+  main{max-width:1060px;margin:0 auto;padding:0 22px 90px}
+  section{padding-top:64px;scroll-margin-top:70px}
+  .sec-head{display:flex;align-items:baseline;gap:16px;margin-bottom:26px}
+  .sec-num{
+    font-size:.78rem;font-weight:700;letter-spacing:.16em;
+    color:var(--gold);border:1px solid var(--gold-light);
+    border-radius:999px;padding:3px 12px;white-space:nowrap;
+  }
+  h2{
+    font-size:clamp(1.4rem,2.6vw,2rem);margin:0;color:var(--teal);
+    font-weight:700;letter-spacing:-.01em;line-height:1.2;
+  }
+  h3{color:var(--teal);font-size:1.02rem;margin:0 0 8px;font-weight:700}
+  p{margin:0 0 14px}
+  .lead{font-size:1.05rem;color:var(--muted);max-width:70ch}
+
+  /* ── Оглавление ──────────────────────────── */
+  .toc{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));
+    gap:12px;margin-top:8px;
+  }
+  .toc a{
+    display:flex;gap:12px;align-items:flex-start;
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:14px 16px;text-decoration:none;color:var(--text);
+    box-shadow:var(--shadow);transition:.18s;
+  }
+  .toc a:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);border-color:var(--gold-light)}
+  .toc .toc-num{
+    flex:0 0 30px;height:30px;border-radius:9px;background:var(--teal);color:#fff;
+    display:grid;place-items:center;font-size:.8rem;font-weight:700;
+  }
+  .toc .toc-label{font-size:.9rem;line-height:1.4}
+  .toc .toc-label small{display:block;color:var(--muted);font-size:.76rem;margin-top:2px}
+
+  /* ── Шаги интервью ───────────────────────── */
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .step{
+    background:var(--card);border:1px solid var(--line);border-left:4px solid var(--teal-light);
+    border-radius:10px;padding:16px 18px;box-shadow:var(--shadow);
+  }
+  .step b{display:block;color:var(--teal);font-size:.9rem;margin-bottom:6px}
+  .step span{font-size:.88rem;color:#3d5058}
+
+  /* ── Матрица профилей ─────────────────────── */
+  .matrix-wrap{overflow-x:auto;margin-top:22px}
+  .matrix{
+    display:grid;
+    grid-template-columns:150px repeat(3,minmax(160px,1fr));
+    gap:10px;min-width:640px;
+  }
+  .matrix .corner{font-size:.74rem;color:var(--muted);display:flex;align-items:flex-end;padding:0 0 6px}
+  .matrix .col-head{
+    text-align:center;font-size:.78rem;font-weight:700;color:var(--teal);
+    background:var(--callout);border-radius:9px;padding:9px 6px;
+  }
+  .matrix .row-head{
+    font-size:.78rem;font-weight:700;color:var(--teal);
+    display:flex;align-items:center;justify-content:flex-end;text-align:right;padding-right:6px;
+  }
+  .cell{
+    background:var(--card);border:1px solid var(--line);border-radius:10px;
+    padding:12px 14px;font-size:.84rem;line-height:1.4;
+    box-shadow:var(--shadow);transition:.18s;
+  }
+  .cell:hover{border-color:var(--gold-light);transform:translateY(-2px)}
+  .cell b{display:block;color:var(--gold);font-size:.78rem;letter-spacing:.04em;margin-bottom:4px}
+  .cell a{color:var(--teal);text-decoration:none}
+  .cell a:hover{text-decoration:underline}
+  .extra-profiles{
+    margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;
+  }
+  .extra-profiles .cell{background:#fdf9f2;border-color:#ecdcbe}
+
+  /* ── Карточка профиля ─────────────────────── */
+  .profile{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;
+    box-shadow:var(--shadow);overflow:hidden;margin-bottom:34px;
+    scroll-margin-top:80px;
+  }
+  .profile-head{
+    background:linear-gradient(100deg,var(--teal) 0%,var(--teal-light) 100%);
+    color:#fff;padding:22px 28px;position:relative;
+  }
+  .profile-head .pnum{
+    font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--gold-light);font-weight:700;display:block;margin-bottom:6px;
+  }
+  .profile-head h2{color:#fff;font-size:clamp(1.1rem,2vw,1.5rem);margin:0}
+  .profile-head .share{
+    position:absolute;right:24px;top:22px;
+    background:rgba(255,255,255,.14);border:1px solid rgba(216,185,138,.5);
+    color:#fff;border-radius:999px;font-size:.78rem;font-weight:700;
+    padding:4px 12px;
+  }
+  .profile-body{
+    display:grid;grid-template-columns:1.15fr 1fr;gap:0;
+  }
+  .profile-col{padding:26px 28px}
+  .profile-col + .profile-col{border-left:1px solid var(--line);background:#fbfdfd}
+  .block{margin-bottom:22px}
+  .block:last-child{margin-bottom:0}
+  .block h3{
+    font-size:.76rem;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--teal);margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line);
+  }
+  .block p{font-size:.92rem;margin:0;color:#33474f}
+  .quote{
+    background:var(--callout);border-radius:10px;padding:14px 16px;margin-bottom:14px;
+  }
+  .quote p{
+    font-style:italic;color:var(--teal);font-weight:600;font-size:.95rem;margin:0 0 6px;
+  }
+  .quote cite{font-style:normal;font-size:.78rem;color:var(--muted)}
+  ol.recs{margin:0;padding:0;list-style:none;counter-reset:r}
+  ol.recs li{
+    counter-increment:r;position:relative;padding-left:34px;margin-bottom:12px;
+    font-size:.9rem;color:#33474f;line-height:1.5;
+  }
+  ol.recs li:last-child{margin-bottom:0}
+  ol.recs li::before{
+    content:counter(r);position:absolute;left:0;top:1px;
+    width:24px;height:24px;border-radius:7px;background:var(--gold);
+    color:#fff;font-size:.78rem;font-weight:700;display:grid;place-items:center;
+  }
+  .keyline{
+    background:var(--callout);border-left:4px solid var(--teal-light);
+    padding:14px 18px;font-weight:600;color:var(--teal);font-size:.92rem;
+    margin:0 28px 26px;border-radius:0 10px 10px 0;
+  }
+
+  /* ── Сводная таблица ──────────────────────── */
+  .table-wrap{overflow-x:auto;border-radius:14px;box-shadow:var(--shadow);border:1px solid var(--line)}
+  table{width:100%;border-collapse:collapse;background:#fff;font-size:.88rem;min-width:720px}
+  thead th{
+    background:var(--teal);color:#fff;text-align:left;padding:14px 16px;
+    font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;font-weight:700;
+  }
+  tbody td{padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:top;color:#33474f}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:nth-child(even){background:#fafcfd}
+  tbody tr:hover{background:var(--callout)}
+  td:first-child{font-weight:600;color:var(--teal)}
+  td:nth-child(2){white-space:nowrap;color:var(--gold);font-weight:700}
+
+  /* ── Подвал ──────────────────────────────── */
+  footer{
+    background:var(--teal-dark);color:#c2dbe1;padding:40px 22px;text-align:center;
+    font-size:.82rem;line-height:1.8;
+  }
+  footer b{color:#fff}
+  footer .links{color:var(--gold-light);margin-top:8px;letter-spacing:.02em}
+
+  /* ── Кнопка «вверх» ───────────────────────── */
+  #toTop{
+    position:fixed;right:20px;bottom:20px;z-index:70;
+    width:44px;height:44px;border-radius:50%;border:1px solid var(--gold-light);
+    background:var(--teal);color:#fff;font-size:1.1rem;cursor:pointer;
+    box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;transition:.25s;
+  }
+  #toTop.show{opacity:1;pointer-events:auto}
+
+  /* ── Адаптив ─────────────────────────────── */
+  @media (max-width:820px){
+    .profile-body{grid-template-columns:1fr}
+    .profile-col + .profile-col{border-left:none;border-top:1px solid var(--line)}
+    .topbar nav{display:none}
+    .cover{padding:5vh 6vw}
+    .keyline{margin:0 20px 22px}
+    .profile-col{padding:20px}
+  }
+
+  /* ── Печать ──────────────────────────────── */
+  @media print{
+    .topbar,#toTop{display:none}
+    body{background:#fff;font-size:11pt}
+    .cover{min-height:auto;padding:40px;page-break-after:always}
+    .cover::after{display:none}
+    section{padding-top:24px;page-break-inside:avoid}
+    .profile{page-break-inside:avoid;box-shadow:none}
+    .profile-head{background:#0d4f5f !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    a{color:inherit;text-decoration:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════ ОБЛОЖКА ══════════════ -->
+<header class="cover">
+  <div class="cover-org">
+    Уполномоченный при Президенте Российской Федерации по правам ребёнка
+  </div>
+  <div class="cover-main">
+    <h1>Профили семей с детьми в системе профилактики социального сиротства</h1>
+    <p class="subtitle">Результаты качественного исследования и рекомендации для специалистов</p>
+    <div class="author">
+      Илларионова Элина Олеговна
+      <span>руководитель отдела исследований и аналитики</span>
+    </div>
+    <p class="hint">Пособие для специалистов служб профилактики · <b>11 профилей семей</b></p>
+  </div>
+</header>
+
+<!-- ══════════════ НАВИГАЦИЯ ══════════════ -->
+<div class="topbar">
+  <div class="brand">Профили семей с детьми<small>пособие для специалистов</small></div>
+  <nav>
+    <a href="#toc">Оглавление</a>
+    <a href="#method">Методология</a>
+    <a href="#matrix">Матрица профилей</a>
+    <a href="#profiles">Профили 1–11</a>
+    <a href="#summary">Сводная таблица</a>
+  </nav>
+</div>
+
+<main>
+
+<!-- ══════════════ ОГЛАВЛЕНИЕ ══════════════ -->
+<section id="toc">
+  <div class="sec-head">
+    <span class="sec-num">СОДЕРЖАНИЕ</span>
+    <h2>Что в этом пособии</h2>
+  </div>
+  <p class="lead">Исследование описывает 11 типичных жизненных ситуаций семей, оказавшихся в поле внимания служб профилактики. Для каждой — ресурсы семьи, зоны риска и конкретные шаги специалиста.</p>
+  <div class="toc">
+    <a href="#method"><span class="toc-num">0</span><span class="toc-label">Как проходили интервью<small>цель, участники, этапы беседы</small></span></a>
+    <a href="#matrix"><span class="toc-num">◇</span><span class="toc-label">Как выделили профили<small>карты эмпатии и матрица 3×3</small></span></a>
+    <a href="#p1"><span class="toc-num">1</span><span class="toc-label">Мать одна воспитывает ребёнка с инвалидностью<small>5%</small></span></a>
+    <a href="#p2"><span class="toc-num">2</span><span class="toc-label">Многодетная семья в ТЖС<small>6%</small></span></a>
+    <a href="#p3"><span class="toc-num">3</span><span class="toc-label">Ребёнок с особенностями развития<small>5%</small></span></a>
+    <a href="#p4"><span class="toc-num">4</span><span class="toc-label">Одинокая мать в ТЖС<small>25%</small></span></a>
+    <a href="#p5"><span class="toc-num">5</span><span class="toc-label">Бабушка-опекун<small>5%</small></span></a>
+    <a href="#p6"><span class="toc-num">6</span><span class="toc-label">Одинокий отец<small>7%</small></span></a>
+    <a href="#p7"><span class="toc-num">7</span><span class="toc-label">Мать с зависимостью<small>26%</small></span></a>
+    <a href="#p8"><span class="toc-num">8</span><span class="toc-label">Оба родителя с зависимостью<small>10%</small></span></a>
+    <a href="#p9"><span class="toc-num">9</span><span class="toc-label">Конфликт матери и подростка<small>3%</small></span></a>
+    <a href="#p10"><span class="toc-num">10</span><span class="toc-label">Замещающая семья<small>4%</small></span></a>
+    <a href="#p11"><span class="toc-num">11</span><span class="toc-label">Опека над младшими братьями и сёстрами<small>4%</small></span></a>
+    <a href="#summary"><span class="toc-num">✦</span><span class="toc-label">Выбор помощи с учётом ситуации<small>сводная таблица действий</small></span></a>
+  </div>
+</section>
+
+<!-- ══════════════ МЕТОДОЛОГИЯ ══════════════ -->
+<section id="method">
+  <div class="sec-head">
+    <span class="sec-num">РАЗДЕЛ 0</span>
+    <h2>Как проходили интервью с семьями</h2>
+  </div>
+
+  <p class="lead"><b>Цель исследования</b> — выяснить, с какими трудностями сталкиваются семьи, как они обращаются за помощью и что влияет на их доверие к специалистам.</p>
+
+  <div class="steps">
+    <div class="step">
+      <b>Участники и формат</b>
+      <span>Родители, опекуны и другие члены семей рассказывали о своём опыте в индивидуальных полуструктурированных интервью.</span>
+    </div>
+    <div class="step">
+      <b>Условия участия</b>
+      <span>По сценарию интервьюер запрашивал согласие, разъяснял условия конфиденциальности и право пропустить любой вопрос. На беседу отводили 30–50 минут.</span>
+    </div>
+    <div class="step">
+      <b>Начало беседы</b>
+      <span>Интервьюер просил рассказать о семье, занятиях и повседневных заботах. Затем уточнял, что участник слышал о службах профилактики.</span>
+    </div>
+    <div class="step">
+      <b>Личный опыт</b>
+      <span>Участник описывал конкретное обращение за помощью, действия сотрудников и свои переживания. Интервьюер уточнял, что изменилось для семьи.</span>
+    </div>
+    <div class="step">
+      <b>Завершение беседы</b>
+      <span>Участники описывали, какой помощи им не хватило, и давали советы другим родителям. При желании они обсуждали личные ценности.</span>
+    </div>
+  </div>
+
+  <p style="margin-top:22px;color:var(--muted);font-size:.92rem">
+    По расшифровкам интервью исследователи составили карты эмпатии и сопоставили опыт семей в разных жизненных ситуациях.
+  </p>
+</section>
+
+<!-- ══════════════ МАТРИЦА ПРОФИЛЕЙ ══════════════ -->
+<section id="matrix">
+  <div class="sec-head">
+    <span class="sec-num">РАЗДЕЛ 0.1</span>
+    <h2>Как исследователи выделили профили семей</h2>
+  </div>
+
+  <p class="lead">На картах эмпатии исследователи отразили, что участники слышали и видели, как действовали, что чувствовали, чего опасались, на что надеялись и какие ценности считали важными.</p>
+
+  <div class="matrix-wrap">
+    <div class="matrix">
+      <div class="corner">Детско-родительские отношения ↓ / включённость →</div>
+      <div class="col-head">Низкая включённость</div>
+      <div class="col-head">Средняя включённость</div>
+      <div class="col-head">Высокая включённость</div>
+
+      <div class="row-head">Более тесная связь</div>
+      <div class="cell"><b>№ 1 · 5%</b><a href="#p1">Мать ребёнка с инвалидностью</a></div>
+      <div class="cell"><b>№ 2 · 6%</b><a href="#p2">Многодетная семья в ТЖС</a></div>
+      <div class="cell"><b>№ 3 · 5%</b><a href="#p3">Семья ребёнка с особенностями развития</a></div>
+
+      <div class="row-head">Средняя связь</div>
+      <div class="cell"><b>№ 4 · 25%</b><a href="#p4">Мать в ТЖС</a></div>
+      <div class="cell"><b>№ 5 · 5%</b><a href="#p5">Бабушка-опекун</a></div>
+      <div class="cell"><b>№ 6 · 7%</b><a href="#p6">Одинокий отец</a></div>
+
+      <div class="row-head">Менее тесная связь</div>
+      <div class="cell"><b>№ 7 · 26%</b><a href="#p7">Мать с зависимостью</a></div>
+      <div class="cell"><b>№ 8 · 10%</b><a href="#p8">Оба родителя с зависимостью в СОП</a></div>
+      <div class="cell"><b>№ 9 · 3%</b><a href="#p9">Конфликт матери и подростка</a></div>
+    </div>
+  </div>
+
+  <p style="margin-top:20px;color:var(--muted);font-size:.9rem">
+    Связь с ребёнком оценивали по участию в воспитании и частоте встреч, социальную включённость семьи — по занятости, доходу, кругу общения и наличию зависимостей.
+  </p>
+
+  <div class="extra-profiles">
+    <div class="cell"><b>№ 10 · 4%</b><a href="#p10">Замещающая семья</a> — описана в картах эмпатии отдельно</div>
+    <div class="cell"><b>№ 11 · 4%</b><a href="#p11">Опека над младшими братьями и сёстрами</a> — описана в картах эмпатии отдельно</div>
+  </div>
+</section>
+
+<!-- ══════════════ ПРОФИЛИ ══════════════ -->
+<section id="profiles">
+  <div class="sec-head">
+    <span class="sec-num">РАЗДЕЛ 1</span>
+    <h2>Одиннадцать профилей семей</h2>
+  </div>
+
+  <!-- № 1 -->
+  <article class="profile" id="p1">
+    <div class="profile-head">
+      <span class="pnum">Профиль № 1</span>
+      <h2>Мать одна воспитывает ребёнка с инвалидностью</h2>
+      <span class="share">5%</span>
+    </div>
+    <div class="profile-body">
+      <div class="profile-col">
+        <div class="block">
+          <h3>Ситуация в семье</h3>
+          <p>Мать ухаживает за ребёнком и своей матерью. Из-за постоянного ухода и поездок к врачам она не может работать по обычному графику.</p>
+        </div>
+        <div class="block">
+          <h3>Ресурсы семьи</h3>
+          <p>Мать добилась помощи центра. Дважды в неделю сотрудник присматривает за ребёнком. Мать ищет подработку.</p>
+        </div>
+        <div class="block">
+          <h3>Зоны внимания</h3>
+          <p>Если сотрудник не сможет прийти или время визита изменится, матери будет трудно выйти на работу.</p>
+        </div>
+        <div class="quote">
+          <p>«Но если я буду молчать, никто не узнает о моей беде, значит, мне никто и не поможет»</p>
+          <cite>Мать ребёнка с инвалидностью</cite>
+        </div>
+      </div>
+      <div class="profile-col">
+        <div class="block">
+          <h3>Рекомендации специалистам</h3>
+          <ol class="recs">
+            <li>Уточнить, в какие часы матери нужна помощь и кто может заменить её дома.</li>
+            <li>Согласовать с центром постоянный график присмотра и порядок замены сотрудника.</li>
+            <li>Проверить, получает ли семья доступные выплаты и услуги по реабилитации ребёнка.</li>
+            <li>Подобрать со службой занятости варианты работы с учётом графика ухода.</li>
+            <li>Обсудить с матерью, хватает ли ей времени на отдых и нужна ли поддержка психолога.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+    <div class="keyline">Регулярная помощь в уходе за ребёнком позволит матери планировать работу и отдых.</div>
+  </article>
+
+  <!-- № 2 -->
+  <article class="profile" id="p2">
+    <div class="profile-head">
+      <span class="pnum">Профиль № 2</span>
+      <h2>Многодетная семья в трудной жизненной ситуации</h2>
+      <span class="share">6%</span>
+    </div>
+    <div class="profile-body">
+      <div class="profile-col">
+        <div class="block">
+          <h3>Ситуация в семье</h3>
+          <p>Семья живёт в тесном помещении. После жалобы на условия жизни детей родители опасаются разлучения с ними.</p>
+        </div>
+        <div class="block">
+          <h3>Ресурсы семьи</h3>
+          <p>Оба родителя участвуют в воспитании детей. Отец работает. Семья уже обращалась за вещами и школьными принадлежностями.</p>
+        </div>
+        <div class="block">
+          <h3>Зоны внимания</h3>
+          <p>Родители считают отношение специалистов предвзятым. Конфликт с родственниками мешает получать от них помощь.</p>
+        </div>
+        <div class="quote">
+          <p>«Как воспитать, как поднять наших детей, вот что волнует»</p>
+          <cite>Мать о будущем детей</cite>
+        </div>
+      </div>
+      <div class="profile-col">
+        <div class="block">
+          <h3>Рекомендации специалистам</h3>
+          <ol class="recs">
+            <li>Объяснить родителям причину визита, его цель и порядок обсуждения результатов.</li>
+            <li>Выслушать родителей и детей. Проверить, какие сведения из жалобы подтверждаются.</li>
+            <li>Вместе с семьёй составить перечень необходимых вещей для каждого ребёнка.</li>
+            <li>Помочь семье обратиться за адресной помощью и выяснить, как улучшить жилищные условия.</li>
+            <li>При согласии сторон пригласить посредника для разрешения конфликта с родственниками.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+    <div class="keyline">Важно согласовать с родителями, какая помощь нужна детям в первую очередь и когда семья её получит.</div>
+  </article>
+
+  <!-- № 3 -->
+  <article class="profile" id="p3">
+    <div class="profile-head">
+      <span class="pnum">Профиль № 3</span>
+      <h2>Ребёнок с особенностями ментального развития</h2>
+      <span class="share">5%</span>
+    </div>
+    <div class="profile-body">
+      <div class="profile-col">
+        <div class="block">
+          <h3>Ситуация в семье</h3>
+          <p>Первые восемь лет родители ухаживали за ребёнком дома. Затем выбрали интернат, где доступны круглосуточный уход и реабилитация.</p>
+        </div>
+        <div class="block">
+          <h3>Ресурсы семьи</h3>
+          <p>Родители регулярно навещают ребёнка, интересуются его развитием и отмечают улучшения. Родственники ранее помогали семье.</p>
+        </div>
+        <div class="block">
+          <h3>Зоны внимания</h3>
+          <p>Родители не знают, как обеспечить дома тот объём ухода и занятий, который ребёнок получает в учреждении.</p>
+        </div>
+        <div class="quote">
+          <p>«Я хочу быть с ребенком»</p>
+          <cite>Мать о решении уйти в отпуск по уходу за ребёнком</cite>
+        </div>
+      </div>
+      <div class="profile-col">
+        <div class="block">
+          <h3>Рекомендации специалистам</h3>
+          <ol class="recs">
+            <li>Вместе с родителями и специалистами учреждения описать обычный день ребёнка.</li>
+            <li>Уточнить, какие процедуры и занятия можно организовать рядом с домом.</li>
+            <li>Подобрать услуги дневного пребывания, помощи на дому и временного присмотра.</li>
+            <li>Согласовать участие родителей в занятиях и уходе за ребёнком в учреждении.</li>
+            <li>Обсудить, при каких условиях ребёнок сможет чаще бывать дома без перерывов в реабилитации.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+    <div class="keyline">Ребёнку важно проводить больше времени с семьёй и при этом получать необходимый уход и реабилитацию.</div>
+  </article>
+
+  <!-- № 4 -->
+  <article class="profile" id="p4">
+    <div class="profile-head">
+      <span class="pnum">Профиль № 4</span>
+      <h2>Одинокая мать в ТЖС</h2>
+      <span class="share">25%</span>
+    </div>
+    <div class="profile-body">
+      <div class="profile-col">
+        <div class="block">
+          <h3>Ситуация в семье</h3>
+          <p>Мать поздно возвращалась с работы. Старшая дочь забирала младшую из детского сада. После ухода младшей из дома обе девочки попали в центр реабилитации.</p>
+        </div>
+        <div class="block">
+          <h3>Ресурсы семьи</h3>
+          <p>Мать работает, регулярно навещает дочерей и пытается отремонтировать квартиру. У семьи есть своё жильё.</p>
+        </div>
+        <div class="block">
+          <h3>Зоны внимания</h3>
+          <p>Долг за коммунальные услуги мешает ремонту. По вечерам за детьми некому присматривать. Мать употребляет алкоголь.</p>
+        </div>
+        <div class="quote">
+          <p>«Близких, кроме детей, тоже нет»</p>
+          <cite>Мать о поддержке близких</cite>
+        </div>
+      </div>
+      <div class="profile-col">
+        <div class="block">
+          <h3>Рекомендации специалистам</h3>
+          <ol class="recs">
+            <li>Уточнить, кто из взрослых сможет забирать детей и оставаться с ними до прихода матери.</li>
+            <li>Обсудить с работодателем возможность изменить график с согласия матери.</li>
+            <li>Организовать консультацию юриста по долгу за жильё и взысканию алиментов.</li>
+            <li>Помочь устранить бытовые риски. Обсудить с матерью помощь в связи с употреблением алкоголя.</li>
+            <li>Согласовать условия возвращения девочек домой и срок повторной оценки ситуации.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+    <div class="keyline">До возвращения детей домой важно обеспечить безопасные условия в квартире и присмотр взрослого по вечерам.</div>
+  </article>
+
+  <!-- № 5 -->
+  <article class="profile" id="p5">
+    <div class="profile-head">
+      <span class="pnum">Профиль № 5</span>
+      <h2>Бабушка воспитывает внучек под временной опекой</h2>
+      <span class="share">5%</span>
+    </div>
+    <div class="profile-body">
+      <div class="profile-col">
+        <div class="block">
+          <h3>Ситуация в семье</h3>
+          <p>После ухода матери бабушка приняла внучек в семью. Сотрудники центра помогли ей оформить временную опеку. Девочки снова живут с ней.</p>
+        </div>
+        <div class="block">
+          <h3>Ресурсы семьи</h3>
+          <p>Бабушка работает, заботится о внучках и обращается за помощью к специалистам, с которыми уже знакома.</p>
+        </div>
+        <div class="block">
+          <h3>Зоны внимания</h3>
+          <p>Семья снимает одну комнату. Муж бабушки нуждается в уходе. Бабушка не знает, как решить жилищный вопрос и оформить опеку в дальнейшем.</p>
+        </div>
+        <div class="quote">
+          <p>«Я ездила к юристам консультироваться, они мне помогли»</p>
+          <cite>Бабушка-опекун</cite>
+        </div>
+      </div>
+      <div class="profile-col">
+        <div class="block">
+          <h3>Рекомендации специалистам</h3>
+          <ol class="recs">
+            <li>Уточнить срок временной опеки и вместе с бабушкой проверить, какие документы нужно собрать.</li>
+            <li>Назначить специалиста, который поможет семье на каждом этапе оформления опеки.</li>
+            <li>Проверить, какие выплаты доступны семье, и помочь подать заявления.</li>
+            <li>Рассмотреть варианты аренды более просторного жилья с учётом доходов семьи.</li>
+            <li>Обсудить, кто сможет помогать бабушке с внучками и уходом за супругом.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+    <div class="keyline">Чтобы девочки могли остаться с бабушкой, важно вовремя оформить опеку и организовать помощь семье.</div>
+  </article>
+
+  <!-- № 6 -->
+  <article class="profile" id="p6">
+    <div class="profile-head">
+      <span class="pnum">Профиль № 6</span>
+      <h2>Отец воспитывает ребёнка после смерти супруги</h2>
+      <span class="share">7%</span>
+    </div>
+    <div class="profile-body">
+      <div class="profile-col">
+        <div class="block">
+          <h3>Ситуация в семье</h3>
+          <p>После смерти супруги и других близких отец стал злоупотреблять алкоголем. Ребёнок временно живёт в социально-реабилитационном центре.</p>
+        </div>
+        <div class="block">
+          <h3>Ресурсы семьи</h3>
+          <p>Отец проходит реабилитацию, работает и навещает ребёнка. У семьи есть жильё, ребёнок посещал детский сад.</p>
+        </div>
+        <div class="block">
+          <h3>Зоны внимания</h3>
+          <p>После утраты близких у отца почти не осталось людей, к которым можно обратиться за помощью. С родственницей сложились напряжённые отношения.</p>
+        </div>
+        <div class="quote">
+          <p>«Зато я когда приезжал, они всегда радостные, всегда спрашивали, папа, когда заберешь?»</p>
+          <cite>Отец о встречах с детьми</cite>
+        </div>
+      </div>
+      <div class="profile-col">
+        <div class="block">
+          <h3>Рекомендации специалистам</h3>
+          <ol class="recs">
+            <li>Обсудить с отцом, как он переживает утрату и готов ли встретиться с психологом.</li>
+            <li>Уточнить, какая поддержка будет доступна отцу после завершения реабилитации.</li>
+            <li>Согласовать график встреч с ребёнком и выяснить, как ребёнок переносит разлуку.</li>
+            <li>Определить, кто сможет забрать ребёнка из детского сада, если отец задержится на работе.</li>
+            <li>Договориться о первой встрече с семьёй после возвращения ребёнка и способе срочной связи.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+    <div class="keyline">До возвращения ребёнка важно определить, кто сможет поддержать отца в повседневных делах и при повторном кризисе.</div>
+  </article>
+
+  <!-- № 7 -->
+  <article class="profile" id="p7">
+    <div class="profile-head">
+      <span class="pnum">Профиль № 7</span>
+      <h2>Мать с зависимостью стремится вернуть ребёнка</h2>
+      <span class="share">26%</span>
+    </div>
+    <div class="profile-body">
+      <div class="profile-col">
+        <div class="block">
+          <h3>Ситуация в семье</h3>
+          <p>Ребёнок временно живёт в учреждении. По словам матери, после лечения она изменила образ жизни, нашла работу и регулярно навещает ребёнка.</p>
+        </div>
+        <div class="block">
+          <h3>Ресурсы семьи</h3>
+          <p>Мать обращается за поддержкой и сохраняет контакт с ребёнком. Она готова обсуждать дальнейшие действия.</p>
+        </div>
+        <div class="block">
+          <h3>Зоны внимания</h3>
+          <p>Матери непонятно, как специалисты оценивают её усилия и что ещё препятствует возвращению ребёнка. Она опасается утратить связь с ним.</p>
+        </div>
+        <div class="quote">
+          <p>«Вроде всё, и работа, и здоровый образ жизни, всё есть, но это что-то не больно-то помогает»</p>
+          <cite>Мать об ожидании решения суда</cite>
+        </div>
+      </div>
+      <div class="profile-col">
+        <div class="block">
+          <h3>Рекомендации специалистам</h3>
+          <ol class="recs">
+            <li>Вместе с матерью перечислить, что уже изменилось и какие трудности сохраняются.</li>
+            <li>Назвать ответственного специалиста и назначить дату следующего обсуждения.</li>
+            <li>Согласовать доступную поддержку после лечения и порядок обращения за помощью при риске срыва.</li>
+            <li>Уточнить, где будет жить ребёнок и кто сможет присматривать за ним в рабочие часы матери.</li>
+            <li>Обсудить с ребёнком и матерью удобный и безопасный порядок встреч.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+    <div class="keyline">Мать должна понимать, какие условия важны для безопасности ребёнка, как их оценят и когда обсудят результат.</div>
+  </article>
+
+  <!-- № 8 -->
+  <article class="profile" id="p8">
+    <div class="profile-head">
+      <span class="pnum">Профиль № 8</span>
+      <h2>Зависимость обоих родителей и повторные кризисы</h2>
+      <span class="share">10%</span>
+    </div>
+    <div class="profile-body">
+      <div class="profile-col">
+        <div class="block">
+          <h3>Ситуация в семье</h3>
+          <p>После лечения родителей дети возвращались домой. Когда родители вновь начинали употреблять алкоголь, дети снова попадали в учреждение.</p>
+        </div>
+        <div class="block">
+          <h3>Ресурсы семьи</h3>
+          <p>Родители сообщают о попытках изменить ситуацию. Родственники помогали с ремонтом и покупкой мебели. Дети хотят вернуться домой.</p>
+        </div>
+        <div class="block">
+          <h3>Зоны внимания</h3>
+          <p>После возвращения детей прежние трудности возникали вновь. Важно выяснить, кто фактически заботится о детях каждый день.</p>
+        </div>
+        <div class="quote">
+          <p>Родители связывают повторную разлуку с детьми с тем, что вновь начали употреблять алкоголь.</p>
+          <cite>По материалам карты эмпатии № 8</cite>
+        </div>
+      </div>
+      <div class="profile-col">
+        <div class="block">
+          <h3>Рекомендации специалистам</h3>
+          <ol class="recs">
+            <li>Поговорить с каждым родителем отдельно о причинах повторных кризисов и готовности принять помощь.</li>
+            <li>Обсудить с детьми, к кому они обращаются, когда дома становится небезопасно.</li>
+            <li>Согласовать с родителями дальнейшее сопровождение после лечения.</li>
+            <li>Определить взрослого, который сможет позаботиться о детях в случае нового кризиса.</li>
+            <li>Проверять, кто обеспечивает питание, присмотр и посещение школы после возвращения детей.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+    <div class="keyline">Приоритетом остаётся безопасность детей, в том числе на случай возобновления употребления алкоголя родителями.</div>
+  </article>
+
+  <!-- № 9 -->
+  <article class="profile" id="p9">
+    <div class="profile-head">
+      <span class="pnum">Профиль № 9</span>
+      <h2>Конфликт матери и подростка после развода родителей</h2>
+      <span class="share">3%</span>
+    </div>
+    <div class="profile-body">
+      <div class="profile-col">
+        <div class="block">
+          <h3>Ситуация в семье</h3>
+          <p>В материально обеспеченной семье участились конфликты. Подросток несколько раз уходил из дома. Мать использовала пребывание в центре как меру воспитания.</p>
+        </div>
+        <div class="block">
+          <h3>Ресурсы семьи</h3>
+          <p>Мать обращалась к психологу и специалистам центра. По её словам, она стала меньше работать и ищет способы сблизиться с ребёнком.</p>
+        </div>
+        <div class="block">
+          <h3>Зоны внимания</h3>
+          <p>Мать стремится контролировать поведение подростка. Причины уходов и отношение самого ребёнка к происходящему требуют отдельного обсуждения.</p>
+        </div>
+        <div class="quote">
+          <p>«И я на вещи стала смотреть совершенно по-другому»</p>
+          <cite>Мать о работе с психологом</cite>
+        </div>
+      </div>
+      <div class="profile-col">
+        <div class="block">
+          <h3>Рекомендации специалистам</h3>
+          <ol class="recs">
+            <li>Поговорить с матерью и подростком по отдельности о том, что предшествовало уходам из дома.</li>
+            <li>Уточнить, где подросток чувствует себя в безопасности и к кому может обратиться.</li>
+            <li>Предложить семейную консультацию и обсудить границы самостоятельности подростка.</li>
+            <li>Договориться о правилах связи и порядке действий при обострении конфликта.</li>
+            <li>Исключить помещение в центр в качестве наказания. Обсудить другие способы разрешения споров.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+    <div class="keyline">Важно, чтобы подросток мог сообщить о трудностях и получить помощь до того, как решит уйти из дома.</div>
+  </article>
+
+  <!-- № 10 -->
+  <article class="profile" id="p10">
+    <div class="profile-head">
+      <span class="pnum">Профиль № 10</span>
+      <h2>Замещающая семья с опытом воспитания приёмных детей</h2>
+      <span class="share">4%</span>
+    </div>
+    <div class="profile-body">
+      <div class="profile-col">
+        <div class="block">
+          <h3>Ситуация в семье</h3>
+          <p>Семья принимает детей разного возраста. Старшие дети помогают младшим привыкнуть к дому. Родители общаются и с теми, кто уже живёт самостоятельно.</p>
+        </div>
+        <div class="block">
+          <h3>Ресурсы семьи</h3>
+          <p>Супруги поддерживают друг друга. Приёмная мать участвует в семинарах, общается с другими семьями и обращается за советом к психологу.</p>
+        </div>
+        <div class="block">
+          <h3>Зоны внимания</h3>
+          <p>При появлении нового ребёнка важно учитывать пережитую им утрату, отношения с другими детьми и нагрузку на каждого взрослого.</p>
+        </div>
+        <div class="quote">
+          <p>«Они могут в любой момент мне позвонить, спросить совета»</p>
+          <cite>Приёмная мать о взрослых детях</cite>
+        </div>
+      </div>
+      <div class="profile-col">
+        <div class="block">
+          <h3>Рекомендации специалистам</h3>
+          <ol class="recs">
+            <li>Уточнить у родителей и детей, как изменился семейный распорядок после приёма ребёнка.</li>
+            <li>Договориться, к какому психологу смогут обратиться ребёнок и родители в период адаптации.</li>
+            <li>Обсудить, как распределить обязанности и сохранить личное время для каждого ребёнка.</li>
+            <li>Предложить родителям участие в группе взаимопомощи и консультации по сложным ситуациям.</li>
+            <li>При желании семьи обсудить наставничество для начинающих приёмных родителей.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+    <div class="keyline">Важно помочь ребёнку освоиться в семье и вовремя заметить, когда родителям нужна дополнительная поддержка.</div>
+  </article>
+
+  <!-- № 11 -->
+  <article class="profile" id="p11">
+    <div class="profile-head">
+      <span class="pnum">Профиль № 11</span>
+      <h2>Опека над младшими братьями и сёстрами</h2>
+      <span class="share">4%</span>
+    </div>
+    <div class="profile-body">
+      <div class="profile-col">
+        <div class="block">
+          <h3>Ситуация в семье</h3>
+          <p>В одном случае старший брат уже оформил временную опеку. В другом старшая сестра навещает братьев в учреждении и готовится принять их в семью.</p>
+        </div>
+        <div class="block">
+          <h3>Ресурсы семьи</h3>
+          <p>Старшие братья и сёстры поддерживают связь с младшими, участвуют в их жизни и готовы взять на себя заботу о них.</p>
+        </div>
+        <div class="block">
+          <h3>Зоны внимания</h3>
+          <p>Молодым опекунам трудно совмещать учёбу, заработок и уход за детьми. Часть семей сталкивается с нехваткой жилья и сложностями при оформлении документов.</p>
+        </div>
+        <div class="quote">
+          <p>«Все-таки я не являюсь родителем, я ему брат, и все-таки у нас отношения более братские»</p>
+          <cite>Старший брат об опеке</cite>
+        </div>
+      </div>
+      <div class="profile-col">
+        <div class="block">
+          <h3>Рекомендации специалистам</h3>
+          <ol class="recs">
+            <li>Выяснить мнение каждого ребёнка о совместном проживании и о встречах до переезда.</li>
+            <li>Назначить специалиста для помощи с документами, оформлением опеки и устройством ребёнка в школу.</li>
+            <li>Обсудить, как совместить учёбу и работу старших с ежедневной заботой о младших.</li>
+            <li>Помочь семье подобрать жильё и выяснить, какие меры поддержки ей доступны.</li>
+            <li>После переезда обсудить с детьми и опекуном, как изменились их отношения и обязанности.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+    <div class="keyline">Пока семья решает вопросы опеки и жилья, важно сохранить регулярное общение братьев и сестёр.</div>
+  </article>
+</section>
+
+<!-- ══════════════ СВОДНАЯ ТАБЛИЦА ══════════════ -->
+<section id="summary">
+  <div class="sec-head">
+    <span class="sec-num">РАЗДЕЛ 2</span>
+    <h2>Выбор помощи с учётом ситуации в семье</h2>
+  </div>
+
+  <p class="lead">Если основная трудность семьи понятна, начните с первоочередных действий, указанных в таблице.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Основная трудность</th>
+          <th>Профили</th>
+          <th>Первоочередные действия специалиста</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Постоянный уход за ребёнком</td>
+          <td>№ 1, 3</td>
+          <td>Согласовать график помощи на дому и подобрать услуги дневного пребывания и реабилитации.</td>
+        </tr>
+        <tr>
+          <td>Долги и жилищные трудности</td>
+          <td>№ 2, 4</td>
+          <td>Определить срочные потребности детей и помочь семье получить адресную и юридическую помощь.</td>
+        </tr>
+        <tr>
+          <td>Утрата близких</td>
+          <td>№ 6</td>
+          <td>Предложить психологическую помощь и найти взрослого, готового помогать с уходом за ребёнком.</td>
+        </tr>
+        <tr>
+          <td>Зависимость родителей</td>
+          <td>№ 7, 8</td>
+          <td>Согласовать поддержку после лечения и план защиты детей на случай повторного кризиса.</td>
+        </tr>
+        <tr>
+          <td>Конфликт с подростком</td>
+          <td>№ 9</td>
+          <td>Выяснить причины уходов из дома и согласовать с подростком и родителем действия при конфликте.</td>
+        </tr>
+        <tr>
+          <td>Оформление родственной опеки</td>
+          <td>№ 5, 11</td>
+          <td>Помочь собрать документы и сохранить общение детей с близкими до переезда в семью.</td>
+        </tr>
+        <tr>
+          <td>Адаптация в приёмной семье</td>
+          <td>№ 10</td>
+          <td>Обсудить с детьми и родителями изменения в семье и распределить обязанности с учётом нагрузки.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p style="margin-top:22px;background:var(--callout);border-left:4px solid var(--teal-light);padding:16px 20px;border-radius:0 10px 10px 0;color:var(--teal);font-weight:600;font-size:.95rem">
+    При выборе помощи важно учесть мнение ребёнка, оценить его безопасность и согласовать с семьёй, кто и в какие сроки выполнит каждый шаг.
+  </p>
+</section>
+
+</main>
+
+<footer>
+  <b>Профили семей с детьми в системе профилактики социального сиротства</b><br>
+  Результаты качественного исследования и рекомендации для специалистов<br>
+  Илларионова Элина Олеговна, руководитель отдела исследований и аналитики
+  <div class="links">deti.gov.ru · <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="f49b9686b49091809dda939b82da8681">[email&#160;protected]</a></div>
+</footer>
+
+<button id="toTop" aria-label="Наверх">↑</button>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+  const btn = document.getElementById('toTop');
+  window.addEventListener('scroll', () => {
+    btn.classList.toggle('show', window.scrollY > 600);
+  });
+  btn.addEventListener('click', () => window.scrollTo({top:0, behavior:'smooth'}));
+</script>
+
+</body>
+</html>
