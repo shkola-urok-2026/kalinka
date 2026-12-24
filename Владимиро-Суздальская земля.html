@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Владимиро-Суздальская земля — 3D-урок истории, 6 класс</title>
+<style>
+:root{--night:#141f38;--sky2:#2a3f66;--gold:#d9a441;--gold2:#f2d488;--parch:#f3e8cc;--ink:#2b2417;--stone:#b7ab8d;--wine:#7d2e2e;--grass:#3a5a34}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"PT Sans",Arial,sans-serif;background:linear-gradient(180deg,var(--night),#1c2c4e 60%,#24355c);color:#e9e2cf;overflow-x:hidden}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+h2{font-size:30px;color:var(--gold2);margin-bottom:12px;letter-spacing:.5px}
+h3{font-size:20px;color:#f0e4c4;margin:14px 0 6px}
+p,li{font-size:17px;line-height:1.55}
+p+p{margin-top:8px}
+b,strong{color:#fff}
+em.date{color:var(--gold2);font-style:normal;font-weight:700}
+
+/* ---------- Шапка-табличка ---------- */
+header{padding:46px 0 10px;text-align:center}
+.tablet{display:inline-block;background:linear-gradient(160deg,#6e6252,#4c4237);border:3px solid #8f7f63;border-radius:14px;
+ box-shadow:0 22px 40px rgba(0,0,0,.55), inset 0 2px 0 rgba(255,255,255,.14);padding:26px 38px;transform:perspective(700px) rotateX(6deg)}
+.tablet h1{font-size:34px;color:var(--gold2);text-shadow:0 2px 0 #00000066}
+.tablet .sub{margin-top:6px;font-size:16px;color:#e7dcc0;letter-spacing:.6px}
+.orn{color:var(--gold);font-size:20px;margin-top:10px}
+
+nav{position:sticky;top:0;z-index:50;background:#141f38ee;border-bottom:2px solid #8f7f63;backdrop-filter:blur(4px)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding:8px 16px}
+nav a{color:#e7dcc0;text-decoration:none;font-size:14px;padding:6px 10px;border-radius:8px;white-space:nowrap;transition:.2s}
+nav a:hover,nav a:focus-visible{background:#2a3f66;color:var(--gold2)}
+
+/* ---------- 3D-сцена ---------- */
+.hero{position:relative;margin-top:26px;border:3px solid #8f7f63;border-radius:16px;overflow:hidden;
+ box-shadow:0 30px 60px rgba(0,0,0,.5);background:linear-gradient(180deg,#101a30,#23365c 55%,#31456f)}
+.cloud{position:absolute;border-radius:50%;background:radial-gradient(closest-side,#ffffff2e,#ffffff00);filter:blur(2px);animation:drift linear infinite}
+@keyframes drift{from{transform:translateX(-30%)}to{transform:translateX(130%)}}
+.skyline{position:absolute;left:0;right:0;bottom:0;height:120px;background:
+ radial-gradient(140px 70px at 15% 100%, #1a2742 60%, transparent 61%),
+ radial-gradient(180px 90px at 55% 100%, #1a2742 60%, transparent 61%),
+ radial-gradient(120px 60px at 85% 100%, #1a2742 60%, transparent 61%);opacity:.7;pointer-events:none}
+.stage{position:relative;height:440px;perspective:1100px;perspective-origin:50% 42%;cursor:grab;touch-action:pan-y;overflow:hidden}
+.stage:active{cursor:grabbing}
+.world{position:absolute;left:50%;top:60%;width:0;height:0;transform-style:preserve-3d;
+ transform:scale(var(--zoom,1)) rotateX(var(--rx,14deg)) rotateY(var(--ry,-24deg));transition:transform .12s linear}
+.world.dragging{transition:none}
+.f{position:absolute;left:0;top:0;transform-style:preserve-3d;backface-visibility:hidden}
+.box{position:absolute;left:0;top:0;transform-style:preserve-3d}
+.ground{background:linear-gradient(#41603a,#33502e);box-shadow:inset 0 0 200px #00000055}
+.dome{position:absolute;left:0;top:0;transform-style:preserve-3d}
+.cross{position:absolute;left:-2px;top:0;width:4px;height:26px;background:var(--gold);border-radius:2px}
+.win{background-image:radial-gradient(4px 7px at 20% 30%,#5a3f1e 98%,transparent),radial-gradient(4px 7px at 55% 30%,#5a3f1e 98%,transparent),radial-gradient(4px 7px at 85% 30%,#5a3f1e 98%,transparent),radial-gradient(4px 7px at 20% 68%,#5a3f1e 98%,transparent),radial-gradient(4px 7px at 55% 68%,#5a3f1e 98%,transparent)}
+.carve{background-image:repeating-linear-gradient(45deg,transparent 0 8px,#a98f5c22 8px 10px),repeating-linear-gradient(-45deg,transparent 0 8px,#a98f5c22 8px 10px)}
+.hint{position:absolute;left:14px;bottom:12px;font-size:13px;color:#cfd8ea;background:#141f38cc;padding:6px 10px;border-radius:8px;border:1px solid #8f7f63}
+.hero-tools{position:absolute;right:12px;top:12px;display:flex;gap:8px}
+.btn{font:inherit;font-size:14px;background:linear-gradient(#8f7f63,#6e6252);color:#fff;border:1px solid #c9b88f;border-radius:10px;padding:8px 14px;cursor:pointer;transition:.2s;box-shadow:0 4px 10px #0006}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.12)}
+.btn.gold{background:linear-gradient(#d9a441,#a87a22);color:#241a05;font-weight:700}
+
+/* ---------- Залы ---------- */
+section.hall{padding:44px 0;border-bottom:1px solid #ffffff18}
+.plaque{display:inline-block;background:linear-gradient(#5a5044,#3e382e);border:2px solid #93815f;color:var(--gold2);
+ font-weight:700;font-size:19px;padding:8px 20px;border-radius:10px;transform:perspective(500px) rotateX(5deg);box-shadow:0 10px 18px #0006;margin-bottom:16px}
+.card3d{background:linear-gradient(160deg,#263a63,#1d2c4d);border:2px solid #8f7f63;border-radius:14px;padding:20px 22px;
+ box-shadow:0 18px 34px rgba(0,0,0,.45);transition:transform .18s ease;transform-style:preserve-3d;will-change:transform}
+.grid2{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:start}
+.facts{list-style:none;margin-top:10px}
+.facts li{padding:9px 0 9px 34px;position:relative;border-bottom:1px dashed #ffffff22}
+.facts li:before{content:"❧";position:absolute;left:4px;color:var(--gold);font-size:17px}
+.mini-scene{position:relative;height:230px;border-radius:12px;overflow:hidden;border:2px solid #8f7f63;background:linear-gradient(#101a30,#2c4166)}
+
+/* карта */
+.map-box{position:relative}
+#cityCard{position:absolute;left:16px;bottom:16px;max-width:320px;background:#f3e8cc;color:#2b2417;border-radius:12px;padding:14px 16px;
+ border:2px solid #a5895b;box-shadow:0 14px 26px #0007;opacity:0;transform:translateY(24px) perspective(500px) rotateX(-8deg);transition:.35s;pointer-events:none}
+#cityCard.show{opacity:1;transform:translateY(0) perspective(500px) rotateX(0)}
+#cityCard h4{color:#7d2e2e;margin-bottom:4px;font-size:17px}
+#cityCard p{font-size:14px;line-height:1.45}
+svg .dot{fill:#d9a441;stroke:#5a3f1e;stroke-width:2;cursor:pointer;transition:.2s}
+svg .city:hover .dot{fill:#f2d488;r:20}
+svg .city{cursor:pointer}
+svg text{font-family:"PT Sans",Arial;font-size:14px;fill:#3a2c12;font-weight:700;paint-order:stroke;stroke:#e9dcb9;stroke-width:3px}
+svg .riv{fill:#2c4f6b;font-style:italic;font-weight:400;stroke:none}
+svg{max-width:100%;height:auto;display:block}
+
+/* квиз */
+.q{margin-bottom:18px}
+.q h4{font-size:18px;color:#f0e4c4;margin-bottom:8px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;font:inherit;font-size:16px;color:#e9e2cf;background:#20304f;border:1.5px solid #6e6252;border-radius:10px;padding:10px 14px;cursor:pointer;transition:.2s}
+.opt:hover{border-color:var(--gold);transform:translateX(4px)}
+.opt.ok{background:#2e5d33;border-color:#7fc47f}
+.opt.no{background:#5d2e2e;border-color:#c47f7f}
+#quizResult{margin-top:14px;font-size:19px;font-weight:700;color:var(--gold2)}
+.spark{display:inline-block;animation:pop .6s ease}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.4)}100%{transform:scale(1)}}
+.progress{height:8px;border-radius:6px;background:#1a2742;border:1px solid #6e6252;overflow:hidden;margin-bottom:18px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#d9a441,#f2d488);width:0;transition:.4s}
+
+footer{padding:26px 0 40px;text-align:center;color:#b8b09a;font-size:14px}
+footer .big{color:var(--gold2);font-size:16px;font-weight:700}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.reveal.on{opacity:1;transform:none}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}.stage{height:340px}.tablet h1{font-size:24px}.tablet{padding:18px 20px}}
+@media (prefers-reduced-motion:reduce){.cloud{animation:none}.reveal{opacity:1;transform:none;transition:none}}
+@media print{nav,.hero-tools,.hint,.cloud{display:none}body{background:#fff;color:#222}.card3d,.tablet{box-shadow:none}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="tablet">
+    <h1>Владимиро-Суздальская земля</h1>
+    <div class="sub">История России • 6 класс • интерактивный 3D-урок</div>
+    <div class="orn">⚜ ❧ ⚜</div>
+  </div>
+</header>
+
+<nav><div class="wrap">
+  <a href="#hall1">Возникновение</a><a href="#hall2">Юрий Долгорукий</a><a href="#hall3">Андрей Боголюбский</a>
+  <a href="#hall4">Всеволод</a><a href="#hall5">Культура</a><a href="#hall6">Проверь себя</a>
+</div></nav>
+
+<div class="wrap">
+  <div class="hero" id="sceneHero">
+    <div class="cloud" style="width:220px;height:60px;top:12%;animation-duration:46s"></div>
+    <div class="cloud" style="width:300px;height:80px;top:4%;animation-duration:64s;animation-delay:-20s"></div>
+    <div class="cloud" style="width:180px;height:50px;top:26%;animation-duration:52s;animation-delay:-40s"></div>
+    <div class="skyline"></div>
+    <div class="stage" id="stage"><div class="world" id="world"><div class="f ground" style="width:1400px;height:1400px;transform:rotateX(90deg)"></div>
+<div class="f" style="width:1400px;height:120px;transform:translate3d(-700px,-62px,-160px);background:linear-gradient(90deg,#2c4f6b,#4a7ba6 50%,#2c4f6b)"></div>
+<div class="box " style="width:240px;height:150px;transform:translate3d(-260px,-75.0px,0px)">
+      <div class="f" style="width:240px;height:150px;transform:translateZ(100.0px);background:linear-gradient(#f6efe0,#d9cdb4);"></div>
+      <div class="f" style="width:240px;height:150px;transform:rotateY(180deg) translateZ(100.0px);background:linear-gradient(#f6efe0,#d9cdb4)"></div>
+      <div class="f" style="width:200px;height:150px;transform:rotateY(90deg) translateZ(120.0px);background:#c4b79b"></div>
+      <div class="f" style="width:200px;height:150px;transform:rotateY(-90deg) translateZ(120.0px);background:#c4b79b"></div>
+      <div class="f" style="width:240px;height:200px;transform:rotateX(90deg) translateZ(75.0px);background:#efe6d2"></div></div>
+<div class="box" style="width:260px;height:60px;transform:translate3d(-260px,-180.0px,0px)"><div class="f" style="width:260px;height:60px;transform:rotateY(0deg) translateZ(110.0px);background:linear-gradient(to bottom, #a94a35 0%, #a94a35 100%);clip-path:polygon(50% 0, 0 100%, 100% 100%)"></div><div class="f" style="width:260px;height:60px;transform:rotateY(180deg) translateZ(110.0px);background:linear-gradient(to bottom, #a94a35 0%, #a94a35 100%);clip-path:polygon(50% 0, 0 100%, 100% 100%)"></div><div class="f" style="width:220px;height:60px;transform:rotateY(90deg) translateZ(130.0px);background:linear-gradient(to bottom, #a94a35 0%, #a94a35 100%);clip-path:polygon(50% 0, 0 100%, 100% 100%)"></div><div class="f" style="width:220px;height:60px;transform:rotateY(-90deg) translateZ(130.0px);background:linear-gradient(to bottom, #a94a35 0%, #a94a35 100%);clip-path:polygon(50% 0, 0 100%, 100% 100%)"></div></div>
+<div class="dome" style="width:58px;height:66.69999999999999px;transform:translate3d(-260px,-244.8px,0px)"><div class="f" style="width:58px;height:66.69999999999999px;border-radius:50% 50% 45% 45%;background:radial-gradient(circle at 35% 30%, #e8c25a, #8f6a1e)"></div><div class="f" style="width:58px;height:66.69999999999999px;border-radius:50% 50% 45% 45%;transform:rotateY(90deg);background:radial-gradient(circle at 35% 30%, #e8c25a, #8f6a1e)"></div><div class="cross" style="transform:translate3d(0,-35.96px,0)"></div></div>
+<div class="dome" style="width:40px;height:46.0px;transform:translate3d(-360px,-174.0px,0px)"><div class="f" style="width:40px;height:46.0px;border-radius:50% 50% 45% 45%;background:radial-gradient(circle at 35% 30%, #e8c25a, #8f6a1e)"></div><div class="f" style="width:40px;height:46.0px;border-radius:50% 50% 45% 45%;transform:rotateY(90deg);background:radial-gradient(circle at 35% 30%, #e8c25a, #8f6a1e)"></div><div class="cross" style="transform:translate3d(0,-24.8px,0)"></div></div>
+<div class="dome" style="width:40px;height:46.0px;transform:translate3d(-160px,-174.0px,0px)"><div class="f" style="width:40px;height:46.0px;border-radius:50% 50% 45% 45%;background:radial-gradient(circle at 35% 30%, #e8c25a, #8f6a1e)"></div><div class="f" style="width:40px;height:46.0px;border-radius:50% 50% 45% 45%;transform:rotateY(90deg);background:radial-gradient(circle at 35% 30%, #e8c25a, #8f6a1e)"></div><div class="cross" style="transform:translate3d(0,-24.8px,0)"></div></div>
+<div class="box " style="width:60px;height:170px;transform:translate3d(120px,-85.0px,-60px)">
+      <div class="f" style="width:60px;height:170px;transform:translateZ(30.0px);background:linear-gradient(#f2ead8,#d5c8ac);"></div>
+      <div class="f" style="width:60px;height:170px;transform:rotateY(180deg) translateZ(30.0px);background:linear-gradient(#f2ead8,#d5c8ac)"></div>
+      <div class="f" style="width:60px;height:170px;transform:rotateY(90deg) translateZ(30.0px);background:#bfb298"></div>
+      <div class="f" style="width:60px;height:170px;transform:rotateY(-90deg) translateZ(30.0px);background:#bfb298"></div>
+      <div class="f" style="width:60px;height:60px;transform:rotateX(90deg) translateZ(85.0px);background:#e9dfc8"></div></div>
+<div class="box" style="width:80px;height:50px;transform:translate3d(120px,-195.0px,-60px)"><div class="f" style="width:80px;height:50px;transform:rotateY(0deg) translateZ(40.0px);background:linear-gradient(to bottom, #8f6a1e 0%, #8f6a1e 100%);clip-path:polygon(50% 0, 0 100%, 100% 100%)"></div><div class="f" style="width:80px;height:50px;transform:rotateY(180deg) translateZ(40.0px);background:linear-gradient(to bottom, #8f6a1e 0%, #8f6a1e 100%);clip-path:polygon(50% 0, 0 100%, 100% 100%)"></div><div class="f" style="width:80px;height:50px;transform:rotateY(90deg) translateZ(40.0px);background:linear-gradient(to bottom, #8f6a1e 0%, #8f6a1e 100%);clip-path:polygon(50% 0, 0 100%, 100% 100%)"></div><div class="f" style="width:80px;height:50px;transform:rotateY(-90deg) translateZ(40.0px);background:linear-gradient(to bottom, #8f6a1e 0%, #8f6a1e 100%);clip-path:polygon(50% 0, 0 100%, 100% 100%)"></div></div>
+<div class="dome" style="width:34px;height:39.099999999999994px;transform:translate3d(120px,-240.4px,-60px)"><div class="f" style="width:34px;height:39.099999999999994px;border-radius:50% 50% 45% 45%;background:radial-gradient(circle at 35% 30%, #e8c25a, #8f6a1e)"></div><div class="f" style="width:34px;height:39.099999999999994px;border-radius:50% 50% 45% 45%;transform:rotateY(90deg);background:radial-gradient(circle at 35% 30%, #e8c25a, #8f6a1e)"></div><div class="cross" style="transform:translate3d(0,-21.08px,0)"></div></div>
+<div class="box " style="width:60px;height:170px;transform:translate3d(120px,-85.0px,40px)">
+      <div class="f" style="width:60px;height:170px;transform:translateZ(30.0px);background:linear-gradient(#f2ead8,#d5c8ac);"></div>
+      <div class="f" style="width:60px;height:170px;transform:rotateY(180deg) translateZ(30.0px);background:linear-gradient(#f2ead8,#d5c8ac)"></div>
+      <div class="f" style="width:60px;height:170px;transform:rotateY(90deg) translateZ(30.0px);background:#bfb298"></div>
+      <div class="f" style="width:60px;height:170px;transform:rotateY(-90deg) translateZ(30.0px);background:#bfb298"></div>
+      <div class="f" style="width:60px;height:60px;transform:rotateX(90deg) translateZ(85.0px);background:#e9dfc8"></div></div>
+<div class="box" style="width:80px;height:50px;transform:translate3d(120px,-195.0px,40px)"><div class="f" style="width:80px;height:50px;transform:rotateY(0deg) translateZ(40.0px);background:linear-gradient(to bottom, #8f6a1e 0%, #8f6a1e 100%);clip-path:polygon(50% 0, 0 100%, 100% 100%)"></div><div class="f" style="width:80px;height:50px;transform:rotateY(180deg) translateZ(40.0px);background:linear-gradient(to bottom, #8f6a1e 0%, #8f6a1e 100%);clip-path:polygon(50% 0, 0 100%, 100% 100%)"></div><div class="f" style="width:80px;height:50px;transform:rotateY(90deg) translateZ(40.0px);background:linear-gradient(to bottom, #8f6a1e 0%, #8f6a1e 100%);clip-path:polygon(50% 0, 0 100%, 100% 100%)"></div><div class="f" style="width:80px;height:50px;transform:rotateY(-90deg) translateZ(40.0px);background:linear-gradient(to bottom, #8f6a1e 0%, #8f6a1e 100%);clip-path:polygon(50% 0, 0 100%, 100% 100%)"></div></div>
+<div class="dome" style="width:34px;height:39.099999999999994px;transform:translate3d(120px,-240.4px,40px)"><div class="f" style="width:34px;height:39.099999999999994px;border-radius:50% 50% 45% 45%;background:radial-gradient(circle at 35% 30%, #e8c25a, #8f6a1e)"></div><div class="f" style="width:34px;height:39.099999999999994px;border-radius:50% 50% 45% 45%;transform:rotateY(90deg);background:radial-gradient(circle at 35% 30%, #e8c25a, #8f6a1e)"></div><div class="cross" style="transform:translate3d(0,-21.08px,0)"></div></div>
+<div class="f" style="width:60px;height:120px;transform:translate3d(90px,-140px,-90px);background:linear-gradient(#e5dabf,#cbbfa2);clip-path:polygon(0 0,100% 0,100% 100%,62% 100%,62% 40%,50% 18%,38% 40%,38% 100%,0 100%)"></div>
+<div class="box " style="width:110px;height:190px;transform:translate3d(330px,-95.0px,60px)">
+      <div class="f" style="width:110px;height:190px;transform:translateZ(55.0px);background:linear-gradient(#f2ead8,#d7cab0);"></div>
+      <div class="f" style="width:110px;height:190px;transform:rotateY(180deg) translateZ(55.0px);background:linear-gradient(#f2ead8,#d7cab0)"></div>
+      <div class="f" style="width:110px;height:190px;transform:rotateY(90deg) translateZ(55.0px);background:#bcb094"></div>
+      <div class="f" style="width:110px;height:190px;transform:rotateY(-90deg) translateZ(55.0px);background:#bcb094"></div>
+      <div class="f" style="width:110px;height:110px;transform:rotateX(90deg) translateZ(95.0px);background:#e6dcc4"></div></div>
+<div class="box" style="width:130px;height:55px;transform:translate3d(330px,-217.5px,60px)"><div class="f" style="width:130px;height:55px;transform:rotateY(0deg) translateZ(65.0px);background:linear-gradient(to bottom, #7d4a35 0%, #7d4a35 100%);clip-path:polygon(50% 0, 0 100%, 100% 100%)"></div><div class="f" style="width:130px;height:55px;transform:rotateY(180deg) translateZ(65.0px);background:linear-gradient(to bottom, #7d4a35 0%, #7d4a35 100%);clip-path:polygon(50% 0, 0 100%, 100% 100%)"></div><div class="f" style="width:130px;height:55px;transform:rotateY(90deg) translateZ(65.0px);background:linear-gradient(to bottom, #7d4a35 0%, #7d4a35 100%);clip-path:polygon(50% 0, 0 100%, 100% 100%)"></div><div class="f" style="width:130px;height:55px;transform:rotateY(-90deg) translateZ(65.0px);background:linear-gradient(to bottom, #7d4a35 0%, #7d4a35 100%);clip-path:polygon(50% 0, 0 100%, 100% 100%)"></div></div>
+<div class="dome" style="width:36px;height:41.4px;transform:translate3d(330px,-266.6px,60px)"><div class="f" style="width:36px;height:41.4px;border-radius:50% 50% 45% 45%;background:radial-gradient(circle at 35% 30%, #e8c25a, #8f6a1e)"></div><div class="f" style="width:36px;height:41.4px;border-radius:50% 50% 45% 45%;transform:rotateY(90deg);background:radial-gradient(circle at 35% 30%, #e8c25a, #8f6a1e)"></div><div class="cross" style="transform:translate3d(0,-22.32px,0)"></div></div>
+<div class="box " style="width:80px;height:90px;transform:translate3d(-60px,-45.0px,-300px)">
+      <div class="f" style="width:80px;height:90px;transform:translateZ(40.0px);background:linear-gradient(#f7f1e2,#ddd2b8);"></div>
+      <div class="f" style="width:80px;height:90px;transform:rotateY(180deg) translateZ(40.0px);background:linear-gradient(#f7f1e2,#ddd2b8)"></div>
+      <div class="f" style="width:80px;height:90px;transform:rotateY(90deg) translateZ(40.0px);background:#c8bca0"></div>
+      <div class="f" style="width:80px;height:90px;transform:rotateY(-90deg) translateZ(40.0px);background:#c8bca0"></div>
+      <div class="f" style="width:80px;height:80px;transform:rotateX(90deg) translateZ(45.0px);background:#eee5d0"></div></div>
+<div class="box " style="width:50px;height:60px;transform:translate3d(-60px,-30.0px,-300px)">
+      <div class="f" style="width:50px;height:60px;transform:translateZ(25.0px);background:#f3ecd9;"></div>
+      <div class="f" style="width:50px;height:60px;transform:rotateY(180deg) translateZ(25.0px);background:#f3ecd9"></div>
+      <div class="f" style="width:50px;height:60px;transform:rotateY(90deg) translateZ(25.0px);background:#cfc4a8"></div>
+      <div class="f" style="width:50px;height:60px;transform:rotateY(-90deg) translateZ(25.0px);background:#cfc4a8"></div>
+      <div class="f" style="width:50px;height:50px;transform:rotateX(90deg) translateZ(30.0px);background:#eee5d0"></div></div>
+<div class="box" style="width:70px;height:40px;transform:translate3d(-60px,-170.0px,-300px)"><div class="f" style="width:70px;height:40px;transform:rotateY(0deg) translateZ(35.0px);background:linear-gradient(to bottom, #a94a35 0%, #a94a35 100%);clip-path:polygon(50% 0, 0 100%, 100% 100%)"></div><div class="f" style="width:70px;height:40px;transform:rotateY(180deg) translateZ(35.0px);background:linear-gradient(to bottom, #a94a35 0%, #a94a35 100%);clip-path:polygon(50% 0, 0 100%, 100% 100%)"></div><div class="f" style="width:70px;height:40px;transform:rotateY(90deg) translateZ(35.0px);background:linear-gradient(to bottom, #a94a35 0%, #a94a35 100%);clip-path:polygon(50% 0, 0 100%, 100% 100%)"></div><div class="f" style="width:70px;height:40px;transform:rotateY(-90deg) translateZ(35.0px);background:linear-gradient(to bottom, #a94a35 0%, #a94a35 100%);clip-path:polygon(50% 0, 0 100%, 100% 100%)"></div></div>
+<div class="dome" style="width:30px;height:34.5px;transform:translate3d(-60px,-208.0px,-300px)"><div class="f" style="width:30px;height:34.5px;border-radius:50% 50% 45% 45%;background:radial-gradient(circle at 35% 30%, #e8c25a, #8f6a1e)"></div><div class="f" style="width:30px;height:34.5px;border-radius:50% 50% 45% 45%;transform:rotateY(90deg);background:radial-gradient(circle at 35% 30%, #e8c25a, #8f6a1e)"></div><div class="cross" style="transform:translate3d(0,-18.6px,0)"></div></div>
+<div class="box" style="width:24.200000000000003px;height:77px;transform:translate3d(-470px,-38.5px,-180px)"><div class="f" style="width:24.200000000000003px;height:77px;background:#4a3520"></div><div class="f" style="width:24.200000000000003px;height:77px;transform:rotateY(90deg);background:#3a2818"></div><div class="f" style="width:24.200000000000003px;height:24.200000000000003px;transform:rotateX(90deg) translateZ(38.5px);background:#2e2013"></div></div><div class="f" style="width:72.60000000000001px;height:94.60000000000001px;transform:translate3d(-506.3px,-121.0px,-182px);clip-path:polygon(50% 0,0 100%,100% 100%);background:linear-gradient(#3f6b34,#2c4f26)"></div>
+<div class="box" style="width:19.8px;height:63px;transform:translate3d(-520px,-31.5px,60px)"><div class="f" style="width:19.8px;height:63px;background:#4a3520"></div><div class="f" style="width:19.8px;height:63px;transform:rotateY(90deg);background:#3a2818"></div><div class="f" style="width:19.8px;height:19.8px;transform:rotateX(90deg) translateZ(31.5px);background:#2e2013"></div></div><div class="f" style="width:59.4px;height:77.4px;transform:translate3d(-549.7px,-99.0px,58px);clip-path:polygon(50% 0,0 100%,100% 100%);background:linear-gradient(#3f6b34,#2c4f26)"></div>
+<div class="box" style="width:22.0px;height:70px;transform:translate3d(430px,-35.0px,-170px)"><div class="f" style="width:22.0px;height:70px;background:#4a3520"></div><div class="f" style="width:22.0px;height:70px;transform:rotateY(90deg);background:#3a2818"></div><div class="f" style="width:22.0px;height:22.0px;transform:rotateX(90deg) translateZ(35.0px);background:#2e2013"></div></div><div class="f" style="width:66.0px;height:86.0px;transform:translate3d(397.0px,-110.0px,-172px);clip-path:polygon(50% 0,0 100%,100% 100%);background:linear-gradient(#3f6b34,#2c4f26)"></div>
+<div class="box" style="width:18.7px;height:59px;transform:translate3d(470px,-29.5px,110px)"><div class="f" style="width:18.7px;height:59px;background:#4a3520"></div><div class="f" style="width:18.7px;height:59px;transform:rotateY(90deg);background:#3a2818"></div><div class="f" style="width:18.7px;height:18.7px;transform:rotateX(90deg) translateZ(29.5px);background:#2e2013"></div></div><div class="f" style="width:56.1px;height:73.1px;transform:translate3d(441.95px,-93.0px,108px);clip-path:polygon(50% 0,0 100%,100% 100%);background:linear-gradient(#3f6b34,#2c4f26)"></div>
+<div class="box" style="width:20.9px;height:66px;transform:translate3d(-30px,-33.0px,170px)"><div class="f" style="width:20.9px;height:66px;background:#4a3520"></div><div class="f" style="width:20.9px;height:66px;transform:rotateY(90deg);background:#3a2818"></div><div class="f" style="width:20.9px;height:20.9px;transform:rotateX(90deg) translateZ(33.0px);background:#2e2013"></div></div><div class="f" style="width:62.699999999999996px;height:81.7px;transform:translate3d(-61.349999999999994px,-104.0px,168px);clip-path:polygon(50% 0,0 100%,100% 100%);background:linear-gradient(#3f6b34,#2c4f26)"></div>
+<div class="box" style="width:19.8px;height:63px;transform:translate3d(240px,-31.5px,-220px)"><div class="f" style="width:19.8px;height:63px;background:#4a3520"></div><div class="f" style="width:19.8px;height:63px;transform:rotateY(90deg);background:#3a2818"></div><div class="f" style="width:19.8px;height:19.8px;transform:rotateX(90deg) translateZ(31.5px);background:#2e2013"></div></div><div class="f" style="width:59.4px;height:77.4px;transform:translate3d(210.3px,-99.0px,-222px);clip-path:polygon(50% 0,0 100%,100% 100%);background:linear-gradient(#3f6b34,#2c4f26)"></div></div>
+      <div class="hint">🖱️ Тяни мышкой — город вращается • колесо — приближение</div>
+      <div class="hero-tools">
+        <button class="btn gold" id="flyBtn">🕊️ С высоты птичьего полёта</button>
+        <button class="btn" id="resetBtn">⟲</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="hall wrap reveal" id="hall1">
+  <div class="plaque">Зал I. Как возникло княжество</div>
+  <div class="grid2">
+    <div class="card3d">
+      <h3>Дальний край за лесами</h3>
+      <p>Северо-восток Руси — земли между Волгой и Окой — долгое время был <b>«захожим краем»</b>: глухие леса, болота и редкое население. Но у этой глухомани были три больших преимущества:</p>
+      <ul class="facts">
+        <li><b>Леса защищали</b> от набегов кочевников — сюда не долетала степная конница.</li>
+        <li><b>Реки соединяли</b> края между собой: Волга, Ока, Клязьма — торговые дороги.</li>
+        <li><b>Сюда текли переселенцы</b> с юга: люди бежали от княжеских усобиц и половецких набегов. Приходили целыми деревнями, а главное — <b>вместе с боярами</b>, которым тесно жилось под властью Киева.</li>
+      </ul>
+      <p>Так край быстро богател и заселялся, а вместе с людьми приходили и <em class="date">новые города</em>.</p>
+    </div>
+    <div>
+      <div class="mini-scene">
+        <svg viewBox="0 0 400 230">
+          <defs><linearGradient id="s1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2a4a"/><stop offset="1" stop-color="#31456f"/></linearGradient></defs>
+          <rect width="400" height="230" fill="url(#s1)"/>
+          <path d="M0,150 Q80,90 170,130 T400,110 V230 H0 Z" fill="#2c4326"/>
+          <path d="M0,175 Q120,130 240,165 T400,150 V230 H0 Z" fill="#233a1e"/>
+          <circle cx="330" cy="50" r="26" fill="#f2d488" opacity=".9"/>
+          <path d="M60,230 q30,-8 55,-4 q25,4 40,0" fill="none" stroke="#5b87ab" stroke-width="10"/>
+          <g stroke="#1d3319" stroke-width="3"><path d="M120,132 v-28 M112,140 l8,-14 M128,140 l-8,-14"/><path d="M210,120 v-30 M202,128 l8,-16 M218,128 l-8,-16"/><path d="M300,105 v-26 M292,112 l8,-14 M308,112 l-8,-14"/></g>
+          <g fill="#3f2a16"><rect x="160" y="180" width="46" height="34"/><path d="M154,180 L183,156 L212,180 Z" fill="#5a3f1e"/><rect x="178" y="196" width="12" height="18" fill="#2a1c0e"/></g>
+          <text x="16" y="30" fill="#e9e2cf" font-size="15" font-family="PT Sans">Глухие леса — защита от степи</text>
+          <text x="16" y="50" fill="#cfd8ea" font-size="13" font-family="PT Sans">и приют для переселенцев с юга</text>
+        </svg>
+      </div>
+      <p style="margin-top:10px;font-size:14px;color:#cfd8ea">Здесь русские князья впервые почувствовали себя хозяевами: земля — своя, враг — далеко.</p>
+    </div>
+  </div>
+</section>
+
+<section class="hall wrap reveal" id="hall2">
+  <div class="plaque">Зал II. Юрий Долгорукий (1125–1157)</div>
+  <div class="grid2">
+    <div class="card3d">
+      <h3>Первый князь северо-востока</h3>
+      <p>Сын Владимира Мономаха, <b>Юрий Долгорукий</b> первым сделал северо-восточные земли своим настоящим княжеством: столицей стал <b>Суздаль</b>, а власть князя опёрлась на новые города и бояр-переселенцев.</p>
+      <ul class="facts">
+        <li>Прозвище <b>«Долгорукий»</b> — за «долгие руки»: князь лез за дальними добычами, его тянуло к далёкому Киеву.</li>
+        <li>Всю жизнь боролся за киевский престол и в конце концов стал великим князем киевским.</li>
+        <li>Но в историю он вошёл другим: <em class="date">в 1147 году</em> в летописи впервые упомянута <b>Москва</b> — «повелением» Юрия князю Святославу созвана была встреча «на Москве».</li>
+        <li>При нём строятся первые белокаменные храмы: Спасо-Преображенский собор в Переяславле-Залесском, церковь в Кидекше.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="mini-scene">
+        <svg viewBox="0 0 400 230">
+          <rect width="400" height="230" fill="linear"/>
+          <rect width="400" height="230" fill="#1b2a4a"/>
+          <circle cx="70" cy="46" r="24" fill="#f2d488" opacity=".9"/>
+          <rect x="0" y="170" width="400" height="60" fill="#3a5a34"/>
+          <g>
+            <rect x="150" y="90" width="100" height="80" fill="#f2ead8" stroke="#c4b79b"/>
+            <path d="M140,90 L200,52 L260,90 Z" fill="#a94a35"/>
+            <rect x="188" y="140" width="24" height="30" fill="#4a3520"/>
+            <g fill="#4a3520"><circle cx="168" cy="115" r="5"/><circle cx="232" cy="115" r="5"/></g>
+          </g>
+          <g><rect x="290" y="120" width="60" height="50" fill="#f2ead8" stroke="#c4b79b"/><path d="M284,120 L320,96 L356,120 Z" fill="#8f6a1e"/></g>
+          <text x="14" y="30" fill="#e9e2cf" font-size="15" font-family="PT Sans">1147 год: первая встреча на Москве</text>
+          <text x="14" y="50" fill="#cfd8ea" font-size="13" font-family="PT Sans">«Приди ко мне, брате, в Москов»</text>
+        </svg>
+      </div>
+      <p style="margin-top:10px;font-size:14px;color:#cfd8ea">С этого письма и начинается биография Москвы — будущего сердца России.</p>
+    </div>
+  </div>
+</section>
+
+<section class="hall wrap reveal" id="hall3">
+  <div class="plaque">Зал III. Андрей Боголюбский (1157–1174)</div>
+  <div class="grid2">
+    <div class="card3d">
+      <h3>Столица — Владимир</h3>
+      <p>Сын Юрия, <b>Андрей Боголюбский</b>, сделал то, на что не решался отец: <b>перенёс столицу во Владимир</b> и старался стать единовластным князем всей Руси.</p>
+      <ul class="facts">
+        <li><em class="date">1158–1160</em> — <b>Успенский собор</b>, самый большой храм Руси того времени, высотой выше Софии Киевской.</li>
+        <li><em class="date">1164</em> — <b>Золотые ворота</b> Владимира: триумфальный вход в столицу.</li>
+        <li>Резиденция князя — замок <b>Боголюбово</b>, отсюда и прозвище «Боголюбский».</li>
+        <li><em class="date">1165</em> — белокаменная <b>церковь Покрова на Нерли</b>, жемчужина зодчества.</li>
+        <li>Князь завёл новые порядки, опирался на «молодших» дружинников и правил жёстко — и <em class="date">в 1174 году</em> был <b>убит боярами-заговорщиками</b> в своей же спальне.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="mini-scene">
+        <svg viewBox="0 0 400 230">
+          <rect width="400" height="230" fill="#1b2a4a"/>
+          <path d="M0,190 H400" stroke="#5b87ab" stroke-width="14"/>
+          <g>
+            <rect x="120" y="70" width="90" height="110" fill="#f2ead8" stroke="#c4b79b"/>
+            <g fill="#8f6a1e"><circle cx="150" cy="46" r="14"/><circle cx="180" cy="40" r="14"/><circle cx="210" cy="46" r="14"/></g>
+            <path d="M135,110 h22 v-16 a11,11 0 0 0 -22,0 Z" fill="#4a3520"/><path d="M195,110 h22 v-16 a11,11 0 0 0 -22,0 Z" fill="#4a3520"/>
+          </g>
+          <g><path d="M240,180 v-70 h60 v70 Z" fill="#f2ead8"/><path d="M234,110 h72 l-8,-8 h-56 Z" fill="#bfb298"/><path d="M262,180 v-26 a8,8 0 0 1 16,0 v26" fill="#4a3520"/><text x="248" y="92" fill="#e9e2cf" font-size="12" font-family="PT Sans">Золотые</text><text x="248" y="106" fill="#e9e2cf" font-size="12" font-family="PT Sans">ворота</text></g>
+          <text x="14" y="28" fill="#e9e2cf" font-size="15" font-family="PT Sans">Успенский собор — выше Софии Киевской</text>
+        </svg>
+      </div>
+      <p style="margin-top:10px;font-size:14px;color:#cfd8ea">При Андрее Владимир стал спорить с Киевом за звание главного города Руси.</p>
+    </div>
+  </div>
+</section>
+
+<section class="hall wrap reveal" id="hall4">
+  <div class="plaque">Зал IV. Всеволод Большое Гнездо (1176–1212)</div>
+  <div class="grid2">
+    <div class="card3d">
+      <h3>Вершина могущества</h3>
+      <p>Младший сын Юрия правил дольше всех — 36 лет. Прозвище <b>«Большое Гнездо»</b> он получил за многочисленное потомство: восемь сыновей и четыре дочери — целое «гнездо» Рюриковичей.</p>
+      <ul class="facts">
+        <li>Впервые получил титул <b>«великий князь владимирский»</b>.</li>
+        <li>Владимирское княжество при нём — <b>самое сильное на Руси</b>, его словами летописец наделяет князя: «могупти насеять» от Волги до Дуная.</li>
+        <li><em class="date">1194–1197</em> — построен <b>Дмитриевский собор</b> во Владимире, весь покрытый каменным резным узором.</li>
+        <li>После его смерти княжество делится на части между сыновьями — и это ослабит Русь перед ордой Батыя.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="mini-scene">
+        <svg viewBox="0 0 400 230">
+          <rect width="400" height="230" fill="#1b2a4a"/>
+          <circle cx="330" cy="52" r="24" fill="#f2d488" opacity=".85"/>
+          <g>
+            <rect x="110" y="76" width="180" height="104" fill="#f6efe0" stroke="#c4b79b"/>
+            <path d="M100,76 L200,40 L300,76 Z" fill="#a94a35"/>
+            <g stroke="#a98f5c" stroke-width="2" fill="none" opacity=".9">
+              <path d="M120,110 q10,-12 20,0 q10,12 20,0 q10,-12 20,0 q10,12 20,0 q10,-12 20,0 q10,12 20,0"/>
+              <path d="M120,150 q10,-12 20,0 q10,12 20,0 q10,-12 20,0 q10,12 20,0 q10,-12 20,0 q10,12 20,0"/>
+              <rect x="140" y="118" width="14" height="18" fill="#4a3520" stroke="none"/><rect x="246" y="118" width="14" height="18" fill="#4a3520" stroke="none"/>
+            </g>
+          </g>
+          <text x="14" y="28" fill="#e9e2cf" font-size="15" font-family="PT Sans">Дмитриевский собор: 600 фигур резьбы</text>
+        </svg>
+      </div>
+      <p style="margin-top:10px;font-size:14px;color:#cfd8ea">На стенах собора — львы, барсы, птицы и царь Давид-псалмопевец: каменная «книга» XII века.</p>
+    </div>
+  </div>
+</section>
+
+<section class="hall wrap reveal" id="hall5">
+  <div class="plaque">Зал V. Культура и наследие</div>
+  <div class="grid2">
+    <div class="card3d">
+      <h3>Белокаменная Русь</h3>
+      <p>Владимиро-суздальских мастеров называли строителями <b>белокаменных храмов</b>: храмы ставили из гладкого белого камня-известняка и покрывали <b>резьбой</b> — зверями, растениями и узорами.</p>
+      <ul class="facts">
+        <li>Резчики украшали даже верхние ярусы — до <b>600 изображений</b> на Дмитриевском соборе.</li>
+        <li>Церковь Покрова на Нерли стоит одна на берегу, отражаясь в воде, — образ тишины и красоты.</li>
+        <li>Белокаменные храмы и по сей день составляют ядро маршрута <b>«Золотое кольцо России»</b>.</li>
+        <li>Главное наследие: именно из владимиро-суздальских земель позже <b>выросла Москва</b> — и вся будущая Россия.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="mini-scene">
+        <svg viewBox="0 0 400 230">
+          <rect width="400" height="230" fill="#1b2a4a"/>
+          <path d="M0,180 H400" stroke="#4a7ba6" stroke-width="16"/>
+          <g><rect x="160" y="90" width="70" height="90" fill="#f7f1e2" stroke="#c4b79b"/>
+          <path d="M154,90 h6 a13,13 0 0 1 26,0 h6" fill="none" stroke="#c4b79b" stroke-width="3"/>
+          <g fill="#8f6a1e"><circle cx="195" cy="66" r="13"/></g>
+          <path d="M195,52 v-10 M188,46 h14" stroke="#d9a441" stroke-width="3"/>
+          <rect x="182" y="140" width="26" height="40" fill="#4a3520"/></g>
+          <g fill="#2c4f26"><path d="M60,180 l22,-46 l22,46 Z"/><path d="M92,180 l18,-38 l18,38 Z"/></g>
+          <g fill="#2c4f26"><path d="M300,180 l20,-42 l20,42 Z"/></g>
+          <text x="14" y="28" fill="#e9e2cf" font-size="15" font-family="PT Sans">Церковь Покрова на Нерли, 1165</text>
+          <text x="14" y="48" fill="#cfd8ea" font-size="13" font-family="PT Sans">зеркальная гладь воды и белая стена</text>
+        </svg>
+      </div>
+      <p style="margin-top:10px;font-size:14px;color:#cfd8ea">Ученик Шмидта рисовал так же? Проверим: храм — единый белый массив, купол-луковица и вода в отражении.</p>
+    </div>
+  </div>
+</section>
+
+<section class="hall wrap reveal" id="hall6">
+  <div class="plaque">Зал VI. Проверь себя</div>
+  <div class="card3d" style="max-width:720px;margin:0 auto">
+    <div class="progress"><i id="bar"></i></div>
+    <div id="quizBox"></div>
+    <div id="quizResult"></div>
+    <button class="btn gold" id="againBtn" style="display:none;margin-top:12px">Пройти заново ⟲</button>
+  </div>
+</section>
+
+<div class="wrap reveal">
+  <h2 style="margin:30px 0 8px">🗺️ С высоты птичьего полёта</h2>
+  <p style="margin-bottom:14px">Нажми на золотую точку — и город «приподнимется» из карты:</p>
+  <div class="card3d map-box"><svg viewBox="0 0 900 520" class="iso">
+  <g class="plate"><polygon points="450,40 860,260 450,480 40,260" fill="#e9dcb9" stroke="#a5895b" stroke-width="3"/></g>
+  <path d="M120,300 Q260,250 420,285 T700,240" fill="none" stroke="#5b87ab" stroke-width="14" stroke-linecap="round" opacity=".85"/>
+  <path d="M180,340 Q300,330 430,300" fill="none" stroke="#7ea8c6" stroke-width="8" stroke-linecap="round" opacity=".7"/>
+  <text x="300" y="345" class="riv">Клязьма</text><text x="215" y="315" class="riv" transform="rotate(-8 215 315)">Нерль</text>
+  <g class="city" data-city="vladimir"><circle cx="620" cy="300" r="17" class="dot"/><text x="620" y="278">Владимир</text></g>
+  <g class="city" data-city="suzdal"><circle cx="470" cy="180" r="14" class="dot"/><text x="470" y="158">Суздаль</text></g>
+  <g class="city" data-city="bogol"><circle cx="540" cy="230" r="11" class="dot"/><text x="540" y="212">Боголюбово</text></g>
+  <g class="city" data-city="perey"><circle cx="300" cy="230" r="12" class="dot"/><text x="300" y="210">Переяславль-Залесский</text></g>
+  <g class="city" data-city="moscow"><circle cx="210" cy="330" r="12" class="dot"/><text x="210" y="356">Москва</text></g>
+  <g class="city" data-city="yarl"><circle cx="700" cy="220" r="12" class="dot"/><text x="700" y="198">Ярославль</text></g>
+</svg>
+    <div id="cityCard"><h4 id="ccTitle"></h4><p id="ccText"></p></div>
+  </div>
+</div>
+
+<footer class="wrap">
+  <div class="big">⚜ Москва идёт свой 879-й год — с 1147-го ⚜</div>
+  <div style="margin-top:6px">6 класс • История России • Владимиро-Суздальская земля в XII–XIII веках</div>
+</footer>
+
+<script>
+(function(){
+// ---- вращение сцены ----
+var world=document.getElementById('world'),stage=document.getElementById('stage');
+var rx=14,ry=-24,zoom=1,drag=null;
+function apply(){world.style.transform='scale('+zoom+') rotateX('+rx+'deg) rotateY('+ry+'deg)';}
+apply();
+stage.addEventListener('pointerdown',function(e){drag={x:e.clientX,y:e.clientY,rx:rx,ry:ry};world.classList.add('dragging');stage.setPointerCapture(e.pointerId);});
+stage.addEventListener('pointermove',function(e){if(!drag)return;ry=drag.ry+(e.clientX-drag.x)*0.35;rx=Math.max(-4,Math.min(46,drag.rx-(e.clientY-drag.y)*0.22));apply();});
+addEventListener('pointerup',function(){drag=null;world.classList.remove('dragging');});
+stage.addEventListener('wheel',function(e){e.preventDefault();zoom=Math.max(.55,Math.min(1.6,zoom-(e.deltaY>0?.07:-.07)));apply();},{passive:false});
+document.getElementById('resetBtn').onclick=function(){rx=14;ry=-24;zoom=1;apply();};
+document.getElementById('flyBtn').onclick=function(){zoom=.55;rx=34;apply();document.getElementById('map').scrollIntoView({behavior:'smooth'});};
+
+// ---- параллакс ----
+var hero=document.getElementById('sceneHero');
+hero.addEventListener('pointermove',function(e){if(drag)return;var r=hero.getBoundingClientRect();var dx=(e.clientX-r.left)/r.width-.5,dy=(e.clientY-r.top)/r.height-.5;world.style.setProperty('--px','');});
+
+// ---- карта ----
+var info={"vladimir": ["Владимир — столица княжества", "С 1157 года — столица вместо Суздаля. Здесь стоят Успенский собор, Дмитриевский собор и Золотые ворота."], "suzdal": ["Суздаль — первая столица", "При Юрии Долгоруком и до него — главный город княжества. Древнейший из городов северо-востока."], "bogol": ["Боголюбово — княжеская резиденция", "Замок Андрея Боголюбского: дворец, лестничная башня и знаменитая церковь Покрова на Нерли рядом."], "perey": ["Переяславль-Залесский", "Здесь Юрий Долгорукий поставил Спасо-Преображенский собор — одну из первых белокаменных построек."], "moscow": ["Москва — будущая столица", "Первое упоминание — 1147 год, в письме Юрия Долгорукого. Через века отсюда выросло единое Российское государство."], "yarl": ["Ярославль", "Крупный город на Волге, торговые ворота княжества на северо-восток."]};
+var card=document.getElementById('cityCard'),ct=document.getElementById('ccTitle'),cx=document.getElementById('ccText');
+document.querySelectorAll('svg .city').forEach(function(g){
+ g.addEventListener('click',function(){var d=info[g.getAttribute('data-city')];if(!d)return;
+  ct.textContent=d[0];cx.textContent=d[1];card.classList.add('show');clearTimeout(card._t);card._t=setTimeout(function(){card.classList.remove('show')},6000);});
+});
+})();
+</script>
+<script>
+(function(){
+// ---- квиз ----
+var QUIZ=[["Кто основал Москву и в каком году?", ["Андрей Боголюбский, 1157", "Юрий Долгорукий, 1147", "Всеволод Большое Гнездо, 1176", "Ярослав Мудрый, 1019"], 1], ["Кто перенёс столицу княжества во Владимир?", ["Юрий Долгорукий", "Андрей Боголюбский", "Всеволод Большое Гнездо", "Иван Калита"], 1], ["Какого князя прозвали «Большое Гнездо»?", ["Юрия Долгорукого — за дальние походы", "Андрея Боголюбского — за большой замок", "Всеволода — у него было много детей", "Ярослава — за большую семью двора"], 2], ["Что такое белокаменное зодчество?", ["Строительство из белого известняка с резьбой", "Храмы из снега зимой", "Раскрашивание стен в белый цвет", "Строительство из бересты"], 0], ["Где стоит церковь Покрова на Нерли?", ["В центре Москвы", "На берегу реки Нерли близ Боголюбова", "В Киеве на Днепре", "На Золотом кольце в Ярославле"], 1], ["Как назывались главные ворота Владимира?", ["Серебряные", "Медные", "Золотые", "Каменные"], 2]];
+var box=document.getElementById('quizBox'),bar=document.getElementById('bar'),res=document.getElementById('quizResult'),again=document.getElementById('againBtn');
+var i=0,score=0;
+function render(){
+ bar.style.width=(i/QUIZ.length*100)+'%';
+ if(i>=QUIZ.length){bar.style.width='100%';
+  var stars='⭐'.repeat(Math.max(1,Math.round(score/QUIZ.length*5)));
+  res.innerHTML='<span class="spark">🎉</span> Верно '+score+' из '+QUIZ.length+'! '+stars+' '+(score==QUIZ.length?'Настоящий княжеский дружинник!':'Хорошо, зал перечитай ещё раз!');
+  again.style.display='inline-block';return;}
+ var q=QUIZ[i];
+ var h=document.createElement('h4');h.textContent='Вопрос '+(i+1)+'. '+q[0];box.innerHTML='';box.appendChild(h);
+ var g=document.createElement('div');g.className='opts';
+ q[1].forEach(function(t,idx){var b=document.createElement('button');b.className='opt';b.textContent=t;
+  b.onclick=function(){var done=g.querySelectorAll('.opt');done.forEach(function(x){x.disabled=true});
+   if(idx==q[2]){b.classList.add('ok');score++;}else{b.classList.add('no');done[q[2]].classList.add('ok');}
+   setTimeout(function(){i++;render();},900);};g.appendChild(b);});
+ box.appendChild(g);
+}
+render();
+again.onclick=function(){i=0;score=0;res.textContent='';again.style.display='none';render();};
+
+// ---- наклон карточек ----
+document.querySelectorAll('.card3d').forEach(function(c){
+ c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect();var dx=(e.clientX-r.left)/r.width-.5,dy=(e.clientY-r.top)/r.height-.5;
+  c.style.transform='perspective(800px) rotateY('+(dx*6)+'deg) rotateX('+(-dy*6)+'deg)';});
+ c.addEventListener('pointerleave',function(){c.style.transform='';});
+});
+
+// ---- выплывание ----
+var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting)en.target.classList.add('on')})},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
+})();
+</script>
+</body>
+</html>
