@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Путь Летописца</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#120c07;
+  font-family:Georgia,'Times New Roman',serif;color:#3a2612;user-select:none;-webkit-user-select:none}
+#game{position:fixed;inset:0;display:block;touch-action:none;z-index:1}
+.hidden{display:none!important}
+.screen{position:fixed;inset:0;z-index:20;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px;background:rgba(12,8,4,.93)}
+.screen>*{margin-left:auto;margin-right:auto}
+
+/* ---------- КНОПКИ ---------- */
+.btn{font-family:inherit;font-size:17px;padding:11px 22px;border-radius:10px;border:2px solid #8a6a3a;
+  background:linear-gradient(#f7ebcd,#dfc79b);color:#3a2612;cursor:pointer;
+  box-shadow:0 3px 0 #a8895a,0 6px 16px rgba(0,0,0,.3);transition:transform .07s ease}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #a8895a}
+.btn.big{font-size:21px;padding:14px 32px}
+.btn:disabled{opacity:.6}
+
+/* ---------- ТИТУЛ ---------- */
+#title{display:flex;align-items:center;justify-content:center;background:#1a1208;padding:18px}
+#titleArt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.95}
+#title .titleBox{position:relative;z-index:2;max-width:640px;width:100%;text-align:center;padding:26px 22px 20px;
+  background:rgba(247,236,210,.9);border:3px double #8a6a3a;border-radius:10px;
+  box-shadow:0 14px 50px rgba(0,0,0,.65)}
+#title h1{font-size:clamp(28px,7vw,46px);margin:0 0 8px;letter-spacing:1px;color:#5a3418;text-shadow:0 2px 0 rgba(255,255,255,.4)}
+#title .sub{font-size:clamp(13px,3.3vw,17px);margin:0 0 4px;color:#4a3520;line-height:1.35}
+#title .years{font-size:15px;color:#8a6a3a;margin:0 0 16px;letter-spacing:2px}
+#title .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
+#title .hint{font-size:12.5px;color:#6b5433;line-height:1.5;margin:6px 0 0}
+
+/* ---------- HUD ---------- */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:10}
+#hudTop{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center}
+.pill{background:rgba(20,12,6,.6);color:#f2e3c0;padding:6px 16px;border-radius:999px;border:1px solid #8a6a3a;
+  font-size:14px;white-space:nowrap;backdrop-filter:blur(2px)}
+#minimap{position:absolute;right:10px;bottom:10px;width:138px;height:138px;border:2px solid #8a6a3a;
+  border-radius:10px;background:rgba(20,14,8,.55);box-shadow:0 4px 14px rgba(0,0,0,.5)}
+#muteBtn{position:absolute;right:10px;top:10px;width:48px;height:48px;border-radius:50%;pointer-events:auto;
+  border:2px solid #8a6a3a;background:rgba(247,235,205,.85);font-size:20px;cursor:pointer;color:#5a3418}
+#dpad{position:absolute;left:16px;bottom:16px;display:none;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,56px);
+  gap:6px;pointer-events:auto;opacity:.92}
+#dpad .db{border-radius:50%;border:2px solid #8a6a3a;background:rgba(247,235,205,.82);font-size:20px;color:#5a3418;cursor:pointer}
+#dpad .db:active{background:#e2c894}
+#dpad .db[data-dir="up"]{grid-column:2;grid-row:1}
+#dpad .db[data-dir="left"]{grid-column:1;grid-row:2}
+#dpad .db[data-dir="down"]{grid-column:2;grid-row:2}
+#dpad .db[data-dir="right"]{grid-column:3;grid-row:2}
+#takeBtn{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);pointer-events:auto;
+  font-size:18px;padding:13px 26px;border-radius:12px;border:2px solid #c9a24a;
+  background:linear-gradient(#ffeec4,#e8c988);color:#4a2d10;box-shadow:0 0 22px rgba(255,215,120,.75);cursor:pointer;
+  animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.05)}}
+#crosshair{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;
+  border:1px solid rgba(255,240,200,.55);background:rgba(255,240,200,.18)}
+#hintBar{position:absolute;left:50%;top:52px;transform:translateX(-50%);font-size:12px;color:#f0e0bd;
+  background:rgba(20,12,6,.45);padding:4px 12px;border-radius:8px;opacity:.85}
+
+/* ---------- СВИТОК ---------- */
+.scrollWrap{width:100%;max-width:730px;padding:10px 0 30px}
+.parchment{position:relative;background:
+    repeating-linear-gradient(90deg,rgba(150,110,60,.05) 0 3px,rgba(255,255,255,0) 3px 9px),
+    linear-gradient(#f8eed6,#eedcb6);
+  border:2px solid #a8895a;border-radius:8px;padding:22px 20px 24px;
+  box-shadow:0 0 0 5px rgba(120,90,50,.22),0 18px 50px rgba(0,0,0,.65);
+  animation:unroll .38s ease-out;transform-origin:top center}
+@keyframes unroll{from{transform:scaleY(.25) rotateX(45deg);opacity:0}to{transform:none;opacity:1}}
+.parchment:before{content:"";position:absolute;inset:6px;border:1px solid rgba(150,110,60,.35);border-radius:5px;pointer-events:none}
+.scrollHead{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#8a5a2a;text-align:center;margin-bottom:14px}
+.quote{font-size:clamp(15px,3.5vw,19px);line-height:1.62;color:#3d2a14;font-style:italic;text-align:justify}
+.bukvica{float:left;font-size:2.5em;line-height:.82;font-style:normal;font-weight:bold;color:#b0491f;
+  border:2px solid #c9a24a;background:#f2dfb0;border-radius:4px;padding:4px 9px 2px;margin:2px 10px 0 0}
+.topic{margin-top:14px;font-size:14px;color:#7a5a34;border-top:1px dashed #c2a878;padding-top:10px}
+.center{text-align:center;margin-top:16px}
+.qtext{font-size:clamp(16px,3.8vw,20px);line-height:1.45;color:#3d2a14;font-weight:bold;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;margin:9px 0;padding:13px 16px;font-size:16px;font-family:inherit;
+  border:2px solid #b79a68;border-radius:9px;background:#f7eed8;color:#3a2612;cursor:pointer;line-height:1.35}
+.opt:hover:not(:disabled){background:#fbf6e6}
+.opt.right{background:#cfe6b8;border-color:#5d8a3a}
+.opt.wrong{background:#f0c0b0;border-color:#a34a34}
+.opt:disabled{cursor:default}
+.explain{margin-top:12px;padding:11px 14px;border-left:4px solid #b0491f;background:#f0e0bd;
+  font-size:15px;line-height:1.55;border-radius:0 8px 8px 0}
+.fact{font-size:16px;line-height:1.6;color:#3d2a14;background:#f2e2bc;border:1px dashed #b79a68;border-radius:8px;padding:14px 16px}
+.fact b{color:#8a3a1a}
+
+/* ---------- ФИНАЛ ---------- */
+#finalBody{max-width:730px;margin:20px auto;position:relative}
+.finTitle{font-size:clamp(18px,4.4vw,24px);text-align:center;color:#5a3418;margin:0 0 6px}
+.finSub{font-size:14px;text-align:center;color:#7a5a34;margin:0 0 16px}
+.slots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px;min-height:52px}
+.slot{min-width:110px;padding:10px 14px;border:2px dashed #b79a68;border-radius:9px;text-align:center;
+  font-size:15px;color:#a08050;background:rgba(255,255,255,.25)}
+.slot.filled{border-style:solid;border-color:#5d8a3a;background:#dcecc4;color:#2f4a1c;font-weight:bold}
+.pool{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:12px 0}
+.tile{padding:12px 18px;border:2px solid #8a6a3a;border-radius:10px;background:linear-gradient(#f7ebcd,#e3caa0);
+  font-size:16px;font-family:inherit;cursor:pointer;color:#3a2612;box-shadow:0 3px 0 #a8895a}
+.tile:active{transform:translateY(2px);box-shadow:0 1px 0 #a8895a}
+.tile.used{display:none}
+.tile.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.rankBig{font-size:clamp(22px,6vw,34px);text-align:center;color:#8a3a1a;margin:10px 0 6px;letter-spacing:1px}
+.stats{text-align:center;font-size:15px;color:#6b5433;line-height:1.7;margin-bottom:14px}
+.finalWords{font-style:italic;font-size:16px;line-height:1.6;text-align:center;color:#3d2a14;
+  border-top:1px dashed #c2a878;border-bottom:1px dashed #c2a878;padding:14px 6px;margin:14px 0}
+
+/* ---------- ГАЛЕРЕЯ ---------- */
+.galleryWrap{max-width:1100px;margin:0 auto;padding:6px 0 40px}
+.galHead{text-align:center;color:#f0e0bd;font-size:clamp(20px,5vw,30px);letter-spacing:2px;margin:10px 0 4px}
+.galSub{text-align:center;color:#b79a68;font-size:14px;margin:0 0 18px}
+#galGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.galCard{background:linear-gradient(#f8eed6,#e9d7b0);border:2px solid #a8895a;border-radius:8px;padding:10px;
+  box-shadow:0 8px 26px rgba(0,0,0,.5)}
+.galCard canvas{width:100%;height:auto;display:block;border-radius:4px;border:1px solid #b79a68;background:#efe0bd}
+.galCap{font-size:14px;line-height:1.45;color:#4a3520;padding:10px 4px 4px;text-align:center}
+.galCap b{display:block;font-size:15px;color:#8a3a1a;margin-bottom:3px}
+
+/* ---------- МЕЛОЧИ ---------- */
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:30;pointer-events:none;
+  background:rgba(20,12,6,.82);color:#ffe9b8;border:1px solid #c9a24a;border-radius:10px;
+  padding:10px 18px;font-size:15px;opacity:0;transition:opacity .35s}
+#toast.show{opacity:1}
+@media (max-width:520px){
+  #minimap{width:104px;height:104px}
+  .pill{font-size:12px;padding:5px 12px}
+  #dpad{left:10px;bottom:10px;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px)}
+}
+</style>
+</head>
+<body>
+
+<canvas id="game"></canvas>
+
+<div id="hud" class="hidden">
+  <div id="hudTop">
+    <div class="pill" id="counter">Грамот: 0 / 5</div>
+    <div class="pill" id="phaseName">Утро</div>
+  </div>
+  <div id="hintBar">WASD / стрелки — ходьба · мышь — осмотр · E — взять грамоту</div>
+  <canvas id="minimap" width="150" height="150"></canvas>
+  <button id="muteBtn" title="Звук">♪</button>
+  <div id="crosshair"></div>
+  <div id="dpad">
+    <button class="db" data-dir="up">▲</button>
+    <button class="db" data-dir="left">◀</button>
+    <button class="db" data-dir="down">▼</button>
+    <button class="db" data-dir="right">▶</button>
+  </div>
+  <button id="takeBtn" class="hidden">Возьми грамоту</button>
+</div>
+
+<div id="title" class="screen">
+  <canvas id="titleArt"></canvas>
+  <div class="titleBox">
+    <h1>Путь Летописца</h1>
+    <p class="sub">Восточные славяне в древности: путь от племён до Ярослава Мудрого</p>
+    <p class="years">862 — 1054</p>
+    <div class="btns">
+      <button id="startBtn" class="btn big">Начать путь</button>
+      <button id="galleryBtn" class="btn">Летопись сцен</button>
+      <button id="muteBtn2" class="btn">♪</button>
+    </div>
+    <p class="hint">Компьютер: WASD или стрелки — ходьба, мышь — осмотр, E — взять грамоту.<br>
+    Телефон: свайп — осмотр, круглые кнопки слева внизу — ходьба.</p>
+  </div>
+</div>
+
+<div id="scrollScreen" class="screen hidden">
+  <div class="scrollWrap"><div class="parchment" id="parchment"></div></div>
+</div>
+
+<div id="finalScreen" class="screen hidden">
+  <div class="parchment" id="finalBody"></div>
+</div>
+
+<div id="galleryScreen" class="screen hidden">
+  <div class="galleryWrap">
+    <div class="galHead">Летопись сцен</div>
+    <p class="galSub">Пять картин из жизни восточных славян</p>
+    <div id="galGrid"></div>
+    <div class="center"><button id="galClose" class="btn big">Закрыть</button></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   1. ДАННЫЕ
+   ============================================================ */
+const GRAMOTY = [
+  {
+    id:'geo', num:'первая', title:'Грамота первая · Географ',
+    topic:'Племена и путь «из варяг в греки»',
+    quote:'И седяху словене по Днепру, и нарекошася поляне; а друзии — деревляне, зане седяху в лесех; а кривичи — на верзе Днепра и Двины; а вятичи — на Оце реке; а словени — около озера Ильмеря.',
+    qs:[
+      {q:'Где жили поляне?',
+       opts:['в лесах Полесья','в среднем Поднепровье, где встал Киев','по реке Оке','у озера Ильмень'],
+       ok:1,
+       why:'Поляне селились в среднем Поднепровье, по Днепру. Там и вырос Киев — «мати градом русьским».'},
+      {q:'Какой город был центром словен ильменских?',
+       opts:['Смоленск','Полоцк','Новгород','Ладога'],
+       ok:2,
+       why:'Словене ильменские жили около озера Ильмень, а их главным городом был Новгород.'},
+      {q:'Путь «из варяг в греки» шёл по порядку:',
+       opts:['Ловать → Балтийское море → Днепр → Ильмень',
+             'Балтийское море → Ловать → Ильмень → Днепр → Чёрное море → Царьград',
+             'Днепр → Волга → Дон',
+             'Ильмень → Днепр → Волга → Каспий'],
+       ok:1,
+       why:'Ладьи шли по Балтике, поднимались по Ловати, перетаскивали волоком к Ильменю, дальше по Днепру — и выходили в Чёрное море к Царьграду.'}
+    ],
+    fact:'Путь «из варяг в греки» описан в летописи так: «И бѣ путь из Варягъ въ Грѣкы, и изъ Грѣкъ по Днѣпру, и верхъ Днѣпра волокъ до Ловоти, и по Ловоти внити въ Илмерь озеро великое…» По этой дороге шли ладьи с товарами, а на крутых берегах ставили грады.',
+    phrase:'Се грамота первая — и путь твой продолжается!',
+    pos:{x:-17, z:-13}
+  },
+  {
+    id:'zem', num:'вторая', title:'Грамота вторая · Земледелец',
+    topic:'Бортники и зерно на вате',
+    quote:'Имеху же словене жизнь от земли: сеяху жито, и просо, и пшеницу, и ячмень; на огородех — репу, и капусту, и лук. Пчелы бо дикия в дубравах мед носяху, и бортники то браху.',
+    qs:[
+      {q:'Что сеяли славяне на полях?',
+       opts:['только пшеницу','рожь, пшеницу, ячмень и просо','картофель и кукурузу','виноград'],
+       ok:1,
+       why:'Сеяли «жито» — рожь, пшеницу, ячмень, а ещё просо. Картофель и кукурузу в древней Руси не знали: они пришли гораздо позже.'},
+      {q:'Кто такие бортники?',
+       opts:['пахари','рыбаки','пчеловоды, бравшие мёд диких пчёл из дупел дубов','кузнецы'],
+       ok:2,
+       why:'Бортники лазали по дуплам («бортям») дубов и брали мёд диких пчёл — от этого слова и пошло «бортничество».'},
+      {q:'Сколько дней прорастало зерно пшеницы на влажной вате (по опыту в дневнике)?',
+       opts:['за один день','за 4–5 дней','за месяц','никогда'],
+       ok:1,
+       why:'На влажной вате зерно даёт корешок и росток за 4–5 дней — это и показал опыт в дневнике наблюдений.'}
+    ],
+    fact:'Берёзу называли «деревом-помощником»: из бересты делали грамоты, посуду, обувь и крыши, а пословица гласит: «Что посеешь, то и пожнёшь».',
+    phrase:'Се грамота вторая — и путь твой продолжается!',
+    pos:{x:22, z:8}
+  },
+  {
+    id:'knizh', num:'третья', title:'Грамота третья · Книжник',
+    topic:'Полногласие и Нестор',
+    quote:'Глаголют ино гласом: «град», а ино «город»; «врата» и «ворота»; «злато» и «золото».',
+    qs:[
+      {q:'Кто и когда составил «Повесть временных лет»?',
+       opts:['князь Олег, 882 год','монах Нестор, около 1113 года','Ярослав Мудрый, 1036 год','летописец неизвестен'],
+       ok:1,
+       why:'По традиции «Повесть временных лет» составил монах Киево-Печерского монастыря Нестор около 1113 года. Текст дошёл до нас в более поздних редакциях.'},
+      {q:'Найди пару с полногласием:',
+       opts:['врата','брег','ворота','глава'],
+       ok:2,
+       why:'«Ворота» — полногласная форма (оро), а «врата» — неполногласная (ра), пришедшая из церковных книг.'},
+      {q:'Почему новые города зовут Новгород, Белгород, Звенигород, а не «Невград» или «Брегоград»?',
+       opts:['случайно','потому что полногласие — живая народная форма русской речи','по имени князя','по греческому образцу'],
+       ok:1,
+       why:'Полногласие (-оро-, -оло-, -ере-) — живая народная форма русской речи, поэтому города и называли по-русски: Новгород, Белгород.'}
+    ],
+    fact:'Летопись начинается словами: «Се повести времяньных лет, откуду есть пошла Руская земля…» — а слова с «-ра-/-ла-» пришли к нам из церковных книг после крещения Руси.',
+    phrase:'Се грамота третья — и путь твой продолжается!',
+    pos:{x:-12, z:20}
+  },
+  {
+    id:'leto', num:'четвёртая', title:'Грамота четвёртая · Летописец',
+    topic:'862 и 988 годы',
+    quote:'В лето 6370 иде Рюрик в Новград и поча княжити. В лето 6496 крестися Володимер, и вся земля Руская.',
+    qs:[
+      {q:'Какое событие произошло в 862 году?',
+       opts:['крещение Руси','призвание Рюрика в Новгород','первый договор с Византией','«Русская Правда»'],
+       ok:1,
+       why:'В 862 году, по летописи, призвали варяга Рюрика княжить в Новгороде. Дата условна: по части списков он сел сначала в Ладоге.'},
+      {q:'Что сделал князь Олег в 882 году?',
+       opts:['построил Софийский собор','объединил Киев и Новгород и сказал: «Сей буди мати градом русьским»','установил уроки и погосты','крестил Русь'],
+       ok:1,
+       why:'Олег в 882 году взял Киев и объединил под своей властью Новгород и Киев — так родилось единое Древнерусское государство.'},
+      {q:'Какое событие в ленте времени произошло в 988 году?',
+       opts:['крещение Руси при князе Владимире','призвание Рюрика','реформа княгини Ольги','договор 911 года'],
+       ok:0,
+       why:'В 988 году князь Владимир крестил Русь — это «лето 6496» от Сотворения мира.'}
+    ],
+    fact:'Летописцы считали годы «от Сотворения мира»: летописный год больше привычного на 5508, поэтому 862-й год — это «лето 6370».',
+    phrase:'Се грамота четвёртая — и путь твой продолжается!',
+    pos:{x:4, z:4}
+  },
+  {
+    id:'knyaz', num:'пятая', title:'Грамота пятая · Князь',
+    topic:'«Русская Правда» и слово prince',
+    quote:'В лето 6527–6562 княжи Ярослав Мудрый: списа закон первый, еже нарицают Руская Правда, и учинил училища, и святую Софию в Киеве.',
+    qs:[
+      {q:'Что дало Руси время правления Ярослава Мудрого?',
+       opts:['первый письменный закон — «Русскую Правду», школы и Софийский собор','призвание варягов','только новые песни','отмену дани'],
+       ok:0,
+       why:'При Ярославе появились первый письменный свод законов «Русская Правда», школы для книжников и Софийский собор в Киеве.'},
+      {q:'Как по-английски «князь»?',
+       opts:['king','prince','warrior','lord'],
+       ok:1,
+       why:'Князь — это prince, а не king: князь не был королём, он правил вместе с дружиной и вечем.'},
+      {q:'Продолжи английскую фразу из проекта: "Prince Yaroslav the Wise built ___ and ___."',
+       opts:['schools and libraries','ships and sails','castles and towers','roads and bridges'],
+       ok:0,
+       why:'Prince Yaroslav the Wise built schools and libraries — князь Ярослав Мудрый строил школы и библиотеки.'}
+    ],
+    fact:'Английский словарик проекта: ancient — древний, tribe — племя, prince — князь, trade — торговля, warrior — воин, feast — пир.',
+    phrase:'Се грамота пятая — и путь твой продолжается!',
+    pos:{x:15, z:-17}
+  }
+];
+
+const FINAL_STEPS = ['Балтийское море','Ловать','Ильмень','Днепр','Чёрное море','Царьград'];
+
+const PALETTES = [
+  {name:'Утро',            top:'#a8cfe9', bot:'#f9dcae', sun:'#fff2cd', ground:'#86a35a', ground2:'#6e8c48', water:'#79b0c8', tint:'rgba(255,214,150,.12)', stars:0},
+  {name:'Полдень',         top:'#5fa8e0', bot:'#cbe8f7', sun:'#ffffff', ground:'#7aa04c', ground2:'#64893e', water:'#4f9bc4', tint:'rgba(255,255,255,.05)', stars:0},
+  {name:'Закат',           top:'#8a4a63', bot:'#f2a15c', sun:'#ff8f43', ground:'#7d6a41', ground2:'#66552f', water:'#c07a55', tint:'rgba(255,140,70,.16)',  stars:.12},
+  {name:'Звёздный вечер',  top:'#1d2a52', bot:'#6a5b7e', sun:'#dfe6ff', ground:'#43513f', ground2:'#35412f', water:'#4a5f7a', tint:'rgba(70,90,160,.18)',  stars:.85},
+  {name:'Вечер Ярослава',  top:'#080d22', bot:'#1d2647', sun:'#f2f4ff', ground:'#2c362c', ground2:'#232b23', water:'#2e3f5c', tint:'rgba(30,45,110,.22)',  stars:1}
+];
+
+const RANKS = [
+  {max:0,  name:'Великий книжник Руси'},
+  {max:2,  name:'Книжник городища'},
+  {max:4,  name:'Ладейный кормчий'},
+  {max:999,name:'Юный путник'}
+];
+
+/* ============================================================
+   2. СОСТОЯНИЕ
+   ============================================================ */
+const LS = 'letopis_put_v1';
+const state = {
+  screen:'title',
+  collected:new Set(),
+  errors:0,
+  soundOn:true,
+  quiz:null,
+  nearest:null,
+  final:null,
+  phase:0
+};
+
+function save(){
+  try{ localStorage.setItem(LS, JSON.stringify({c:[...state.collected], e:state.errors, s:state.soundOn})); }catch(e){}
+}
+function load(){
+  try{
+    const d = JSON.parse(localStorage.getItem(LS)||'{}');
+    if(Array.isArray(d.c)) state.collected = new Set(d.c);
+    if(typeof d.e === 'number') state.errors = d.e;
+    if(typeof d.s === 'boolean') state.soundOn = d.s;
+  }catch(e){}
+  state.phase = Math.min(state.collected.size, 4);
+}
+
+/* ============================================================
+   3. ЗВУК (Web Audio API, гусли Карплуса-Стронга)
+   ============================================================ */
+const Sound = (function(){
+  let ac=null, master=null, musG=null, droneG=null, ambG=null;
+  let started=false, muted=false, musicTimer=null, crackTimer=null;
+  let cache={}, drones=[], ambNode=null, noiseBuf=null;
+
+  function ensure(){
+    if(ac) return true;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return false;
+    ac = new AC();
+    master = ac.createGain(); master.gain.value = 0.85; master.connect(ac.destination);
+    musG   = ac.createGain(); musG.gain.value = 0;   musG.connect(master);
+    droneG = ac.createGain(); droneG.gain.value = 0; droneG.connect(master);
+    ambG   = ac.createGain(); ambG.gain.value = 0;   ambG.connect(master);
+    return true;
+  }
+
+  function makeNoise(sec){
+    const sr=ac.sampleRate, n=Math.floor(sr*sec);
+    const b=ac.createBuffer(1,n,sr), d=b.getChannelData(0);
+    for(let i=0;i<n;i++) d[i]=Math.random()*2-1;
+    return b;
+  }
+
+  function makePluck(freq, dur){
+    const sr=ac.sampleRate, n=Math.floor(sr*dur);
+    const buf=ac.createBuffer(1,n,sr), d=buf.getChannelData(0);
+    const N=Math.max(2, Math.round(sr/freq));
+    const ring=new Float32Array(N);
+    for(let i=0;i<N;i++) ring[i]=Math.random()*2-1;
+    for(let i=1;i<N;i++) ring[i]=(ring[i]+ring[i-1])*0.5;
+    let idx=0;
+    for(let i=0;i<n;i++){
+      const cur=ring[idx], nxt=ring[(idx+1)%N];
+      d[i]=cur*0.55;
+      ring[idx]=(cur+nxt)*0.5*0.9975;
+      idx=(idx+1)%N;
+    }
+    const fade=Math.floor(n*0.3);
+    for(let i=0;i<fade;i++) d[n-1-i]*= i/fade;
+    return buf;
+  }
+
+  function pluck(freq, gain, dur, dest){
+    if(!ac) return;
+    const key = freq.toFixed(1)+'_'+(dur||1.6);
+    if(!cache[key]) cache[key] = makePluck(freq, dur||1.6);
+    const src = ac.createBufferSource(); src.buffer = cache[key];
+    const g = ac.createGain(); g.gain.value = gain||0.2;
+    src.connect(g); g.connect(dest||musG);
+    src.start();
+  }
+
+  const SCALE=[0,2,5,7,9]; // D E G A B — пентатоника
+  function nf(semi, oct){ return 293.66 * Math.pow(2, semi/12) * Math.pow(2, oct||0); }
+
+  function buildDrone(){
+    const d1=ac.createOscillator(); d1.type='triangle'; d1.frequency.value=73.42;
+    const d2=ac.createOscillator(); d2.type='sine';     d2.frequency.value=110.0;
+    const g=ac.createGain(); g.gain.value=0.5;
+    const lp=ac.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=320;
+    const lfo=ac.createOscillator(); lfo.frequency.value=0.11;
+    const lfoG=ac.createGain(); lfoG.gain.value=2.2;
+    lfo.connect(lfoG); lfoG.connect(d1.frequency);
+    d1.connect(g); d2.connect(g); g.connect(lp); lp.connect(droneG);
+    d1.start(); d2.start(); lfo.start();
+    drones=[d1,d2,lfo];
+  }
+
+  function buildAmbient(){
+    noiseBuf = makeNoise(3);
+    const src = ac.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+    const lp = ac.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=420;
+    const g = ac.createGain(); g.gain.value=0.5;
+    src.connect(lp); lp.connect(g); g.connect(ambG); src.start();
+    ambNode = src;
+  }
+
+  function crackle(){
+    if(!ac || !noiseBuf) return;
+    const src=ac.createBufferSource(); src.buffer=noiseBuf;
+    src.playbackRate.value = 0.6+Math.random()*1.4;
+    const bp=ac.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=900+Math.random()*1400; bp.Q.value=1.2;
+    const g=ac.createGain();
+    g.gain.setValueAtTime(0.0, ac.currentTime);
+    g.gain.linearRampToValueAtTime(0.10+Math.random()*0.12, ac.currentTime+0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime+0.09);
+    src.connect(bp); bp.connect(g); g.connect(ambG);
+    src.start(); src.stop(ac.currentTime+0.12);
+  }
+
+  function musicTick(){
+    if(!ac) return;
+    const r = Math.random();
+    if(r < 0.72){
+      const semi = SCALE[Math.floor(Math.random()*SCALE.length)];
+      const oct = Math.random() < 0.3 ? 1 : 0;
+      pluck(nf(semi, oct), 0.16+Math.random()*0.1, 1.8);
+    }
+    if(r < 0.18) pluck(nf(SCALE[0], -1), 0.12, 2.2);
+  }
+
+  function start(){
+    if(!ensure()) return;
+    if(ac.state === 'suspended') ac.resume();
+    if(started) return;
+    started = true;
+    buildDrone(); buildAmbient();
+    musG.gain.cancelScheduledValues(ac.currentTime);
+    musG.gain.setValueAtTime(0, ac.currentTime);
+    musG.gain.linearRampToValueAtTime(0.9, ac.currentTime+0.6);
+    droneG.gain.setValueAtTime(0, ac.currentTime);
+    droneG.gain.linearRampToValueAtTime(0.22, ac.currentTime+1.2);
+    ambG.gain.setValueAtTime(0, ac.currentTime);
+    ambG.gain.linearRampToValueAtTime(0.35, ac.currentTime+1.5);
+    musicTimer = setInterval(musicTick, 420);
+    crackTimer = setInterval(()=>{ if(Math.random()<0.6) crackle(); }, 700);
+    setTimeout(musicTick, 300);
+  }
+
+  function stop(){
+    if(!ac) return;
+    clearInterval(musicTimer); clearInterval(crackTimer);
+    musicTimer = crackTimer = null;
+    started = false;
+    try{
+      musG.gain.cancelScheduledValues(ac.currentTime);
+      musG.gain.setValueAtTime(musG.gain.value, ac.currentTime);
+      musG.gain.linearRampToValueAtTime(0, ac.currentTime+0.3);
+      droneG.gain.linearRampToValueAtTime(0, ac.currentTime+0.3);
+      ambG.gain.linearRampToValueAtTime(0, ac.currentTime+0.3);
+    }catch(e){}
+    setTimeout(()=>{ if(!started){ try{ drones.forEach(d=>d.stop()); }catch(e){} drones=[]; if(ambNode){try{ambNode.stop()}catch(e){} ambNode=null;} } }, 400);
+  }
+
+  function setMuted(m){
+    muted = m;
+    if(m) stop(); else start();
+  }
+  function sfx(kind){
+    if(!ac || muted) return;
+    if(ac.state === 'suspended') ac.resume();
+    const t = ac.currentTime;
+    if(kind === 'click'){
+      const o=ac.createOscillator(), g=ac.createGain();
+      o.type='triangle'; o.frequency.setValueAtTime(660,t); o.frequency.exponentialRampToValueAtTime(330,t+0.06);
+      g.gain.setValueAtTime(0.18,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.09);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t+0.1);
+    } else if(kind === 'stamp'){
+      const o=ac.createOscillator(), g=ac.createGain();
+      o.type='sine'; o.frequency.setValueAtTime(180,t); o.frequency.exponentialRampToValueAtTime(60,t+0.22);
+      g.gain.setValueAtTime(0.35,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.3);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t+0.32);
+    } else if(kind === 'right'){
+      pluck(nf(7,1), 0.22, 1.2, master); setTimeout(()=>pluck(nf(9,1),0.2,1.2,master), 90);
+    } else if(kind === 'wrong'){
+      const o=ac.createOscillator(), g=ac.createGain();
+      o.type='sawtooth'; o.frequency.setValueAtTime(160,t); o.frequency.exponentialRampToValueAtTime(90,t+0.18);
+      g.gain.setValueAtTime(0.14,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.25);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t+0.27);
+    } else if(kind === 'rustle'){
+      if(!noiseBuf) return;
+      const s=ac.createBufferSource(); s.buffer=noiseBuf;
+      const bp=ac.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=2400; bp.Q.value=0.8;
+      const g=ac.createGain();
+      g.gain.setValueAtTime(0.0,t); g.gain.linearRampToValueAtTime(0.16,t+0.05);
+      g.gain.exponentialRampToValueAtTime(0.0005,t+0.4);
+      s.connect(bp); bp.connect(g); g.connect(master); s.start(t); s.stop(t+0.45);
+    }
+  }
+  return {start, stop, setMuted, sfx, isStarted:()=>started};
+})();
+
+/* ============================================================
+   4. МИР
+   ============================================================ */
+const WORLD = {minX:-20.5, maxX:28.5, minZ:-28.5, maxZ:28.5};
+
+const HUTS = [
+  {x:-10, z:8,  w:6.0, h:4.4, hw:3.0, hd:2.2},
+  {x:8,   z:11, w:5.6, h:4.2, hw:2.8, hd:2.1},
+  {x:18,  z:-6, w:6.2, h:4.6, hw:3.1, hd:2.2},
+  {x:-4,  z:19, w:5.4, h:4.0, hw:2.7, hd:2.0},
+  {x:20,  z:15, w:7.6, h:5.4, hw:3.8, hd:2.6, prince:true}
+];
+
+const FIRE = {x:0, z:-3};
+
+/* детерминированный генератор */
+let seed = 1337;
+function rnd(){ seed = (seed*1103515245 + 12345) & 0x7fffffff; return seed/0x7fffffff; }
+
+const TREES = [];
+(function genTrees(){
+  let tries = 0;
+  while(TREES.length < 30 && tries < 4000){
+    tries++;
+    const x = -19 + rnd()*47;
+    const z = -27 + rnd()*54;
+    let ok = true;
+    for(const h of HUTS) if(Math.abs(x-h.x) < h.hw+3.2 && Math.abs(z-h.z) < h.hd+3.0) ok=false;
+    if(Math.hypot(x-FIRE.x, z-FIRE.z) < 6) ok=false;
+    for(const g of GRAMOTY) if(Math.hypot(x-g.pos.x, z-g.pos.z) < 4) ok=false;
+    if(Math.abs(x) < 4 && z < 6) ok=false; // тропа
+    for(const t of TREES) if(Math.hypot(x-t.x, z-t.z) < 3.4) ok=false;
+    if(ok) TREES.push({x, z, h:4.2 + rnd()*2.6, s:0.8 + rnd()*0.5, ph:rnd()*6.28});
+  }
+})();
+
+const FENCE = [];
+(function genFence(){
+  const step = 2.4;
+  for(let z=-29; z<=29; z+=step){ FENCE.push({x:-21, z}); FENCE.push({x:29, z}); }
+  for(let x=-21; x<=29; x+=step){ FENCE.push({x, z:-29}); FENCE.push({x, z:29}); }
+})();
+
+const STARS = [];
+for(let i=0;i<170;i++) STARS.push({a:Math.random()*Math.PI*2, e:Math.random()*0.62, s:0.6+Math.random()*1.6, p:Math.random()*6.28});
+
+/* ============================================================
+   5. КАМЕРА И РЕНДЕР
+   ============================================================ */
+const cv = document.getElementById('game');
+const ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, F = 600, HZ = 300;
+const FOV = 1.05;
+const NEAR = 0.35;
+
+const cam = {x:0, z:-16, yaw:0, pitch:0, h:1.68};
+
+function resize(){
+  DPR = Math.min(window.devicePixelRatio||1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  cv.width = Math.floor(W*DPR); cv.height = Math.floor(H*DPR);
+  cv.style.width = W+'px'; cv.style.height = H+'px';
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  F = (H*0.5)/Math.tan(FOV/2);
+}
+window.addEventListener('resize', resize);
+
+function normAng(a){
+  while(a > Math.PI) a -= Math.PI*2;
+  while(a < -Math.PI) a += Math.PI*2;
+  return a;
+}
+
+function project(x, z){
+  const fx=Math.sin(cam.yaw), fz=Math.cos(cam.yaw);
+  const rx=Math.cos(cam.yaw), rz=-Math.sin(cam.yaw);
+  const dx=x-cam.x, dz=z-cam.z;
+  const depth = dx*fx + dz*fz;
+  if(depth < NEAR) return null;
+  const lat = dx*rx + dz*rz;
+  return {
+    sx: W/2 + (lat/depth)*F,
+    gy: HZ + (cam.h*F)/depth,
+    sc: F/depth,
+    depth
+  };
+}
+
+function projectPoly(pts){
+  const fx=Math.sin(cam.yaw), fz=Math.cos(cam.yaw);
+  const rx=Math.cos(cam.yaw), rz=-Math.sin(cam.yaw);
+  const cs = pts.map(p=>{
+    const dx=p[0]-cam.x, dz=p[1]-cam.z;
+    return {l: dx*rx + dz*rz, d: dx*fx + dz*fz};
+  });
+  const out=[];
+  for(let i=0;i<cs.length;i++){
+    const a=cs[i], b=cs[(i+1)%cs.length];
+    const ain = a.d >= NEAR, bin = b.d >= NEAR;
+    if(ain) out.push(a);
+    if(ain !== bin){
+      const t = (NEAR - a.d)/(b.d - a.d);
+      out.push({l: a.l + (b.l-a.l)*t, d: NEAR});
+    }
+  }
+  if(out.length < 3) return null;
+  return out.map(p=>({x: W/2 + (p.l/p.d)*F, y: HZ + (cam.h*F)/p.d}));
+}
+
+function fillPoly(pts, style){
+  const p = projectPoly(pts);
+  if(!p) return;
+  ctx.beginPath();
+  ctx.moveTo(p[0].x, p[0].y);
+  for(let i=1;i<p.length;i++) ctx.lineTo(p[i].x, p[i].y);
+  ctx.closePath();
+  ctx.fillStyle = style;
+  ctx.fill();
+}
+
+/* ---- рисование объектов ---- */
+function drawHut(sx, gy, sc, pw, ph, o, pal){
+  ctx.fillStyle = 'rgba(20,12,4,0.30)';
+  ctx.beginPath(); ctx.ellipse(sx, gy, pw*0.62, pw*0.15, 0, 0, 6.283); ctx.fill();
+
+  const wallH = ph*0.58;
+  ctx.fillStyle = '#8a5a32';
+  ctx.fillRect(sx-pw/2, gy-wallH, pw, wallH);
+  ctx.fillStyle = 'rgba(0,0,0,0.14)';
+  ctx.fillRect(sx-pw/2, gy-wallH, pw*0.28, wallH);
+
+  ctx.strokeStyle = 'rgba(50,28,10,0.4)';
+  ctx.lineWidth = Math.max(1, sc*0.02);
+  const logs = Math.max(3, Math.round(wallH/ (sc*0.22)));
+  for(let i=1;i<logs;i++){
+    const y = gy - wallH + (wallH/logs)*i;
+    ctx.beginPath(); ctx.moveTo(sx-pw/2, y); ctx.lineTo(sx+pw/2, y); ctx.stroke();
+  }
+
+  // крыша-солома
+  ctx.fillStyle = o.prince ? '#c8a04a' : '#d9b45c';
+  ctx.beginPath();
+  ctx.moveTo(sx-pw*0.66, gy-wallH+2);
+  ctx.lineTo(sx, gy-ph);
+  ctx.lineTo(sx+pw*0.66, gy-wallH+2);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(120,85,30,0.45)';
+  ctx.lineWidth = Math.max(1, sc*0.015);
+  for(let i=1;i<6;i++){
+    const t = i/6;
+    ctx.beginPath();
+    ctx.moveTo(sx-pw*0.66 + pw*0.66*t, gy-wallH+2 - (ph-wallH)*t);
+    ctx.lineTo(sx+pw*0.66 - pw*0.66*t, gy-wallH+2 - (ph-wallH)*t);
+    ctx.stroke();
+  }
+
+  // дверь
+  const dw = pw*0.15, dh = wallH*0.62;
+  ctx.fillStyle = '#5a3a1e';
+  ctx.fillRect(sx-dw/2, gy-dh, dw, dh);
+  ctx.fillStyle = '#3c2410';
+  ctx.fillRect(sx-dw/2+dw*0.42, gy-dh*0.55, dw*0.14, dw*0.14);
+
+  // окно со ставнем
+  const ww = pw*0.15, wh = wallH*0.24;
+  const wx = sx + pw*0.22, wy = gy - wallH*0.72;
+  ctx.fillStyle = '#2b1a0c';
+  ctx.fillRect(wx, wy, ww, wh);
+  ctx.strokeStyle = '#c9a24a';
+  ctx.lineWidth = Math.max(1, sc*0.02);
+  ctx.strokeRect(wx, wy, ww, wh);
+  ctx.beginPath(); ctx.moveTo(wx+ww/2, wy); ctx.lineTo(wx+ww/2, wy+wh); ctx.stroke();
+}
+
+function drawTree(sx, gy, sc, pw, ph, o, pal, T){
+  const sway = Math.sin(T*1.3 + o.ph)*pw*0.04;
+  ctx.fillStyle = 'rgba(20,12,4,0.22)';
+  ctx.beginPath(); ctx.ellipse(sx, gy, pw*0.34, pw*0.10, 0, 0, 6.283); ctx.fill();
+
+  const tw = pw*0.14, th = ph*0.66;
+  ctx.fillStyle = '#e8e2d2';
+  ctx.fillRect(sx-tw/2+sway*0.3, gy-th, tw, th);
+  ctx.fillStyle = 'rgba(40,30,20,0.55)';
+  for(let i=0;i<5;i++){
+    const yy = gy - th*(0.12 + i*0.17);
+    ctx.fillRect(sx-tw/2+sway*0.3, yy, tw*(0.3+((i*37)%50)/120), Math.max(1, sc*0.03));
+  }
+
+  const cr = pw*0.44;
+  const cy = gy - th - cr*0.3;
+  ctx.fillStyle = '#6f9a45';
+  ctx.beginPath(); ctx.arc(sx+sway, cy, cr, 0, 6.283); ctx.fill();
+  ctx.fillStyle = 'rgba(50,90,30,0.55)';
+  ctx.beginPath(); ctx.arc(sx+sway-cr*0.3, cy+cr*0.18, cr*0.68, 0, 6.283); ctx.fill();
+  ctx.fillStyle = 'rgba(150,200,90,0.45)';
+  ctx.beginPath(); ctx.arc(sx+sway+cr*0.34, cy-cr*0.3, cr*0.5, 0, 6.283); ctx.fill();
+}
+
+function drawPost(sx, gy, sc, pw, ph, o, pal){
+  ctx.fillStyle = '#6f4522';
+  ctx.beginPath();
+  ctx.moveTo(sx-pw/2, gy);
+  ctx.lineTo(sx-pw/2, gy-ph*0.9);
+  ctx.lineTo(sx, gy-ph);
+  ctx.lineTo(sx+pw/2, gy-ph*0.9);
+  ctx.lineTo(sx+pw/2, gy);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,0.22)';
+  ctx.fillRect(sx+pw*0.16, gy-ph*0.9, pw*0.34, ph*0.9);
+  ctx.fillStyle = 'rgba(255,220,150,0.12)';
+  ctx.fillRect(sx-pw/2, gy-ph*0.9, pw*0.2, ph*0.9);
+}
+
+function drawGramota(sx, gy, sc, pw, ph, o, pal, T){
+  const g = o.g;
+  const pulse = 0.55 + 0.45*Math.sin(T*2.4 + g.pos.x);
+  // столб света
+  const grd = ctx.createLinearGradient(0, gy-ph*2.2, 0, gy);
+  grd.addColorStop(0, 'rgba(255,225,140,0)');
+  grd.addColorStop(0.55, 'rgba(255,225,140,'+(0.16+0.14*pulse)+')');
+  grd.addColorStop(1, 'rgba(255,240,190,'+(0.5+0.3*pulse)+')');
+  ctx.fillStyle = grd;
+  ctx.fillRect(sx-pw*0.5, gy-ph*2.2, pw, ph*2.2);
+  // ореол
+  ctx.fillStyle = 'rgba(255,220,130,'+(0.18*pulse)+')';
+  ctx.beginPath(); ctx.arc(sx, gy-ph*0.9, pw*1.6, 0, 6.283); ctx.fill();
+  // свиток
+  ctx.fillStyle = '#f2e0b0';
+  ctx.strokeStyle = '#b0894a';
+  ctx.lineWidth = Math.max(1, sc*0.03);
+  const w = pw*0.8, h = ph*0.5;
+  ctx.beginPath();
+  ctx.rect(sx-w/2, gy-h*1.5, w, h);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#c9a24a';
+  ctx.fillRect(sx-w*0.6, gy-h*1.62, w*1.2, h*0.18);
+  ctx.fillRect(sx-w*0.6, gy-h*0.06, w*1.2, h*0.18);
+}
+
+/* ---- список билбордов ---- */
+const BILLBOARDS = [];
+function buildBillboards(){
+  BILLBOARDS.length = 0;
+  for(const p of FENCE) BILLBOARDS.push({x:p.x, z:p.z, w:1.0, h:2.9, kind:'post'});
+  for(const t of TREES) BILLBOARDS.push({x:t.x, z:t.z, w:3.6*t.s, h:t.h, kind:'tree', o:t});
+  for(const h of HUTS) BILLBOARDS.push({x:h.x, z:h.z, w:h.w, h:h.h, kind:'hut', o:h});
+  for(const g of GRAMOTY) BILLBOARDS.push({x:g.pos.x, z:g.pos.z, w:1.6, h:2.6, kind:'gramota', o:{g}});
+  BILLBOARDS.push({x:FIRE.x, z:FIRE.z, w:2.0, h:2.0, kind:'fire'});
+}
+
+/* ---- рисование сцены ---- */
+let T = 0;
+function render(){
+  const pal = PALETTES[Math.min(state.phase, PALETTES.length-1)];
+  HZ = H*0.5 + Math.tan(cam.pitch)*F;
+
+  // небо
+  const sky = ctx.createLinearGradient(0, 0, 0, Math.max(HZ, 1));
+  sky.addColorStop(0, pal.top);
+  sky.addColorStop(1, pal.bot);
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, W, Math.max(HZ, 0));
+
+  // звёзды
+  if(pal.stars > 0){
+    for(const s of STARS){
+      const diff = normAng(s.a - cam.yaw);
+      if(Math.abs(diff) > 1.15) continue;
+      const sx = W/2 + Math.tan(diff)*F;
+      const sy = HZ - s.e*H*0.62;
+      if(sy < -20 || sy > HZ) continue;
+      const tw = 0.55 + 0.45*Math.sin(T*2 + s.p);
+      ctx.fillStyle = 'rgba(255,255,240,'+(pal.stars*tw*0.9)+')';
+      ctx.beginPath(); ctx.arc(sx, sy, s.s, 0, 6.283); ctx.fill();
+    }
+  }
+
+  // солнце / луна
+  {
+    const sunAz = 1.9;
+    const diff = normAng(sunAz - cam.yaw);
+    if(Math.abs(diff) < 1.2){
+      const sx = W/2 + Math.tan(diff)*F;
+      const sy = HZ - H*0.26;
+      ctx.fillStyle = pal.sun;
+      ctx.globalAlpha = 0.9;
+      ctx.beginPath(); ctx.arc(sx, sy, H*0.055, 0, 6.283); ctx.fill();
+      ctx.globalAlpha = 0.18;
+      ctx.beginPath(); ctx.arc(sx, sy, H*0.13, 0, 6.283); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  // земля
+  const gg = ctx.createLinearGradient(0, Math.max(HZ,0), 0, H);
+  gg.addColorStop(0, pal.ground);
+  gg.addColorStop(1, pal.ground2);
+  ctx.fillStyle = gg;
+  ctx.fillRect(0, Math.max(HZ,0), W, H);
+
+  // река
+  fillPoly([[-60,-60],[-22,-60],[-22,60],[-60,60]], pal.water);
+  // блики-волны
+  ctx.strokeStyle = 'rgba(255,255,255,0.30)';
+  ctx.lineWidth = Math.max(1, Math.min(W,H)*0.0016);
+  for(let k=0;k<9;k++){
+    const wx = -58 + k*4.2;
+    let started = false;
+    ctx.beginPath();
+    for(let z=-58; z<=58; z+=3){
+      const p = project(wx + Math.sin(z*0.35 + T*1.1 + k)*1.2, z);
+      if(!p){ started=false; continue; }
+      const y = p.gy + Math.sin(z*0.5 + T*2.2 + k)*p.sc*0.18;
+      if(!started){ ctx.moveTo(p.sx, y); started = true; }
+      else ctx.lineTo(p.sx, y);
+    }
+    ctx.stroke();
+  }
+
+  // тропа
+  fillPoly([[-2.6,-30],[2.6,-30],[2.6,-3],[-2.6,-3]], 'rgba(196,160,104,0.75)');
+  fillPoly([[-2.6,-3],[2.6,-3],[16,6],[14,9]], 'rgba(196,160,104,0.6)');
+
+  // кострище
+  {
+    const ring = [];
+    for(let i=0;i<16;i++){
+      const a = i/16*Math.PI*2;
+      ring.push([FIRE.x + Math.cos(a)*3.2, FIRE.z + Math.sin(a)*3.2]);
+    }
+    fillPoly(ring, 'rgba(120,90,60,0.35)');
+    const f = project(FIRE.x, FIRE.z);
+    if(f){
+      const fl = 0.85 + 0.15*Math.sin(T*9);
+      ctx.fillStyle = '#ffb347';
+      ctx.beginPath();
+      ctx.moveTo(f.sx - 0.55*f.sc, f.gy);
+      ctx.quadraticCurveTo(f.sx - 0.25*f.sc, f.gy - 1.0*f.sc*fl, f.sx, f.gy - 1.5*f.sc*fl);
+      ctx.quadraticCurveTo(f.sx + 0.25*f.sc, f.gy - 1.0*f.sc*fl, f.sx + 0.55*f.sc, f.gy);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ffe08a';
+      ctx.beginPath();
+      ctx.moveTo(f.sx - 0.28*f.sc, f.gy);
+      ctx.quadraticCurveTo(f.sx, f.gy - 1.1*f.sc*fl, f.sx + 0.28*f.sc, f.gy);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(255,150,60,0.18)';
+      ctx.beginPath(); ctx.arc(f.sx, f.gy - 0.7*f.sc, 2.2*f.sc, 0, 6.283); ctx.fill();
+    }
+  }
+
+  // билборды: сортировка по глубине
+  const vis = [];
+  const fx=Math.sin(cam.yaw), fz=Math.cos(cam.yaw);
+  const rx=Math.cos(cam.yaw), rz=-Math.sin(cam.yaw);
+  for(const b of BILLBOARDS){
+    const dx=b.x-cam.x, dz=b.z-cam.z;
+    const depth = dx*fx + dz*fz;
+    if(depth < NEAR || depth > 62) continue;
+    const lat = dx*rx + dz*rz;
+    const sx = W/2 + (lat/depth)*F;
+    const sc = F/depth;
+    const halfW = b.w*sc*0.5;
+    if(sx + halfW < -40 || sx - halfW > W + 40) continue;
+    vis.push({b, depth, sx, sc});
+  }
+  vis.sort((a,b)=> b.depth - a.depth);
+
+  for(const v of vis){
+    const b = v.b, sx = v.sx, sc = v.sc;
+    const gy = HZ + (cam.h*F)/v.depth;
+    const pw = b.w*sc, ph = b.h*sc;
+    ctx.globalAlpha = Math.max(0.25, Math.min(1, 1 - (v.depth-25)/45));
+    if(b.kind === 'post') drawPost(sx, gy, sc, pw, ph, b, pal);
+    else if(b.kind === 'tree') drawTree(sx, gy, sc, pw, ph, b.o, pal, T);
+    else if(b.kind === 'hut') drawHut(sx, gy, sc, pw, ph, b.o, pal);
+    else if(b.kind === 'gramota') drawGramota(sx, gy, sc, pw, ph, b.o, pal, T);
+    ctx.globalAlpha = 1;
+  }
+
+  // тон освещения
+  ctx.fillStyle = pal.tint;
+  ctx.fillRect(0, 0, W, H);
+
+  // виньетка
+  const vg = ctx.createRadialGradient(W/2, H/2, Math.min(W,H)*0.35, W/2, H/2, Math.max(W,H)*0.75);
+  vg.addColorStop(0, 'rgba(0,0,0,0)');
+  vg.addColorStop(1, 'rgba(20,10,0,0.42)');
+  ctx.fillStyle = vg;
+  ctx.fillRect(0, 0, W, H);
+}
+
+/* ============================================================
+   6. МИНИ-КАРТА
+   ============================================================ */
+const mm = document.getElementById('minimap');
+const mmx = mm.getContext('2d');
+function drawMinimap(){
+  const S = 150;
+  mmx.clearRect(0,0,S,S);
+  mmx.fillStyle = 'rgba(30,22,12,0.65)';
+  mmx.fillRect(0,0,S,S);
+  const M = (x,z)=> [ (x+30)/60*S, (z+30)/60*S ];
+
+  // река
+  mmx.fillStyle = 'rgba(90,150,180,0.55)';
+  const r1 = M(-60,-60), r2 = M(-22,60);
+  mmx.fillRect(0, 0, M(-22,0)[0], S);
+
+  // избы
+  mmx.fillStyle = 'rgba(200,150,90,0.85)';
+  for(const h of HUTS){
+    const p = M(h.x - h.hw, h.z - h.hd);
+    mmx.fillRect(p[0], p[1], (h.hw*2/60)*S, (h.hd*2/60)*S);
+  }
+  // костёр
+  mmx.fillStyle = 'rgba(255,150,60,0.9)';
+  const fp = M(FIRE.x, FIRE.z);
+  mmx.beginPath(); mmx.arc(fp[0], fp[1], 3, 0, 6.283); mmx.fill();
+
+  // грамоты
+  const blink = 0.55 + 0.45*Math.sin(T*3.2);
+  for(const g of GRAMOTY){
+    if(state.collected.has(g.id)) continue;
+    const p = M(g.pos.x, g.pos.z);
+    mmx.fillStyle = 'rgba(255,225,130,'+(0.55+0.45*blink)+')';
+    mmx.beginPath(); mmx.arc(p[0], p[1], 3.6, 0, 6.283); mmx.fill();
+    mmx.strokeStyle = 'rgba(255,240,190,'+(0.5*blink)+')';
+    mmx.lineWidth = 1;
+    mmx.beginPath(); mmx.arc(p[0], p[1], 6 + blink*3, 0, 6.283); mmx.stroke();
+  }
+
+  // игрок
+  const pp = M(cam.x, cam.z);
+  mmx.save();
+  mmx.translate(pp[0], pp[1]);
+  mmx.rotate(-cam.yaw);
+  mmx.fillStyle = '#fff3cf';
+  mmx.beginPath();
+  mmx.moveTo(0,-6); mmx.lineTo(4.2,5); mmx.lineTo(0,2.6); mmx.lineTo(-4.2,5);
+  mmx.closePath(); mmx.fill();
+  mmx.restore();
+}
+
+/* ============================================================
+   7. УПРАВЛЕНИЕ
+   ============================================================ */
+const keys = {};
+let touchLook = null;
+let dpad = {up:false, down:false, left:false, right:false};
+
+window.addEventListener('keydown', e=>{
+  keys[e.key.toLowerCase()] = true;
+  if(e.key === 'Escape' && state.screen === 'walk' && document.pointerLockElement) document.exitPointerLock();
+  if((e.key === 'e' || e.key === 'E' || e.key === 'у' || e.key === 'У') && state.screen === 'walk'){ tryTake(); }
+  if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase())) e.preventDefault();
+});
+window.addEventListener('keyup', e=>{ keys[e.key.toLowerCase()] = false; });
+
+cv.addEventListener('click', ()=>{
+  if(state.screen !== 'walk') return;
+  if(cv.requestPointerLock) cv.requestPointerLock();
+});
+document.addEventListener('mousemove', e=>{
+  if(document.pointerLockElement === cv){
+    cam.yaw -= e.movementX * 0.0025;
+    cam.pitch -= e.movementY * 0.0025;
+    cam.pitch = Math.max(-0.55, Math.min(0.55, cam.pitch));
+  }
+});
+
+cv.addEventListener('touchstart', e=>{
+  if(state.screen !== 'walk') return;
+  const t = e.changedTouches[0];
+  touchLook = {id:t.identifier, x:t.clientX, y:t.clientY};
+}, {passive:true});
+cv.addEventListener('touchmove', e=>{
+  if(state.screen !== 'walk') return;
+  e.preventDefault();
+  if(!touchLook) return;
+  for(const t of e.changedTouches){
+    if(t.identifier !== touchLook.id) continue;
+    const dx = t.clientX - touchLook.x, dy = t.clientY - touchLook.y;
+    cam.yaw -= dx * 0.004;
+    cam.pitch -= dy * 0.004;
+    cam.pitch = Math.max(-0.55, Math.min(0.55, cam.pitch));
+    touchLook.x = t.clientX; touchLook.y = t.clientY;
+  }
+}, {passive:false});
+cv.addEventListener('touchend', ()=>{ touchLook = null; }, {passive:true});
+
+document.querySelectorAll('#dpad .db').forEach(btn=>{
+  const dir = btn.dataset.dir;
+  const on = e=>{ e.preventDefault(); dpad[dir] = true; };
+  const off = e=>{ e.preventDefault(); dpad[dir] = false; };
+  btn.addEventListener('touchstart', on, {passive:false});
+  btn.addEventListener('touchend', off, {passive:false});
+  btn.addEventListener('touchcancel', off, {passive:false});
+  btn.addEventListener('mousedown', on);
+  btn.addEventListener('mouseup', off);
+  btn.addEventListener('mouseleave', off);
+});
+
+/* ============================================================
+   8. ФИЗИКА / КОЛЛИЗИИ
+   ============================================================ */
+function collides(x, z){
+  if(x < WORLD.minX || x > WORLD.maxX || z < WORLD.minZ || z > WORLD.maxZ) return true;
+  for(const h of HUTS){
+    if(Math.abs(x-h.x) < h.hw + 0.6 && Math.abs(z-h.z) < h.hd + 0.6) return true;
+  }
+  for(const t of TREES){
+    if(Math.hypot(x-t.x, z-t.z) < 1.5) return true;
+  }
+  if(Math.hypot(x-FIRE.x, z-FIRE.z) < 2.0) return true;
+  return false;
+}
+
+function update(dt){
+  if(state.screen !== 'walk') return;
+  let fwd = 0, str = 0;
+  if(keys['w'] || keys['arrowup'] || keys['ц'] || dpad.up) fwd += 1;
+  if(keys['s'] || keys['arrowdown'] || keys['ы'] || dpad.down) fwd -= 1;
+  if(keys['d'] || keys['arrowright'] || keys['в'] || dpad.right) str += 1;
+  if(keys['a'] || keys['arrowleft'] || keys['ф'] || dpad.left) str -= 1;
+  if(keys['arrowleft'] || keys['q']) cam.yaw += 1.6*dt;
+  if(keys['arrowright'] || keys['e2']) cam.yaw -= 1.6*dt;
+
+  const sp = (keys['shift'] ? 7.0 : 4.2) * dt;
+  if(fwd || str){
+    const len = Math.hypot(fwd, str);
+    const fx = Math.sin(cam.yaw), fz = Math.cos(cam.yaw);
+    const rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw);
+    const nx = cam.x + ((fx*fwd + rx*str)/len)*sp;
+    const nz = cam.z + ((fz*fwd + rz*str)/len)*sp;
+    if(!collides(nx, nz)){ cam.x = nx; cam.z = nz; }
+    else if(!collides(nx, cam.z)) cam.x = nx;
+    else if(!collides(cam.x, nz)) cam.z = nz;
+  }
+
+  // ближайшая грамота
+  let near = null, best = 3.2;
+  for(const g of GRAMOTY){
+    if(state.collected.has(g.id)) continue;
+    const d = Math.hypot(g.pos.x - cam.x, g.pos.z - cam.z);
+    if(d < best){ best = d; near = g; }
+  }
+  if(near !== state.nearest){
+    state.nearest = near;
+    document.getElementById('takeBtn').classList.toggle('hidden', !near);
+  }
+}
+
+/* ============================================================
+   9. ИНТЕРФЕЙС: экраны
+   ============================================================ */
+const elTitle = document.getElementById('title');
+const elHud = document.getElementById('hud');
+const elScroll = document.getElementById('scrollScreen');
+const elParch = document.getElementById('parchment');
+const elFinal = document.getElementById('finalScreen');
+const elFinalBody = document.getElementById('finalBody');
+const elGallery = document.getElementById('galleryScreen');
+const elToast = document.getElementById('toast');
+
+function show(el){ el.classList.remove('hidden'); }
+function hide(el){ el.classList.add('hidden'); }
+
+let toastTimer = null;
+function toast(msg, ms){
+  elToast.textContent = msg;
+  elToast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> elToast.classList.remove('show'), ms||2600);
+}
+
+function setScreen(s){
+  state.screen = s;
+  hide(elTitle); hide(elHud); hide(elScroll); hide(elFinal); hide(elGallery);
+  if(s === 'title'){ show(elTitle); }
+  else if(s === 'walk'){ show(elHud); }
+  else if(s === 'scroll'){ show(elScroll); }
+  else if(s === 'final'){ show(elFinal); }
+  else if(s === 'gallery'){ show(elGallery); }
+  if(s !== 'walk' && document.pointerLockElement){ document.exitPointerLock(); }
+}
+
+function updateHud(){
+  document.getElementById('counter').textContent = 'Грамот: ' + state.collected.size + ' / 5';
+  document.getElementById('phaseName').textContent = PALETTES[Math.min(state.phase,4)].name;
+}
+
+/* ---- свиток с грамотой ---- */
+function openScroll(g){
+  state.quiz = {g, step:'quote', qi:0, tried:false, errorsHere:0};
+  setScreen('scroll');
+  renderScroll();
+}
+
+function renderScroll(){
+  const q = state.quiz;
+  const g = q.g;
+  elParch.innerHTML = '';
+
+  if(q.step === 'quote'){
+    const head = document.createElement('div');
+    head.className = 'scrollHead';
+    head.textContent = g.title;
+    elParch.appendChild(head);
+
+    const p = document.createElement('div');
+    p.className = 'quote';
+    const b = document.createElement('span');
+    b.className = 'bukvica';
+    b.textContent = g.quote.charAt(0);
+    p.appendChild(b);
+    p.appendChild(document.createTextNode(g.quote.slice(1)));
+    elParch.appendChild(p);
+
+    const t = document.createElement('div');
+    t.className = 'topic';
+    t.textContent = 'Тема: ' + g.topic;
+    elParch.appendChild(t);
+
+    const c = document.createElement('div');
+    c.className = 'center';
+    const btn = document.createElement('button');
+    btn.className = 'btn big';
+    btn.textContent = 'Читать далее';
+    btn.onclick = ()=>{ Sound.sfx('click'); q.step='quiz'; q.qi=0; q.tried=false; renderScroll(); };
+    c.appendChild(btn);
+    elParch.appendChild(c);
+    Sound.sfx('rustle');
+    return;
+  }
+
+  if(q.step === 'quiz'){
+    const cur = g.qs[q.qi];
+    const head = document.createElement('div');
+    head.className = 'scrollHead';
+    head.textContent = g.title + ' · вопрос ' + (q.qi+1) + ' из ' + g.qs.length;
+    elParch.appendChild(head);
+
+    const qt = document.createElement('div');
+    qt.className = 'qtext';
+    qt.textContent = cur.q;
+    elParch.appendChild(qt);
+
+    // перемешиваем варианты
+    const order = cur.opts.map((o,i)=>({o,i}));
+    for(let i=order.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [order[i],order[j]] = [order[j],order[i]];
+    }
+
+    const explainBox = document.createElement('div');
+    explainBox.className = 'explain hidden';
+
+    const nextBox = document.createElement('div');
+    nextBox.className = 'center';
+
+    order.forEach(item=>{
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = item.o;
+      btn.onclick = ()=>{
+        if(btn.disabled) return;
+        const correct = item.i === cur.ok;
+        if(correct){
+          btn.classList.add('right');
+          Sound.sfx('right');
+          explainBox.textContent = '✓ Верно. ' + cur.why;
+          explainBox.classList.remove('hidden');
+          [...elParch.querySelectorAll('.opt')].forEach(x=>x.disabled = true);
+          const nb = document.createElement('button');
+          nb.className = 'btn big';
+          nb.textContent = (q.qi < g.qs.length-1) ? 'Дальше' : 'Знаете ли вы?';
+          nb.onclick = ()=>{
+            Sound.sfx('click');
+            q.qi++;
+            if(q.qi < g.qs.length){ q.tried=false; renderScroll(); }
+            else { q.step='fact'; renderScroll(); }
+          };
+          nextBox.appendChild(nb);
+        } else {
+          btn.classList.add('wrong');
+          btn.disabled = true;
+          if(!q.tried){ state.errors++; q.tried = true; save(); }
+          Sound.sfx('wrong');
+          explainBox.textContent = '✗ Не то. ' + cur.why + ' Попробуй ещё раз.';
+          explainBox.classList.remove('hidden');
+        }
+      };
+      elParch.appendChild(btn);
+    });
+
+    elParch.appendChild(explainBox);
+    elParch.appendChild(nextBox);
+    return;
+  }
+
+  if(q.step === 'fact'){
+    const head = document.createElement('div');
+    head.className = 'scrollHead';
+    head.textContent = 'Знаете ли вы?';
+    elParch.appendChild(head);
+
+    const f = document.createElement('div');
+    f.className = 'fact';
+    f.textContent = g.fact;
+    elParch.appendChild(f);
+
+    const c = document.createElement('div');
+    c.className = 'center';
+    const btn = document.createElement('button');
+    btn.className = 'btn big';
+    btn.textContent = 'Приклеить грамоту на карту';
+    btn.onclick = ()=> finishGramota(g);
+    c.appendChild(btn);
+    elParch.appendChild(c);
+    return;
+  }
+}
+
+function finishGramota(g){
+  Sound.sfx('stamp');
+  state.collected.add(g.id);
+  state.phase = Math.min(state.collected.size, 4);
+  save();
+  updateHud();
+  toast(g.phrase, 3200);
+  setScreen('walk');
+  if(state.collected.size >= 5){
+    setTimeout(()=> openFinal(), 1200);
+  }
+}
+
+/* ---- финальное испытание ---- */
+function openFinal(){
+  state.final = {placed:[], pool:[...FINAL_STEPS].sort(()=>Math.random()-0.5), errors:0};
+  setScreen('final');
+  renderFinal();
+}
+
+function renderFinal(){
+  const f = state.final;
+  elFinalBody.innerHTML = '';
+
+  const h = document.createElement('div');
+  h.className = 'finTitle';
+  h.textContent = 'Испытание пути: «Из варяг в греки»';
+  elFinalBody.appendChild(h);
+
+  const s = document.createElement('div');
+  s.className = 'finSub';
+  s.textContent = 'Расставь шесть шагов пути по порядку — от Балтики до Царьграда.';
+  elFinalBody.appendChild(s);
+
+  const slots = document.createElement('div');
+  slots.className = 'slots';
+  for(let i=0;i<FINAL_STEPS.length;i++){
+    const d = document.createElement('div');
+    d.className = 'slot' + (f.placed[i] ? ' filled' : '');
+    d.textContent = f.placed[i] || (i+1);
+    slots.appendChild(d);
+  }
+  elFinalBody.appendChild(slots);
+
+  const pool = document.createElement('div');
+  pool.className = 'pool';
+  f.pool.forEach((step, idx)=>{
+    if(f.placed.includes(step)) return;
+    const b = document.createElement('button');
+    b.className = 'tile';
+    b.textContent = step;
+    b.onclick = ()=>{
+      const nextIdx = f.placed.length;
+      if(step === FINAL_STEPS[nextIdx]){
+        f.placed.push(step);
+        Sound.sfx('click');
+        if(f.placed.length === FINAL_STEPS.length){ setTimeout(showRank, 500); }
+        renderFinal();
+      } else {
+        f.errors++; state.errors++; save();
+        Sound.sfx('wrong');
+        b.classList.add('shake');
+        setTimeout(()=> b.classList.remove('shake'), 400);
+        toast('Не по порядку — вспомни, где какой отрезок пути.', 1800);
+      }
+    };
+    pool.appendChild(b);
+  });
+  elFinalBody.appendChild(pool);
+
+  const st = document.createElement('div');
+  st.className = 'stats';
+  st.textContent = 'Ошибок на этом испытании: ' + f.errors;
+  elFinalBody.appendChild(st);
+}
+
+function showRank(){
+  const errs = state.errors;
+  let rank = RANKS[RANKS.length-1].name;
+  for(const r of RANKS){ if(errs <= r.max){ rank = r.name; break; } }
+
+  elFinalBody.innerHTML = '';
+
+  const h = document.createElement('div');
+  h.className = 'finTitle';
+  h.textContent = 'Путь пройден';
+  elFinalBody.appendChild(h);
+
+  const rk = document.createElement('div');
+  rk.className = 'rankBig';
+  rk.textContent = 'Звание: ' + rank;
+  elFinalBody.appendChild(rk);
+
+  const st = document.createElement('div');
+  st.className = 'stats';
+  st.innerHTML = 'Грамот собрано: 5 из 5<br>Всего ошибок: ' + errs;
+  elFinalBody.appendChild(st);
+
+  const fw = document.createElement('div');
+  fw.className = 'finalWords';
+  fw.textContent = '«Сколько бы ни было племён — земля одна: её зовут Русь. У каждого слова и каждого узора есть свой след из глубины веков».';
+  elFinalBody.appendChild(fw);
+
+  const c = document.createElement('div');
+  c.className = 'center';
+
+  const b1 = document.createElement('button');
+  b1.className = 'btn big';
+  b1.textContent = 'Открыть «Летопись сцен»';
+  b1.onclick = ()=>{ Sound.sfx('click'); openGallery(); };
+  c.appendChild(b1);
+
+  const b2 = document.createElement('button');
+  b2.className = 'btn';
+  b2.style.marginLeft = '8px';
+  b2.textContent = 'На титул';
+  b2.onclick = ()=>{ Sound.sfx('click'); setScreen('title'); };
+  c.appendChild(b2);
+
+  elFinalBody.appendChild(c);
+
+  Sound.sfx('stamp');
+  save();
+}
+
+/* ============================================================
+   10. ГАЛЕРЕЯ
+   ============================================================ */
+const PAINTINGS = [
+  {t:'Славянское городище', d:'Посёлок на высоком берегу реки: частокол, избы под соломой, дым над крышами.'},
+  {t:'Путь из варяг в греки', d:'Ладьи с товарами идут по реке — от Балтики к Чёрному морю и Царьграду.'},
+  {t:'Дары леса, поля и реки', d:'Земледелец в поле и бортник у дуба: хлеб, мёд и рыба.'},
+  {t:'Вече у частокола', d:'Сход посёлка: решают всем миром, кто пойдёт в поход, а кто останется.'},
+  {t:'Ярослав Мудрый и книжники', d:'Князь, школы, библиотеки и Софийский собор в Киеве.'}
+];
+
+function paintScene(cv2, idx){
+  const w = 640, h = 430;
+  cv2.width = w; cv2.height = h;
+  const c = cv2.getContext('2d');
+
+  const skies = [
+    ['#a8cfe9','#f9dcae'],
+    ['#7fb6de','#f6e0b4'],
+    ['#e9b071','#f7d59a'],
+    ['#e0a45c','#f5d6a0'],
+    ['#b9a2c4','#f2d3a2']
+  ];
+  const s = skies[idx] || skies[0];
+  const sky = c.createLinearGradient(0,0,0,h*0.62);
+  sky.addColorStop(0, s[0]); sky.addColorStop(1, s[1]);
+  c.fillStyle = sky; c.fillRect(0,0,w,h);
+
+  c.fillStyle = 'rgba(255,240,190,.85)';
+  c.beginPath(); c.arc(w*0.78, h*0.2, 34, 0, 6.283); c.fill();
+
+  const hill = (y, col)=>{
+    c.fillStyle = col;
+    c.beginPath();
+    c.moveTo(0, h);
+    c.lineTo(0, y);
+    c.quadraticCurveTo(w*0.35, y-40, w*0.6, y+10);
+    c.quadraticCurveTo(w*0.85, y+50, w, y-10);
+    c.lineTo(w, h);
+    c.closePath(); c.fill();
+  };
+  const river = (y)=>{
+    c.fillStyle = '#6fa8c4';
+    c.beginPath();
+    c.moveTo(0, h);
+    c.lineTo(0, y+30);
+    c.quadraticCurveTo(w*0.4, y-10, w, y+50);
+    c.lineTo(w, h);
+    c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.35)';
+    c.lineWidth = 2;
+    for(let i=0;i<5;i++){
+      c.beginPath();
+      c.moveTo(20, y+50+i*22);
+      c.quadraticCurveTo(w*0.5, y+30+i*22, w-20, y+70+i*22);
+      c.stroke();
+    }
+  };
+  const hut = (x,y,sc)=>{
+    c.fillStyle = '#8a5a32';
+    c.fillRect(x-30*sc, y-26*sc, 60*sc, 26*sc);
+    c.fillStyle = '#d9b45c';
+    c.beginPath();
+    c.moveTo(x-38*sc, y-26*sc);
+    c.lineTo(x, y-52*sc);
+    c.lineTo(x+38*sc, y-26*sc);
+    c.closePath(); c.fill();
+    c.fillStyle = '#3c2410';
+    c.fillRect(x-6*sc, y-16*sc, 12*sc, 16*sc);
+  };
+  const birch = (x,y,sc)=>{
+    c.fillStyle = '#e8e2d2';
+    c.fillRect(x-3*sc, y-60*sc, 6*sc, 60*sc);
+    c.fillStyle = '#6f9a45';
+    c.beginPath(); c.arc(x, y-68*sc, 20*sc, 0, 6.283); c.fill();
+  };
+  const palisade = (x0,x1,y,sc)=>{
+    c.fillStyle = '#6f4522';
+    for(let x=x0;x<=x1;x+=8*sc){
+      c.beginPath();
+      c.moveTo(x-3*sc, y);
+      c.lineTo(x-3*sc, y-18*sc);
+      c.lineTo(x, y-24*sc);
+      c.lineTo(x+3*sc, y-18*sc);
+      c.lineTo(x+3*sc, y);
+      c.closePath(); c.fill();
+    }
+  };
+
+  if(idx === 0){
+    hill(h*0.55, '#7f9a52');
+    hill(h*0.72, '#6b8a45');
+    river(h*0.80);
+    palisade(60, 560, h*0.55, 1.1);
+    hut(160, h*0.55, 1.1);
+    hut(330, h*0.55, 1.0);
+    hut(470, h*0.55, 1.2);
+    birch(90, h*0.5, 1.0);
+    birch(560, h*0.52, 1.1);
+  } else if(idx === 1){
+    c.fillStyle = '#6fa8c4';
+    c.fillRect(0, h*0.42, w, h*0.58);
+    hill(h*0.42, '#7f9a52');
+    for(let i=0;i<7;i++){
+      c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(0, h*0.5 + i*26);
+      c.quadraticCurveTo(w*0.5, h*0.5 + i*26 - 10, w, h*0.5 + i*26 + 6);
+      c.stroke();
+    }
+    const boat = (x,y,sc)=>{
+      c.fillStyle = '#7a4a22';
+      c.beginPath();
+      c.moveTo(x-46*sc, y);
+      c.quadraticCurveTo(x, y+20*sc, x+46*sc, y);
+      c.lineTo(x+38*sc, y+14*sc);
+      c.quadraticCurveTo(x, y+28*sc, x-38*sc, y+14*sc);
+      c.closePath(); c.fill();
+      c.fillStyle = '#e8d9b0';
+      c.beginPath();
+      c.moveTo(x-22*sc, y+2*sc);
+      c.lineTo(x, y-46*sc);
+      c.lineTo(x+22*sc, y+2*sc);
+      c.closePath(); c.fill();
+      c.strokeStyle = '#8a5a32'; c.lineWidth = 2*sc;
+      c.beginPath(); c.moveTo(x, y-46*sc); c.lineTo(x, y+10*sc); c.stroke();
+    };
+    boat(140, h*0.55, 1.1);
+    boat(360, h*0.66, 1.35);
+    boat(540, h*0.52, 0.9);
+  } else if(idx === 2){
+    hill(h*0.5, '#8fa85a');
+    c.fillStyle = '#c8a04a';
+    for(let i=0;i<8;i++) c.fillRect(0, h*0.52 + i*14, w*0.62, 5);
+    // земледелец
+    c.fillStyle = '#5a3a1e';
+    c.beginPath(); c.arc(120, h*0.44, 14, 0, 6.283); c.fill();
+    c.fillRect(104, h*0.46, 32, 54);
+    c.strokeStyle = '#5a3a1e'; c.lineWidth = 5;
+    c.beginPath(); c.moveTo(134, h*0.5); c.lineTo(176, h*0.56); c.stroke();
+    c.beginPath(); c.arc(178, h*0.56, 12, 0, 3.14); c.stroke();
+    // дуб с бортником
+    c.fillStyle = '#6b4a24';
+    c.fillRect(430, h*0.26, 34, 120);
+    c.fillStyle = '#4f7a35';
+    c.beginPath(); c.arc(447, h*0.24, 58, 0, 6.283); c.fill();
+    c.fillStyle = '#2f2412';
+    c.beginPath(); c.arc(447, h*0.30, 9, 0, 6.283); c.fill();
+    c.fillStyle = '#5a3a1e';
+    c.fillRect(452, h*0.30, 12, 34);
+    for(let i=0;i<6;i++){
+      c.fillStyle = '#f2d36a';
+      c.beginPath();
+      c.arc(360 + i*30, h*0.16 + (i%2)*22, 5, 0, 6.283);
+      c.fill();
+    }
+    river(h*0.74);
+  } else if(idx === 3){
+    hill(h*0.5, '#7f9a52');
+    palisade(40, 600, h*0.52, 1.2);
+    // толпа
+    for(let i=0;i<11;i++){
+      const x = 70 + i*48;
+      const y = h*0.62 + (i%3)*12;
+      c.fillStyle = i%2 ? '#4a3320' : '#5f4227';
+      c.beginPath(); c.arc(x, y-40, 13, 0, 6.283); c.fill();
+      c.fillRect(x-14, y-28, 28, 56);
+    }
+    // оратор на возвышении
+    c.fillStyle = '#3d2a14';
+    c.beginPath(); c.arc(320, h*0.42, 15, 0, 6.283); c.fill();
+    c.fillRect(304, h*0.44, 32, 58);
+    c.strokeStyle = '#3d2a14'; c.lineWidth = 5;
+    c.beginPath(); c.moveTo(336, h*0.48); c.lineTo(376, h*0.40); c.stroke();
+    c.fillStyle = '#6b4a24';
+    c.fillRect(280, h*0.56, 80, 16);
+  } else {
+    hill(h*0.56, '#8fa85a');
+    // Софийский собор
+    c.fillStyle = '#e6dcc4';
+    c.fillRect(250, h*0.34, 200, 130);
+    c.fillStyle = '#d6c9ab';
+    c.fillRect(250, h*0.34, 200, 16);
+    for(let i=0;i<3;i++){
+      const x = 285 + i*65;
+      c.fillStyle = '#c9a24a';
+      c.beginPath(); c.arc(x, h*0.30, 24, Math.PI, 0); c.fill();
+      c.fillRect(x-4, h*0.18, 8, 14);
+      c.beginPath(); c.arc(x, h*0.18, 5, 0, 6.283); c.fill();
+    }
+    // князь с книгой
+    c.fillStyle = '#7a2f1a';
+    c.beginPath(); c.arc(110, h*0.44, 18, 0, 6.283); c.fill();
+    c.fillRect(86, h*0.47, 48, 74);
+    c.fillStyle = '#f2e0b0';
+    c.fillRect(140, h*0.52, 44, 30);
+    // книжники за столом
+    for(let i=0;i<3;i++){
+      const x = 420 + i*66;
+      c.fillStyle = '#4a3320';
+      c.beginPath(); c.arc(x, h*0.56, 12, 0, 6.283); c.fill();
+      c.fillRect(x-13, h*0.58, 26, 46);
+      c.fillStyle = '#f2e0b0';
+      c.fillRect(x-16, h*0.66, 32, 10);
+    }
+  }
+
+  // общая рамка-орнамент
+  c.strokeStyle = 'rgba(150,110,60,.55)';
+  c.lineWidth = 6;
+  c.strokeRect(10, 10, w-20, h-20);
+  c.strokeStyle = 'rgba(190,150,90,.5)';
+  c.lineWidth = 2;
+  c.strokeRect(20, 20, w-40, h-40);
+}
+
+function buildGallery(){
+  const grid = document.getElementById('galGrid');
+  grid.innerHTML = '';
+  PAINTINGS.forEach((p, i)=>{
+    const card = document.createElement('div');
+    card.className = 'galCard';
+    const cnv = document.createElement('canvas');
+    paintScene(cnv, i);
+    card.appendChild(cnv);
+    const cap = document.createElement('div');
+    cap.className = 'galCap';
+    const b = document.createElement('b');
+    b.textContent = (i+1) + '. ' + p.t;
+    cap.appendChild(b);
+    cap.appendChild(document.createTextNode(p.d));
+    card.appendChild(cap);
+    grid.appendChild(card);
+  });
+}
+
+function openGallery(){
+  buildGallery();
+  setScreen('gallery');
+}
+
+/* ============================================================
+   11. ЗАПУСК
+   ============================================================ */
+function tryTake(){
+  if(state.screen !== 'walk' || !state.nearest) return;
+  Sound.sfx('click');
+  openScroll(state.nearest);
+}
+
+function startGame(){
+  Sound.start();
+  setScreen('walk');
+  updateHud();
+  if(!document.pointerLockElement && cv.requestPointerLock) cv.requestPointerLock();
+}
+
+function bindUI(){
+  document.getElementById('startBtn').onclick = ()=>{ Sound.sfx('click'); startGame(); };
+  document.getElementById('galleryBtn').onclick = ()=>{ Sound.sfx('click'); openGallery(); };
+  document.getElementById('galClose').onclick = ()=>{ Sound.sfx('click'); setScreen('title'); };
+  document.getElementById('takeBtn').onclick = tryTake;
+
+  const mb = document.getElementById('muteBtn');
+  const mb2 = document.getElementById('muteBtn2');
+  function refreshMute(){
+    const t = state.soundOn ? '♪' : '✕';
+    mb.textContent = t; mb2.textContent = t;
+  }
+  function toggleMute(){
+    state.soundOn = !state.soundOn;
+    Sound.setMuted(!state.soundOn);
+    refreshMute();
+    save();
+  }
+  mb.onclick = toggleMute;
+  mb2.onclick = toggleMute;
+  refreshMute();
+}
+
+/* цикл */
+let last = performance.now();
+function loop(now){
+  const dt = Math.min(0.05, (now - last)/1000);
+  last = now;
+  T += dt;
+  update(dt);
+  if(state.screen === 'walk' || state.screen === 'scroll' || state.screen === 'final'){
+    render();
+    if(state.screen === 'walk') drawMinimap();
+  }
+  requestAnimationFrame(loop);
+}
+
+function init(){
+  resize();
+  load();
+  buildBillboards();
+  bindUI();
+  updateHud();
+  paintScene(document.getElementById('titleArt'), 0);
+  // подсказка про телефон
+  if('ontouchstart' in window){
+    document.getElementById('dpad').style.display = 'grid';
+    document.getElementById('hintBar').textContent = 'Свайп — осмотр · кнопки слева — ходьба';
+  }
+  setScreen('title');
+  requestAnimationFrame(loop);
+}
+
+init();
+})();
+</script>
+</body>
+</html>
