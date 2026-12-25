@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Памятка: право на продолжение обучения в 10 классе</title>
+<style>
+  :root{
+    --ink:#1d2b3a; --paper:#f4f7fa; --card:#ffffff;
+    --blue:#1c5d99; --deep:#123a5c; --sky:#dcebf7;
+    --gold:#c9932b; --gold-soft:#f6ecd9; --ok:#2e7d4f; --ok-soft:#e4f2e9;
+    --warn:#a3491b; --warn-soft:#f9ece4;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{font-family:"PT Sans", Arial, sans-serif; background:var(--paper); color:var(--ink); font-size:17px; line-height:1.55;}
+  .wrap{max-width:900px; margin:0 auto; padding:0 20px 60px;}
+
+  header.hero{background:linear-gradient(160deg, var(--deep) 0%, var(--blue) 70%, #2e77b8 100%); color:#fff; padding:46px 20px 40px;}
+  .hero-in{max-width:900px; margin:0 auto;}
+  .hero .cap{font-size:14px; letter-spacing:.12em; text-transform:uppercase; color:#bfd8ef; margin-bottom:10px;}
+  .hero h1{font-size:34px; line-height:1.2; font-weight:700; max-width:700px;}
+  .hero p{margin-top:14px; color:#e3eef8; max-width:640px; font-size:18px;}
+  .badge-row{display:flex; flex-wrap:wrap; gap:10px; margin-top:20px;}
+  .badge{background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.35); border-radius:999px; padding:6px 16px; font-size:14px;}
+
+  section{margin-top:46px;}
+  .kicker{font-size:13px; letter-spacing:.1em; text-transform:uppercase; color:var(--blue); font-weight:700; margin-bottom:8px;}
+  h2{font-size:26px; color:var(--deep); line-height:1.25; margin-bottom:14px;}
+  p + p{margin-top:10px;}
+
+  .law{background:var(--gold-soft); border-left:4px solid var(--gold); border-radius:0 12px 12px 0; padding:18px 22px; margin-top:18px;}
+  .law b{color:#7a5a12;}
+
+  .grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; margin-top:20px;}
+  .card{background:var(--card); border:1px solid #dce5ee; border-radius:14px; padding:20px 22px; box-shadow:0 1px 3px rgba(18,58,92,.06); transition:transform .25s, box-shadow .25s;}
+  .card:hover{transform:translateY(-3px); box-shadow:0 8px 20px rgba(18,58,92,.12);}
+  .card .ic{width:44px; height:44px; border-radius:12px; background:var(--sky); display:flex; align-items:center; justify-content:center; margin-bottom:12px;}
+  .card .ic svg{width:24px; height:24px;}
+  .card h3{font-size:18px; color:var(--deep); margin-bottom:6px;}
+  .card p{font-size:15.5px; color:#41556b;}
+
+  .steps{counter-reset:st; margin-top:20px; display:grid; gap:14px;}
+  .step{background:var(--card); border:1px solid #dce5ee; border-radius:14px; padding:18px 20px 18px 66px; position:relative;}
+  .step::before{counter-increment:st; content:counter(st); position:absolute; left:16px; top:20px; width:34px; height:34px; border-radius:50%; background:var(--blue); color:#fff; font-weight:700; display:flex; align-items:center; justify-content:center; font-size:16px;}
+  .step h3{font-size:17.5px; color:var(--deep); margin-bottom:4px;}
+  .step p{font-size:15.5px; color:#41556b;}
+
+  details{background:var(--card); border:1px solid #dce5ee; border-radius:12px; padding:0; margin-top:12px; overflow:hidden;}
+  summary{padding:16px 20px; font-weight:700; color:var(--deep); cursor:pointer; list-style:none; display:flex; align-items:center; gap:10px;}
+  summary::-webkit-details-marker{display:none;}
+  summary::before{content:"+"; width:26px; height:26px; border-radius:50%; background:var(--sky); color:var(--blue); font-weight:700; display:flex; align-items:center; justify-content:center; flex:none; transition:transform .2s;}
+  details[open] summary::before{transform:rotate(45deg);}
+  details .ans{padding:0 20px 16px 56px; color:#41556b; font-size:15.5px;}
+  details .ans p + p{margin-top:8px;}
+
+  .callout{border-radius:14px; padding:20px 24px; margin-top:18px;}
+  .callout.ok{background:var(--ok-soft); border-left:4px solid var(--ok);}
+  .callout.warn{background:var(--warn-soft); border-left:4px solid var(--warn);}
+  .callout h3{font-size:18px; margin-bottom:6px;}
+  .callout.ok h3{color:var(--ok);}
+  .callout.warn h3{color:var(--warn);}
+  .callout p{font-size:15.5px;}
+
+  table{width:100%; border-collapse:collapse; margin-top:18px; background:var(--card); border-radius:12px; overflow:hidden; box-shadow:0 1px 3px rgba(18,58,92,.06);}
+  th{background:var(--deep); color:#fff; text-align:left; padding:12px 16px; font-size:14.5px;}
+  td{padding:12px 16px; border-top:1px solid #e4ecf3; font-size:15px; vertical-align:top;}
+  td b{color:var(--deep);}
+  .tw{overflow-x:auto;}
+  .note{font-size:13.5px; color:#6b7f93; margin-top:10px;}
+
+  .phones{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin-top:18px;}
+  .phone{background:var(--card); border:1px solid #dce5ee; border-radius:14px; padding:16px 20px; display:flex; align-items:center; gap:14px;}
+  .phone .n{font-size:24px; font-weight:700; color:var(--deep);}
+  .phone .t{font-size:14px; color:#41556b;}
+
+  footer{margin-top:50px; background:var(--deep); color:#c8dcee; border-radius:16px; padding:26px 28px; font-size:14px;}
+  footer b{color:#fff;}
+  .top-link{display:inline-block; margin-top:12px; color:#bfd8ef; text-decoration:none; border-bottom:1px dashed #7fa8cc;}
+  .top-link:hover{color:#fff;}
+
+  .reveal{opacity:0; transform:translateY(18px); transition:opacity .6s ease, transform .6s ease;}
+  .reveal.on{opacity:1; transform:none;}
+  @media (prefers-reduced-motion: reduce){ .reveal{opacity:1; transform:none; transition:none;} .card:hover{transform:none;} }
+  @media (max-width:640px){
+    .hero h1{font-size:26px;}
+    .step{padding-left:58px;}
+    details .ans{padding-left:20px;}
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-in">
+    <div class="cap">Памятка для родителей и обучающихся · 9 класс</div>
+    <h1>После 9 класса есть право учиться дальше — в 10 классе</h1>
+    <p>Что говорит закон о среднем общем образовании, что школа обязана сделать и как действовать, если ребёнок хочет продолжить обучение.</p>
+    <div class="badge-row">
+      <span class="badge">Среднее общее образование — обязательный уровень</span>
+      <span class="badge">Отчисление «за получением образования» запрещено</span>
+      <span class="badge">Аттестат выдают в течение 3 дней</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<section class="reveal">
+  <div class="kicker">Суть</div>
+  <h2>Каждый выпускник 9 класса вправе продолжить обучение</h2>
+  <p>Успешно освоивший программу основного общего образования и получивший аттестат обучающийся <b>имеет право продолжить обучение в 10 классе</b> — независимо от оценок в аттестате и результатов ОГЭ.</p>
+  <p>Судебная практика подтверждает: попытки отчислить девятиклассника «за получением образования» с целью не допустить его в 10 класс <b>прямо запрещены законом</b>. Это разъяснено в решении Верховного Суда РФ № 45-КАД26-10-К7.</p>
+  <div class="law">
+    <b>Правовая основа:</b> Федеральный закон «Об образовании в Российской Федерации» № 273-ФЗ — статьи 10, 60, 61, 66, 67; решение ВС РФ № 45-КАД26-10-К7; письма Минпросвещения России № ОК-1838/03 и № ОК-2140/03; постановление Конституционного Суда РФ № 39-П.
+  </div>
+</section>
+
+<section class="reveal">
+  <div class="kicker">Ваши права</div>
+  <h2>Что гарантирует закон</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1c5d99" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg></div>
+      <h3>Право на обучение</h3>
+      <p>Среднее общее образование (10–11 классы) — обязательный уровень образования, а не привилегия для отличников.</p>
+    </div>
+    <div class="card">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1c5d99" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+      <h3>Защита от отчисления</h3>
+      <p>Отчислить девятиклассника «за получением образования» нельзя: закон прямо запрещает такие действия.</p>
+    </div>
+    <div class="card">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1c5d99" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h4M7 13h6M7 17h8"/></svg></div>
+      <h3>Аттестат — вовремя</h3>
+      <p>Аттестат за 9 класс обязаны выдать в течение 3 дней после приказа об отчислении из организации — его не вправе «задерживать» на каникулы.</p>
+    </div>
+    <div class="card">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1c5d99" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div>
+      <h3>Заранее — об отборе</h3>
+      <p>Если в 10 классе есть индивидуальный отбор или конкурс, школа обязана заблаговременно разместить его правила, чтобы семьи могли подготовиться.</p>
+    </div>
+  </div>
+</section>
+
+<section class="reveal">
+  <div class="kicker">Как действовать</div>
+  <h2>Пять шагов для семьи</h2>
+  <div class="steps">
+    <div class="step"><h3>Обсудите выбор с ребёнком</h3><p>И 10 класс, и колледж — равноправные и нормальные пути. Решение остаётся за семьёй, исходить нужно из интересов ребёнка, а не из давления обстоятельств.</p></div>
+    <div class="step"><h3>Узнайте условия приёма заранее</h3><p>Правила приёма в 10 класс, включая индивидуальный отбор, школа публикует заблаговременно на своём сайте. Ознакомьтесь с ними до подачи документов.</p></div>
+    <div class="step"><h3>Подайте документы в 10 класс</h3><p>Если ребёнок хочет продолжать обучение — подавайте документы. Отказ в приёме возможен только при отсутствии свободных мест или по результатам установленного отбора.</p></div>
+    <div class="step"><h3>Получите аттестат вовремя</h3><p>Аттестат об основном общем образовании обязаны выдать в течение 3 дней после приказа об отчислении. Если срок пропущен — обращайтесь к администрации школы.</p></div>
+    <div class="step"><h3>Обращайтесь за защитой прав</h3><p>Если нарушают право на образование — пишите обращение к директору школы, а затем в учредитель (управление образования) или в органы прокуратуры.</p></div>
+  </div>
+</section>
+
+<section class="reveal">
+  <div class="kicker">Вопросы и ответы</div>
+  <h2>Частые вопросы</h2>
+  <details open>
+    <summary>Могут ли не принять в 10 класс из-за оценок в аттестате?</summary>
+    <div class="ans"><p>Нет. Сам по себе аттестат за 9 класс даёт право продолжить обучение. Отказать в приёме могут только при отсутствии свободных мест либо по результатам индивидуального отбора, если он установлен и проведён по опубликованным правилам.</p></div>
+  </details>
+  <details>
+    <summary>Что такое индивидуальный отбор?</summary>
+    <div class="ans"><p>Это процедура приёма при превышении числа желающих над количеством мест: аттестационные испытания, конкурс аттестатов и другие формы. Школа обязана заранее опубликовать правила отбора — в сроки, позволяющие подготовиться и подать документы.</p></div>
+  </details>
+  <details>
+    <summary>Обязаны ли родители писать заявление об отчислении?</summary>
+    <div class="ans"><p>Отчисление обучающегося в связи с получением образования оформляется приказом организации. При этом удержание аттестата в какой-либо срок «до начала каникул» или иное затягивание выдачи неправомерно: документ выдают в течение 3 дней после приказа.</p></div>
+  </details>
+  <details>
+    <summary>Куда обращаться, если права нарушены?</summary>
+    <div class="ans"><p>Первый шаг — письменное обращение к директору школы. Если ответа нет или он не устраивает — обращение в учредителя школы (управление образования) и в органы прокуратуры, которые контролируют соблюдение права на образование.</p></div>
+  </details>
+</section>
+
+<section class="reveal">
+  <div class="kicker">Что обязан сделать</div>
+  <h2>Обязанности школы</h2>
+  <div class="tw">
+  <table>
+    <thead><tr><th>Обязанность</th><th>Норма</th></tr></thead>
+    <tbody>
+      <tr><td>Обеспечить возможность получения среднего общего образования выпускниками 9 классов</td><td><b>Статьи 10, 66, 67 ФЗ-273</b></td></tr>
+      <tr><td>Не допускать отчисление обучающихся «за получением образования»</td><td><b>Статья 61 ФЗ-273</b>, решение ВС РФ № 45-КАД26-10-К7</td></tr>
+      <tr><td>Заблаговременно информировать об индивидуальном отборе при приёме в 10 класс</td><td><b>Разъяснения Минпросвещения</b>, письма № ОК-1838/03, № ОК-2140/03</td></tr>
+      <tr><td>Выдать аттестат за 9 класс в течение 3 дней после приказа об отчислении</td><td><b>Порядок выдачи аттестатов</b></td></tr>
+      <tr><td>Информировать обучающихся и родителей о правах и порядке продолжения обучения</td><td><b>Статья 10 ФЗ-273</b></td></tr>
+    </tbody>
+  </table>
+  <div class="note">Разъяснения территориального органа управления образованием носят информационно-разъяснительный характер и не создают новых норм права — они поясняют действующее законодательство.</div>
+  </div>
+</section>
+
+<section class="reveal">
+  <div class="kicker">Куда обращаться</div>
+  <h2>Если право на образование нарушено</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>1. Директор школы</h3>
+      <p>Письменное обращение с описанием ситуации и ссылкой на право ребёнка продолжить обучение. Школа обязана дать ответ.</p>
+    </div>
+    <div class="card">
+      <h3>2. Управление образования</h3>
+      <p>Учредитель школы контролирует соблюдение порядка приёма и выдачи документов. Можно приложить копию обращения в школу.</p>
+    </div>
+    <div class="card">
+      <h3>3. Прокуратура</h3>
+      <p>Органы прокуратуры осуществляют надзор за соблюдением права на образование. Обращение можно подать письменно или через интернет-приёмную.</p>
+    </div>
+  </div>
+  <div class="callout ok">
+    <h3>Главное</h3>
+    <p>Хотите учиться дальше — подавайте документы в 10 класс. Право на образование закреплено законом, и его защищают суды и органы надзора. Решение о пути после 9 класса — за семьёй.</p>
+  </div>
+</section>
+
+<footer>
+  <b>Памятка подготовлена по разъяснениям регионального центра образования.</b><br>
+  Документ носит информационный характер. Перед обращением в органы и организации рекомендуется сверить актуальные редакции норм права.
+  <br><a class="top-link" href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Вернуться к началу страницы</a>
+</footer>
+
+</div>
+<script>
+(function(){
+  var els = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window)) { els.forEach(function(e){ e.classList.add('on'); }); return; }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting) { en.target.classList.add('on'); io.unobserve(en.target); }
+    });
+  }, {threshold:.08});
+  els.forEach(function(e){ io.observe(e); });
+})();
+</script>
+</body>
+</html>
