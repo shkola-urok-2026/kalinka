@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Единая методология преподавания русского языка и литературы</title>
+<style>
+  :root{
+    --ink:#3e2b1f;
+    --paper:#faf5ec;
+    --parch:#f3e9d6;
+    --card:#fffdf7;
+    --accent:#8b2f2f;
+    --accent2:#b3541e;
+    --gold:#c9a227;
+    --line:#e2d5bd;
+    --muted:#7a6a55;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    font-family:Georgia,'Times New Roman',serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.65;
+  }
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px;}
+  /* ---------- HEADER ---------- */
+  header{
+    background:linear-gradient(160deg,#5a1f1f 0%,#7a2a24 55%,#93402a 100%);
+    color:#f8ecd7;
+    padding:44px 20px 38px;
+    position:relative;
+    overflow:hidden;
+  }
+  header::before{
+    content:'';
+    position:absolute;inset:0;
+    background:
+      radial-gradient(circle at 85% 15%, rgba(201,162,39,.18), transparent 45%),
+      radial-gradient(circle at 10% 90%, rgba(201,162,39,.12), transparent 40%);
+  }
+  .head-in{position:relative;max-width:960px;margin:0 auto;}
+  .quill{font-size:44px;line-height:1;margin-bottom:10px;}
+  .badge-line{
+    display:inline-block;
+    border:1px solid rgba(248,236,215,.45);
+    border-radius:999px;
+    padding:5px 16px;
+    font-size:.8rem;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    margin-bottom:16px;
+  }
+  header h1{
+    font-size:clamp(1.6rem,4.2vw,2.4rem);
+    font-weight:normal;
+    letter-spacing:.01em;
+    margin-bottom:12px;
+  }
+  header p{
+    max-width:680px;
+    color:#f0e2c6;
+    font-size:1.02rem;
+  }
+  /* ---------- TOC ---------- */
+  .toc{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:22px 24px;
+    margin:-26px auto 34px;
+    position:relative;
+    box-shadow:0 6px 18px rgba(62,43,31,.08);
+  }
+  .toc h2{
+    font-size:1.05rem;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    color:var(--accent);
+    margin-bottom:12px;
+  }
+  .toc ol{list-style:none;counter-reset:toc;}
+  .toc li{counter-increment:toc;padding:5px 0;border-bottom:1px dashed var(--line);}
+  .toc li:last-child{border-bottom:none;}
+  .toc a{color:var(--ink);text-decoration:none;display:flex;gap:12px;align-items:baseline;}
+  .toc a:hover{color:var(--accent2);}
+  .toc a::before{
+    content:counter(toc,decimal-leading-zero);
+    font-size:.8rem;color:var(--gold);font-weight:bold;letter-spacing:.05em;
+  }
+  /* ---------- SECTIONS ---------- */
+  section{margin-bottom:44px;scroll-margin-top:20px;}
+  .sec-head{display:flex;align-items:center;gap:14px;margin-bottom:16px;}
+  .sec-num{
+    flex:0 0 auto;
+    width:44px;height:44px;border-radius:50%;
+    background:var(--accent);color:#f8ecd7;
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.05rem;font-weight:bold;
+  }
+  h2.sec-title{font-size:1.45rem;font-weight:normal;color:var(--ink);}
+  h3{
+    font-size:1.1rem;color:var(--accent2);
+    margin:22px 0 8px;font-weight:bold;
+  }
+  p{margin-bottom:12px;}
+  .lead{
+    background:var(--parch);
+    border-left:4px solid var(--gold);
+    border-radius:0 10px 10px 0;
+    padding:14px 18px;
+    font-style:italic;
+    color:#5d4632;
+  }
+  /* ---------- CARDS ---------- */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:16px 0;}
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:16px 18px;
+    transition:transform .18s, box-shadow .18s;
+  }
+  .card:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(62,43,31,.1);}
+  .card .ico{font-size:1.6rem;margin-bottom:8px;}
+  .card b{color:var(--accent);}
+  .card p{margin:0;font-size:.95rem;}
+  /* ---------- LISTS ---------- */
+  ul.clean{list-style:none;margin:12px 0;}
+  ul.clean li{
+    padding:8px 0 8px 30px;position:relative;
+    border-bottom:1px dashed var(--line);
+  }
+  ul.clean li:last-child{border-bottom:none;}
+  ul.clean li::before{content:'❧';position:absolute;left:4px;color:var(--gold);}
+  ol.steps{margin:12px 0 12px 22px;}
+  ol.steps li{padding:6px 0;}
+  ol.steps li b{color:var(--accent);}
+  /* ---------- TABLE ---------- */
+  .tbl-wrap{overflow-x:auto;margin:16px 0;}
+  table{width:100%;border-collapse:collapse;font-size:.95rem;background:var(--card);border-radius:12px;overflow:hidden;}
+  th{
+    background:var(--accent);color:#f8ecd7;
+    text-align:left;padding:11px 14px;font-weight:bold;
+  }
+  td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tr:last-child td{border-bottom:none;}
+  tr:nth-child(even) td{background:#fbf7ee;}
+  /* ---------- QUOTE ---------- */
+  blockquote{
+    margin:18px 0;padding:16px 20px 16px 54px;
+    background:var(--parch);border-radius:12px;
+    position:relative;font-style:italic;color:#5d4632;
+  }
+  blockquote::before{
+    content:'«';position:absolute;left:16px;top:6px;
+    font-size:2.2rem;color:var(--gold);font-family:Georgia,serif;
+  }
+  /* ---------- HIGHLIGHT BOX ---------- */
+  .note{
+    background:#fdf6e3;
+    border:1px solid var(--gold);
+    border-radius:12px;
+    padding:16px 18px;margin:16px 0;
+  }
+  .note b{color:var(--accent);}
+  /* ---------- VALUES CHIPS ---------- */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;}
+  .chip{
+    background:var(--parch);border:1px solid var(--line);
+    border-radius:999px;padding:6px 14px;font-size:.88rem;color:#5d4632;
+  }
+  /* ---------- FOOTER ---------- */
+  footer{
+    background:#3e2b1f;color:#d8c7a8;
+    padding:30px 20px;text-align:center;
+    margin-top:40px;font-size:.92rem;
+  }
+  footer b{color:#f0e2c6;}
+  .top-link{
+    display:inline-block;margin-top:12px;color:var(--gold);
+    text-decoration:none;border:1px solid var(--gold);
+    border-radius:999px;padding:7px 18px;
+  }
+  .top-link:hover{background:rgba(201,162,39,.15);}
+  @media (max-width:600px){
+    .sec-head{gap:10px;}
+    .sec-num{width:36px;height:36px;font-size:.9rem;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-in">
+    <div class="quill">🪶</div>
+    <div class="badge-line">Информация Минпросвещения России</div>
+    <h1>Единая сбалансированная методология преподавания русского языка и литературы</h1>
+    <p>При реализации основных общеобразовательных и профессиональных образовательных программ — основы межпредметной координации, воспитания и непрерывного филологического образования.</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+<div class="toc" id="toc">
+  <h2>Содержание</h2>
+  <ol>
+    <li><a href="#s1">Введение: зачем нужна единая методология</a></li>
+    <li><a href="#s2">Ключевые характеристики суверенной образовательной системы</a></li>
+    <li><a href="#s3">Модель межпредметной координации: задачи</a></li>
+    <li><a href="#s4">Что уже сделано: проведённая работа</a></li>
+    <li><a href="#s5">Ценностная составляющая предметов</a></li>
+    <li><a href="#s6">Подходы к проектированию учебников</a></li>
+    <li><a href="#s7">Непрерывное филологическое образование</a></li>
+    <li><a href="#s8">Выводы и методологические основы</a></li>
+  </ol>
+</div>
+
+<section id="s1">
+  <div class="sec-head"><div class="sec-num">1</div><h2 class="sec-title">Введение: зачем нужна единая методология</h2></div>
+  <p class="lead">Русский литературный язык объединяет народы нашей страны и является средством формирования гражданской и образовательной идентичности, а литература на русском языке — носительницей важных для самосознания народа смыслов и духовно-нравственных представлений.</p>
+  <p>Изучение русского языка и литературы играет ведущую роль в воспитании гражданственности, патриотического чувства и традиционных российских духовно-нравственных ценностей, в сохранении исторической преемственности поколений.</p>
+  <div class="note"><b>Цель проекта</b> — разработать фундаментальные основы координации школьных курсов русского языка и литературы с сохранением методической специфики каждого предмета и создать модель межпредметной координации в преподавании.</div>
+  <h3>Что объединяет эти предметы</h3>
+  <div class="cards">
+    <div class="card"><div class="ico">💬</div><p><b>Общее понятийное ядро:</b> текст, стиль, структура текста, тема, эстетическая функция.</p></div>
+    <div class="card"><div class="ico">📖</div><p><b>Ориентация на понимание</b> «чужого» текста в культурно-историческом контексте и создание собственного текста.</p></div>
+    <div class="card"><div class="ico">❤️</div><p><b>Воспитание любви к слову</b>, интереса к чтению, изучения духовной культуры, воплощённой в языке.</p></div>
+    <div class="card"><div class="ico">⚖️</div><p><b>Различия тоже важны:</b> курс языка строится по системе языка, курс литературы — по историко-литературному процессу.</p></div>
+  </div>
+</section>
+
+<section id="s2">
+  <div class="sec-head"><div class="sec-num">2</div><h2 class="sec-title">Ключевые характеристики суверенной образовательной системы</h2></div>
+  <p>Методология опирается на принципы суверенной системы образования: её <b>самодостаточность</b> (собственные стандарты, инфраструктура, кадры) и способность <b>самостоятельно определять стратегические направления развития</b>.</p>
+  <p class="lead">Нормативная опора: Федеральный закон «Об образовании в РФ» № 273-ФЗ, ФГОС ООО и ФГОС СОО, федеральные образовательные программы основного и среднего общего образования.</p>
+</section>
+
+<section id="s3">
+  <div class="sec-head"><div class="sec-num">3</div><h2 class="sec-title">Модель межпредметной координации: задачи</h2></div>
+  <ol class="steps">
+    <li><b>Проанализировать</b> современное состояние преподавания русского языка и литературы с позиций их связей.</li>
+    <li><b>Определить степень разработанности</b> проблемы взаимосвязанного преподавания и методической оснащённости.</li>
+    <li><b>Выявить аспекты координации</b> методик изучения смежных филологических понятий и явлений.</li>
+    <li><b>Разработать дидактические подходы</b>, основанные на системных связях предметов как дисциплин о духовной культуре.</li>
+    <li><b>Определить принципы:</b> герменевтический, историко-культурный и аксиологический подходы.</li>
+    <li><b>Создать практические модели</b> межпредметной координации, направленные на духовно-нравственное развитие школьников.</li>
+    <li><b>Определить состав лексикографических источников</b> для эффективного преподавания и преемственности знаний.</li>
+  </ol>
+</section>
+
+<section id="s4">
+  <div class="sec-head"><div class="sec-num">4</div><h2 class="sec-title">Что уже сделано: проведённая работа</h2></div>
+  <ul class="clean">
+    <li>Подготовлена <b>аналитическая справка</b> о проблемах реализации федеральных рабочих программ по русскому языку и литературе — на основе анализа публикаций учителей и мониторингов 2022–2024 годов.</li>
+    <li>Проведены <b>два Всероссийских семинара</b> «Методическое сопровождение реализации ФГОС ООО: лучшие практики молодых учителей».</li>
+    <li>Проведена <b>Всероссийская научно-практическая конференция</b> «Сохранение и укрепление традиционных российских духовно-нравственных ценностей в общеобразовательной школе» (Общественная палата РФ, май 2024 года).</li>
+    <li>Регулярно проводятся <b>семинары для учителей новых регионов</b> по предметам «Русский язык», «Родной язык», «Литература» и «Родная литература».</li>
+    <li>Подготовлены <b>методические рекомендации</b>: «Я иду на урок» (5–6 классы), «Эффективные методики и технологии» (10–11 классы), «Моя семья. Тепло родного дома» (5–7 классы).</li>
+  </ul>
+</section>
+
+<section id="s5">
+  <div class="sec-head"><div class="sec-num">5</div><h2 class="sec-title">Ценностная составляющая предметов</h2></div>
+  <p>На основе анализа федеральных рабочих программ выявлены общие ценностные позиции двух предметов:</p>
+  <div class="cards">
+    <div class="card"><div class="ico">🇷🇺</div><p><b>Русский язык:</b> осознание общероссийской гражданственности, уважение к языку как общероссийской ценности и средству общения и получения знаний.</p></div>
+    <div class="card"><div class="ico">📚</div><p><b>Литература:</b> потребность в качественном чтении, культура читательского восприятия, чувство причастности к отечественной культуре.</p></div>
+    <div class="card"><div class="ico">🕊️</div><p><b>Аксиологическая сфера:</b> воспитание на основе высоких духовно-нравственных идеалов, воплощённых в отечественной и зарубежной литературе.</p></div>
+    <div class="card"><div class="ico">🧭</div><p><b>Личностное развитие:</b> язык как инструмент формирования мировоззрения и социальных отношений.</p></div>
+  </div>
+  <h3>Единая направленность методологии</h3>
+  <div class="chips">
+    <span class="chip">Традиционные духовно-нравственные ценности</span>
+    <span class="chip">Сохранение культурного кода нации</span>
+    <span class="chip">Приобщение к культурному наследию</span>
+    <span class="chip">Усиление воспитательной составляющей</span>
+    <span class="chip">Развитие речевой культуры</span>
+  </div>
+</section>
+
+<section id="s6">
+  <div class="sec-head"><div class="sec-num">6</div><h2 class="sec-title">Подходы к проектированию учебников</h2></div>
+  <h3>Учебники русского языка</h3>
+  <ul class="clean">
+    <li><b>Патриотический, национально ориентированный подход</b> — в отборе текстов, рубрик и методике работы с ними, без морализаторства.</li>
+    <li><b>Рубрики с культурно-историческим контекстом:</b> этимологические экскурсы, тексты о промыслах и объектах наследия, рассказы о выдающихся людях страны.</li>
+    <li><b>Текст как мотив, средство и результат обучения</b> — речевые умения формируются на материале классических и современных текстов, включая тексты «новой природы» с инфографикой.</li>
+    <li><b>Системно-деятельностный подход:</b> наблюдение → теория → практические задания → употребление в речи.</li>
+    <li><b>В старших классах — нормы литературного языка</b> и функциональные стили, этикетное и этическое общение в цифровой среде.</li>
+    <li><b>Практическая направленность</b> дидактического материала, включая подготовку к ЕГЭ.</li>
+  </ul>
+  <h3>Учебники литературы</h3>
+  <ul class="clean">
+    <li><b>Ценностный аспект — доминанта:</b> воспитание гражданского самосознания через золотой фонд отечественной литературы.</li>
+    <li><b>Художественный текст в центре:</b> подготовленный (объём, фрагменты, навигация, иллюстрации) и снабжённый методическим аппаратом.</li>
+    <li><b>Комментарии и система вопросов</b> для анализа, интерпретации и создания собственных текстов: сочинений, аннотаций, рецензий, проектов.</li>
+    <li><b>Работа со словами-концептами,</b> связанными с изучаемыми произведениями.</li>
+  </ul>
+</section>
+
+<section id="s7">
+  <div class="sec-head"><div class="sec-num">7</div><h2 class="sec-title">Непрерывное филологическое образование</h2></div>
+  <p class="lead">Динамичное развитие языка, филологического знания и информационных технологий требует новых подходов к обучению грамотности, освоению видов речевой деятельности и ресурсов творчества — для детей и для взрослых.</p>
+  <h3>Ключевые идеи раздела</h3>
+  <div class="cards">
+    <div class="card"><div class="ico">👦👧</div><p><b>Воспитание читающего поколения:</b> осознанное и продуктивное чтение, сохранение классического наследия, интерес к современной литературе.</p></div>
+    <div class="card"><div class="ico">💬</div><p><b>Новые форматы:</b> книжные сообщества в телеграм-каналах, диалог авторов и читателей на привлекательных площадках.</p></div>
+    <div class="card"><div class="ico">🤝</div><p><b>Развитие эмпатии:</b> «филологическое творчество ученика» — сочинения, обсуждения, осовременивающие проблемы литературных героев.</p></div>
+    <div class="card"><div class="ico">🧠</div><p><b>Рациоцентрический подход</b> в сочетании с эмоцентрическими формами: анализ событий, аналогии, универсальные идеалы долга, чести и добра.</p></div>
+    <div class="card"><div class="ico">📜</div><p><b>Ресурсы Национального словарного фонда</b> рекомендуется привлекать при реализации образовательных программ.</p></div>
+    <div class="card"><div class="ico">🔍</div><p><b>Чтение классики — добровольное</b> и заинтересованное, в формате увлекательного исследовательского проекта.</p></div>
+  </div>
+  <blockquote>Приобщить к чтению должно всё педагогическое сообщество школы: изучение художественной литературы станет подспорьем для творческой деятельности в любой области — от точных наук до химико-биологического цикла.</blockquote>
+</section>
+
+<section id="s8">
+  <div class="sec-head"><div class="sec-num">8</div><h2 class="sec-title">Выводы и методологические основы</h2></div>
+  <p>Русский язык и литература составляют <b>ядро школьного гуманитарного образования</b>: они формируют языковую личность, приобщают к красоте художественного слова и потенциалу словесного искусства.</p>
+  <h3>На чём строится изучение русского языка</h3>
+  <ul class="clean">
+    <li>Язык — <b>сложная многоуровневая система</b> со знаково-информационной природой.</li>
+    <li>Опора на <b>текст</b> как целостную единицу языка, речи и культуры и как инструмент обучения.</li>
+    <li>Разграничение <b>языка и речи</b>, понимание нормативности литературного языка.</li>
+    <li>Понимание языка как <b>развивающейся системы</b> — в единстве синхронии и диахронии.</li>
+  </ul>
+  <h3>На чём строится изучение литературы</h3>
+  <ul class="clean">
+    <li><b>Первичное эмоциональное восприятие</b> произведения с дальнейшим осмыслением и обогащением.</li>
+    <li>Постижение произведения в <b>единстве формы и содержания</b>, толкование художественного образа при соотнесении с авторской позицией.</li>
+    <li>Изучение литературного процесса на <b>историко-хронологической основе</b> с учётом многообразия культурных факторов.</li>
+    <li>Освоение <b>духовного опыта</b>, внимание к литературной критике и бытию литературы во времени — в кино, театре, живописи, музыке.</li>
+  </ul>
+  <h3>Подготовка педагогических кадров: предложения</h3>
+  <ol class="steps">
+    <li><b>Усилить компонент</b> формирования читательских компетенций и осмысленного восприятия художественного текста.</li>
+    <li><b>Вести систематическую работу</b> через курсы по выбору, литературные кружки и программы поддержки чтения.</li>
+    <li><b>Применять методы проектной деятельности</b>, читательские дневники, викторины, квесты и фестивали на педагогической практике.</li>
+    <li><b>Совершенствовать подготовку</b> учителей для преподавания в поликультурной среде.</li>
+    <li><b>Развивать электронную образовательную среду</b> и дистанционное повышение квалификации.</li>
+    <li><b>Обеспечить межпредметное взаимодействие</b> по развитию читательской грамотности и речи.</li>
+    <li><b>Расширить мероприятия</b> к юбилейным датам и проводить научные конференции по подготовке педагогов.</li>
+  </ol>
+  <div class="note"><b>Перспективы.</b> Дальнейшая разработка Методологии требует анализа изменений нормативных документов 2025–2026 годов, результатов мониторингов 2025–2026 годов и научного анализа концепций единых учебников по русскому языку и литературе.</div>
+</section>
+
+</div>
+
+<footer>
+  <b>Единая сбалансированная методология преподавания русского языка и литературы</b><br>
+  Материал Минпросвещения России для педагогов и руководителей образовательных организаций<br>
+  <a class="top-link" href="#toc">↑ К содержанию</a>
+</footer>
+
+</body>
+</html>
