@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>«Старт в инновации» — XXVI Международная конференция проектных работ</title>
+<style>
+:root{
+  --navy:#0b1f4b; --navy2:#123068; --blue:#1c6fd6; --sky:#4da3f0; --ice:#eaf3fc;
+  --paper:#f7fafd; --ink:#15243f; --muted:#5a6b85; --gold:#f5a623; --line:#d7e4f2;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"PT Sans",Arial,sans-serif; color:var(--ink); background:var(--paper); line-height:1.55; font-size:17px}
+.wrap{max-width:1060px; margin:0 auto; padding:0 20px}
+section{padding:56px 0; scroll-margin-top:76px}
+h2{font-size:30px; color:var(--navy); margin-bottom:8px}
+h3{font-size:20px; color:var(--navy); margin:18px 0 6px}
+.kicker{color:var(--blue); font-weight:bold; font-size:14px; letter-spacing:.08em; text-transform:uppercase; margin-bottom:6px}
+p{margin-bottom:12px}
+a{color:var(--blue)}
+/* header */
+header{position:relative; background:linear-gradient(160deg,#0b1f4b 0%,#123068 55%,#1c6fd6 130%); color:#fff; padding:52px 0 44px; overflow:hidden}
+.orbit{position:absolute; right:-140px; top:-120px; width:520px; height:520px; opacity:.5}
+header .wrap{position:relative}
+.badge{display:inline-block; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.35); color:#fff; font-size:13px; padding:5px 12px; border-radius:20px; margin-bottom:16px}
+.badge.blue{background:#dcefff; border-color:#b7d7f5; color:#0b3b7a; font-weight:bold}
+header h1{font-size:40px; line-height:1.15; margin-bottom:10px}
+header .sub{font-size:20px; color:#cfe3fb; max-width:640px; margin-bottom:20px}
+.facts{display:flex; flex-wrap:wrap; gap:10px; margin-bottom:24px}
+.fact{background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.28); padding:8px 14px; border-radius:10px; font-size:15px}
+.fact b{color:#ffd479}
+.cta{display:inline-block; background:var(--gold); color:#3a2500; font-weight:bold; font-size:18px; padding:14px 30px; border-radius:12px; text-decoration:none; box-shadow:0 6px 18px rgba(0,0,0,.25); transition:transform .2s, box-shadow .2s}
+.cta:hover{transform:translateY(-2px); box-shadow:0 10px 24px rgba(0,0,0,.3)}
+.cta-note{display:block; color:#cfe3fb; font-size:14px; margin-top:10px}
+/* toc */
+.toc{background:#fff; border:1px solid var(--line); border-radius:14px; padding:22px 26px; margin-top:-28px; position:relative; box-shadow:0 10px 30px rgba(11,31,75,.08)}
+.toc ol{columns:2; margin-left:20px; margin-top:10px}
+.toc a{color:var(--navy2); text-decoration:none; font-weight:bold}
+.toc a:hover{color:var(--blue)}
+/* cards */
+.grid{display:grid; gap:16px; margin-top:20px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.card{background:#fff; border:1px solid var(--line); border-radius:14px; padding:20px; transition:transform .2s, box-shadow .2s}
+.card:hover{transform:translateY(-3px); box-shadow:0 12px 26px rgba(11,31,75,.1)}
+.card h3{margin-top:12px}
+.ico{width:46px; height:46px; flex:none}
+.row{display:flex; gap:14px; align-items:flex-start}
+.chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:8px}
+.chip{background:var(--ice); border:1px solid #c6def5; color:var(--navy2); border-radius:20px; padding:5px 13px; font-size:14px}
+.chip.gd{background:#fff4dd; border-color:#f3d9a2; color:#7a5300; font-weight:bold}
+/* numbers */
+.stats{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:20px}
+.stat{background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px; text-align:center}
+.stat b{display:block; font-size:30px; color:var(--blue)}
+.stat span{font-size:14px; color:var(--muted)}
+.growth{display:flex; gap:14px; flex-wrap:wrap; margin-top:14px}
+.grow{flex:1; min-width:200px; background:var(--navy); color:#fff; border-radius:14px; padding:16px 18px; text-align:center}
+.grow b{font-size:22px; color:#ffd479}
+.grow span{display:block; font-size:14px; color:#cfe3fb}
+/* timeline */
+.tl{margin-top:24px; position:relative; padding-left:0}
+.tl-item{display:flex; gap:16px; margin-bottom:18px}
+.tl-date{flex:0 0 150px; background:var(--navy2); color:#fff; font-weight:bold; text-align:center; border-radius:10px; padding:9px 8px; font-size:15px; align-self:flex-start}
+.tl-body{background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 18px; flex:1}
+.tl-body b{color:var(--navy)}
+.tl-body.done{border-left:4px solid var(--gold)}
+/* projects */
+.proj{background:#fff; border:1px solid var(--line); border-left:5px solid var(--blue); border-radius:12px; padding:18px 20px}
+.proj small{color:var(--muted)}
+.tag{display:inline-block; font-size:12px; letter-spacing:.05em; text-transform:uppercase; color:var(--blue); font-weight:bold; margin-bottom:4px}
+/* steps */
+.steps{counter-reset:s; margin-top:20px}
+.step{display:flex; gap:16px; margin-bottom:14px; align-items:flex-start}
+.step-n{counter-increment:s; flex:0 0 40px; height:40px; border-radius:50%; background:var(--blue); color:#fff; font-weight:bold; display:flex; align-items:center; justify-content:center}
+.step-n::before{content:counter(s)}
+.step p{margin:0}
+/* note, footer */
+.note{background:#fff; border:1px dashed var(--line); border-radius:12px; padding:16px 20px; color:var(--muted); font-size:15px; margin-top:30px}
+footer{background:var(--navy); color:#b9cbe8; padding:30px 0; margin-top:40px; font-size:14px}
+footer a{color:#ffd479}
+/* reveal */
+.reveal{opacity:0; transform:translateY(18px); transition:opacity .6s ease, transform .6s ease}
+.reveal.vis{opacity:1; transform:none}
+@media (prefers-reduced-motion:reduce){ .reveal{opacity:1; transform:none; transition:none} html{scroll-behavior:auto} }
+@media (max-width:820px){
+  .g3,.g2{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  header h1{font-size:30px}
+  .toc ol{columns:1}
+  .tl-item{flex-direction:column; gap:6px}
+  .tl-date{flex:none}
+}
+</style>
+</head>
+<body>
+
+<header id="top">
+  <svg class="orbit" viewBox="0 0 200 200" aria-hidden="true">
+    <g fill="none" stroke="#7db9f5" stroke-width="1.4" opacity=".8">
+      <ellipse cx="100" cy="100" rx="90" ry="34"/>
+      <ellipse cx="100" cy="100" rx="90" ry="34" transform="rotate(60 100 100)"/>
+      <ellipse cx="100" cy="100" rx="90" ry="34" transform="rotate(-60 100 100)"/>
+      <circle cx="100" cy="100" r="14" fill="#ffd479" stroke="none"/>
+      <circle cx="190" cy="100" r="5" fill="#fff" stroke="none"/>
+      <circle cx="55" cy="38" r="4" fill="#fff" stroke="none"/>
+      <circle cx="55" cy="162" r="4" fill="#fff" stroke="none"/>
+    </g>
+  </svg>
+  <div class="wrap">
+    <span class="badge">Информация ГКУ ХО «Региональный центр образования»</span>
+    <h1>«Старт в инновации»<br>— наборы открыты, сезон 2026/27</h1>
+    <p class="sub">XXVI Международная конференция проектных работ для школьников 7–11 классов, студентов колледжей и вузов. Участие — бесплатное.</p>
+    <div class="facts">
+      <div class="fact">Отборочный этап: <b>30 октября — 12 января</b></div>
+      <div class="fact">II уровень в перечне РСОШ</div>
+      <div class="fact">Баллы к ЕГЭ и БВИ</div>
+      <div class="fact">Участие <b>бесплатное</b></div>
+    </div>
+    <a class="cta" href="https://starttoinnovate.go2phystech.ru/" target="_blank" rel="noopener">Регистрация участников →</a>
+    <span class="cta-note">starttoinnovate.go2phystech.ru</span>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="toc" id="soderzhanie">
+    <b style="color:var(--navy)">Содержание</b>
+    <ol>
+      <li><a href="#about">О проекте</a></li>
+      <li><a href="#komy">Кому подходит</a></li>
+      <li><a href="#napravleniya">Направления конференции</a></li>
+      <li><a href="#kak">Как проходит конкурс</a></li>
+      <li><a href="#cifry">«Старт в инновации» в цифрах</a></li>
+      <li><a href="#mir">«Старт в инновации» в мире</a></li>
+      <li><a href="#karta">Дорожная карта сезона</a></li>
+      <li><a href="#primery">Примеры проектов</a></li>
+      <li><a href="#eksperty">Эксперты и партнёры</a></li>
+      <li><a href="#uchastie">Как принять участие</a></li>
+      <li><a href="#pedagogam">Педагогам и школам</a></li>
+    </ol>
+  </nav>
+</div>
+
+<section id="about" class="wrap reveal">
+  <p class="kicker">О проекте</p>
+  <h2>От идеи до продукта за один сезон</h2>
+  <p><b>«Старт в инновации»</b> — международная научно-практическая конференция и комплексная дистанционно-очная образовательная программа экосистемы Физтеха. Проект существует <b>с 2001 года</b> и развивает исследовательские, инженерные и предпринимательские компетенции школьников и молодых специалистов.</p>
+  <p>Организаторы конференции — <b>Фонд развития Физтех-школ</b>, <b>Физтех-лицей имени П. Л. Капицы</b> и <b>Московский физико-технический институт (МФТИ)</b>.</p>
+  <p>Годовой цикл конференции включает: курсы повышения квалификации, демо-дни, проектные смены, мастер-классы, пробы, экскурсии и открытые встречи.</p>
+  <div class="grid g2">
+    <div class="card">
+      <div class="row"><svg class="ico" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#eaf3fc" stroke="#1c6fd6" stroke-width="2.5"/><path d="M18 30c4-8 8-12 12-12M18 22c5 1 9 6 10 12M14 26h20" fill="none" stroke="#1c6fd6" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <h3>Олимпиада II уровня</h3></div>
+      <p>Конференция является частью олимпиады «Физтех» по профилю «научно-технический» (научно-техническая олимпиада «Старт в Науку») — <b>II уровень в перечне РСОШ</b>. Финалисты получают <b>дополнительные баллы к ЕГЭ и право поступления БВИ</b> в профильные вузы.</p>
+    </div>
+    <div class="card">
+      <div class="row"><svg class="ico" viewBox="0 0 48 48"><rect x="8" y="12" width="32" height="26" rx="4" fill="#eaf3fc" stroke="#1c6fd6" stroke-width="2.5"/><path d="M16 22h10M16 29h16" stroke="#1c6fd6" stroke-width="2.5" stroke-linecap="round"/><circle cx="35" cy="17" r="4" fill="#f5a623" stroke="#1c6fd6" stroke-width="2"/></svg>
+      <h3>Поддержка проектов</h3></div>
+      <p>Конференция входит в <b>перечень мероприятий ГИР</b> (приказ Министерства просвещения РФ от 28.08.2026 № 598/88495). Предусмотрены <b>патентная, грантовая и менторская поддержка</b> лучших работ.</p>
+    </div>
+  </div>
+</section>
+
+<section id="komy" class="reveal" style="background:var(--ice)">
+  <div class="wrap">
+    <p class="kicker">Сообщество конференции</p>
+    <h2>Кому подходит</h2>
+    <p>Участие в проекте могут принять обучающиеся российских и зарубежных школ и вузов, выполнившие проектную (научно-исследовательскую) работу, — и их наставники.</p>
+    <div class="chips">
+      <span class="chip">🎓 Школьники 7–11 классов</span>
+      <span class="chip">📚 Учащиеся колледжей</span>
+      <span class="chip">🧑‍🎓 Студенты вузов</span>
+      <span class="chip">🧑‍🏫 Педагоги</span>
+      <span class="chip">👨‍👩‍👧 Родители</span>
+      <span class="chip">🔬 Учёные и эксперты (МФТИ, РАН и др.)</span>
+      <span class="chip">💼 Представители бизнеса и инновационных кластеров</span>
+    </div>
+  </div>
+</section>
+
+<section id="napravleniya" class="wrap reveal">
+  <p class="kicker">Направления</p>
+  <h2>Куда можно подать проект</h2>
+  <div class="grid g3">
+    <div class="card">
+      <div class="row"><svg class="ico" viewBox="0 0 48 48"><circle cx="24" cy="24" r="5" fill="#f5a623" stroke="#1c6fd6" stroke-width="2"/><circle cx="24" cy="24" r="16" fill="none" stroke="#1c6fd6" stroke-width="2"/><circle cx="38" cy="18" r="3" fill="#1c6fd6"/><circle cx="12" cy="32" r="3" fill="#1c6fd6"/><path d="M24 5v6M24 37v6M7 15l5 3M41 33l-5-3" stroke="#1c6fd6" stroke-width="2" stroke-linecap="round"/></svg>
+      <h3>Исследовательское</h3></div>
+      <p>Шесть предметных секций:</p>
+      <div class="chips"><span class="chip">Живые системы</span><span class="chip">Вещества и превращения</span><span class="chip">Фундаментальные взаимодействия</span><span class="chip">Числа и данные</span><span class="chip">Человек и общество</span><span class="chip">В начале было Слово…</span></div>
+    </div>
+    <div class="card">
+      <div class="row"><svg class="ico" viewBox="0 0 48 48"><rect x="10" y="10" width="28" height="28" rx="5" fill="#eaf3fc" stroke="#1c6fd6" stroke-width="2.5"/><circle cx="19" cy="19" r="3" fill="#1c6fd6"/><circle cx="29" cy="29" r="3" fill="#f5a623"/><path d="M19 29l10-10" stroke="#1c6fd6" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <h3>Инженерное</h3></div>
+      <p>Две предметные секции:</p>
+      <div class="chips"><span class="chip">Механизмы и конструкции</span><span class="chip">IT-решения</span></div>
+      <p>С открытыми ссылками на команды и общие секции.</p>
+    </div>
+    <div class="card">
+      <div class="row"><svg class="ico" viewBox="0 0 48 48"><path d="M12 38V22M22 38V14M32 38V26M42 38V9" stroke="#1c6fd6" stroke-width="3" stroke-linecap="round"/><path d="M8 40h38" stroke="#0b1f4b" stroke-width="3" stroke-linecap="round"/></svg>
+      <h3>ТехПред</h3></div>
+      <p>Направление технологического предпринимательства — <b>без деления на секции</b>: от идеи до бизнес-модели и защиты перед инвесторами.</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px; border-left:5px solid var(--gold)">
+    <h3 style="margin-top:0">✨ Новые направления 26-го сезона</h3>
+    <div class="chips"><span class="chip gd">Креативное</span><span class="chip gd">Медиа и PR</span></div>
+  </div>
+</section>
+
+<section id="kak" class="reveal" style="background:var(--ice)">
+  <div class="wrap">
+    <p class="kicker">Как проходит</p>
+    <h2>Трёхступенчатый проектный конкурс</h2>
+    <p>На каждом этапе экспертное жюри из представителей образовательных, научных и коммерческих организаций оценивает работы и <b>даёт рекомендации по их доработке</b> для перехода на следующий этап.</p>
+    <div class="steps">
+      <div class="step"><div class="step-n"></div><p><b>Отборочный этап.</b> Регистрация и подача проектной работы — с 30 октября по 12 января.</p></div>
+      <div class="step"><div class="step-n"></div><p><b>Региональный этап.</b> Доработка по рекомендациям экспертов и защита на региональных площадках.</p></div>
+      <div class="step"><div class="step-n"></div><p><b>Финальный этап.</b> Авторы лучших проектов представляют разработки представителям бизнеса и инвесторам из России, стран ЕАЭС и БРИКС+ на <b>Демо-дне</b>.</p></div>
+    </div>
+    <p class="note" style="margin-top:22px">Конференция — акселерационная программа: в течение сезона участники проходят путь <b>от идеи до продукта</b>, а научное и индустриальное сообщества выступают профильным жюри. В 2025/26 учебном году мероприятие объединило более 8 000 участников из 97 населённых пунктов России и 12 стран СНГ и БРИКС+.</p>
+  </div>
+</section>
+
+<section id="cifry" class="wrap reveal">
+  <p class="kicker">В цифрах</p>
+  <h2>Ключевые показатели сезона 2025/26</h2>
+  <div class="stats">
+    <div class="stat"><b>8 000+</b><span>участников отборочного этапа</span></div>
+    <div class="stat"><b>200+</b><span>проектов в финале</span></div>
+    <div class="stat"><b>100+</b><span>экспертов ежегодно</span></div>
+    <div class="stat"><b>II уровень</b><span>в перечне РСОШ — льготы при поступлении</span></div>
+    <div class="stat"><b>50+</b><span>победителей и призёров номинаций от партнёров</span></div>
+    <div class="stat"><b>97</b><span>населённых пунктов России</span></div>
+  </div>
+  <h3>Динамика роста</h3>
+  <div class="growth">
+    <div class="grow"><b>×4</b><span>рост участников: сезон 2023/24 → сезон 2024/25</span></div>
+    <div class="grow"><b>×2</b><span>рост участников: сезон 2024/25 → сезон 2025/26</span></div>
+    <div class="grow"><b>10 000</b><span>ожидается участников в новом цикле</span></div>
+  </div>
+</section>
+
+<section id="mir" class="reveal" style="background:var(--ice)">
+  <div class="wrap">
+    <p class="kicker">География</p>
+    <h2>«Старт в инновации» в мире</h2>
+    <p>В сезоне 2025/26 к конференции присоединились <b>10 стран</b>, а в новом цикле ожидается <b>до 20 государств</b>.</p>
+    <div class="grid g2">
+      <div class="card">
+        <h3 style="margin-top:0">Страны-участницы</h3>
+        <div class="chips">
+          <span class="chip">🇷🇺 Россия</span><span class="chip">🇧🇾 Республика Беларусь</span><span class="chip">🇰🇿 Казахстан</span><span class="chip">🇲🇾 Малайзия</span><span class="chip">🇪🇬 Египет</span><span class="chip">🇮🇩 Индонезия</span><span class="chip">🇦🇲 Армения</span><span class="chip">🇨🇳 Китай</span><span class="chip">🇿🇦 ЮАР</span><span class="chip">🇦🇪 ОАЭ</span><span class="chip">🇦🇷 Аргентина</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Региональные площадки</h3>
+        <p>Конференция развивает сеть региональных площадок, объединяющих школы, центры дополнительного образования, технопарки и региональные образовательные организации — <b>более 50 активных регионов</b>: Московская, Новосибирская, Самарская, Пензенская области, Красноярский и Приморский края, Башкортостан, Якутия и многие другие.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="karta" class="wrap reveal">
+  <p class="kicker">Дорожная карта</p>
+  <h2>Сезон 2026/27 — шаг за шагом</h2>
+  <div class="tl">
+    <div class="tl-item"><div class="tl-date">12 октября</div><div class="tl-body"><b>Осенние пробы.</b> Знакомство с проектной работой и форматом конференции.</div></div>
+    <div class="tl-item"><div class="tl-date">30.10 — 12.01</div><div class="tl-body done"><b>Отборочный этап.</b> Регистрация участников и подача работ — сейчас идёт именно этот этап.</div></div>
+    <div class="tl-item"><div class="tl-date">19.01 — 01.03</div><div class="tl-body"><b>Региональный этап.</b> Доработка проектов и защита на площадках регионов.</div></div>
+    <div class="tl-item"><div class="tl-date">27.03 — 30.03</div><div class="tl-body"><b>Финальный этап.</b> Защита лучших проектов перед экспертным жюри.</div></div>
+    <div class="tl-item"><div class="tl-date">24.04 — 25.04</div><div class="tl-body"><b>Демо-день.</b> Работа с развитием проекта, контакт с партнёрами, апробация — выход на инвесторов и бизнес из России, стран ЕАЭС и БРИКС+.</div></div>
+    <div class="tl-item"><div class="tl-date">21.05 — 22.05</div><div class="tl-body"><b>Майские пробы.</b> Менторские программы, заявки на гранты и патенты.</div></div>
+  </div>
+</section>
+
+<section id="primery" class="reveal" style="background:var(--ice)">
+  <div class="wrap">
+    <p class="kicker">Примеры</p>
+    <h2>Проекты финалистов и победителей</h2>
+    <div class="grid g2">
+      <div class="proj">
+        <span class="tag">Финалист</span>
+        <h3 style="margin-top:0; font-size:18px">Роботизация стенда исследования газовой защиты сварочных горелок методом изотермического экрана</h3>
+        <small>Якимова Василиса, Северный детский технопарк «Кванториум» (г. Северодвинск)</small>
+      </div>
+      <div class="proj">
+        <span class="tag">Финалист</span>
+        <h3 style="margin-top:0; font-size:18px">Нейротренер: тренажёр для восстановления подвижности кисти и укрепления межполушарных связей</h3>
+        <small>Кокорев Александр, АНОО «Ногинская гимназия» (г. Ногинск)</small>
+      </div>
+      <div class="proj">
+        <span class="tag">Финалист</span>
+        <h3 style="margin-top:0; font-size:18px">Модель движущихся глаз, управляемая ЭМГ-сигналами мышц вокруг глаз</h3>
+        <small>Худайбергенова Назима, Дворец школьников (г. Алматы)</small>
+      </div>
+      <div class="proj">
+        <span class="tag">Победитель</span>
+        <h3 style="margin-top:0; font-size:18px">«Универсальный контроллер»</h3>
+        <small>Фокин Валерий, МБОУ ОЦ «Флагман», г. Одинцово — победитель финала конференции и призёр Демо-дня. Инженерное направление</small>
+      </div>
+      <div class="proj">
+        <span class="tag">Победитель</span>
+        <h3 style="margin-top:0; font-size:18px">«Конструктор Quantum»</h3>
+        <small>Андреев Василий, школа «Путь к успеху» — призёр III степени финала и победитель Демо-дня. ТехПред</small>
+      </div>
+      <div class="proj">
+        <span class="tag">Победитель</span>
+        <h3 style="margin-top:0; font-size:18px">«Физиологические предикторы вовлечённости учащегося»</h3>
+        <small>Лузанова Марфа, Иващенко Таисия, Матвеева Ярослава, Физтех-лицей им. П. Л. Капицы — призёры III степени финала и участники Демо-дня. Исследовательское направление</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="eksperty" class="wrap reveal">
+  <p class="kicker">Экспертиза</p>
+  <h2>Эксперты и партнёры</h2>
+  <p>Экспертную поддержку осуществляют представители компаний: <b>«ИБИС»</b>, ГК <b>«ХимРар»</b>, <b>«СИБУР»</b>, <b>«Цифриум»</b>, <b>«Стартех»</b>, <b>«Федерация ИИ»</b>, <b>«Нейроботикс»</b> и многие другие. Компания <b>«Иннопрактика»</b> — активный партнёр конференции и ежегодно поддерживает инновационные проекты.</p>
+</section>
+
+<section id="uchastie" class="reveal" style="background:linear-gradient(160deg,#0b1f4b,#123068 70%,#1c6fd6 140%); color:#fff">
+  <div class="wrap">
+    <p class="kicker" style="color:#8fc3f7">Регистрация открыта</p>
+    <h2 style="color:#fff">Как принять участие</h2>
+    <div class="steps">
+      <div class="step"><div class="step-n"></div><p style="color:#eaf3fc">Выберите направление и секцию по теме своего проекта.</p></div>
+      <div class="step"><div class="step-n"></div><p style="color:#eaf3fc">Зарегистрируйтесь на сайте конференции до <b style="color:#ffd479">12 января</b> — отборочный этап идёт с 30 октября.</p></div>
+      <div class="step"><div class="step-n"></div><p style="color:#eaf3fc">Подайте проектную работу и проходите этапы с обратной связью экспертов.</p></div>
+      <div class="step"><div class="step-n"></div><p style="color:#eaf3fc">Участие <b style="color:#ffd479">бесплатное</b>.</p></div>
+    </div>
+    <a class="cta" href="https://starttoinnovate.go2phystech.ru/" target="_blank" rel="noopener">Зарегистрироваться →</a>
+    <span class="cta-note">starttoinnovate.go2phystech.ru</span>
+  </div>
+</section>
+
+<section id="pedagogam" class="wrap reveal">
+  <p class="kicker">Педагогам и школам</p>
+  <h2>Что сделать образовательной организации</h2>
+  <p>Информация о конференции направлена руководителям общеобразовательных и профессиональных образовательных организаций, подведомственных Министерству образования и науки Херсонской области, письмом ГКУ ХО «Региональный центр образования».</p>
+  <div class="grid g2">
+    <div class="card"><h3 style="margin-top:0">📢 Довести до участников</h3><p>Ознакомьте обучающихся 7–11 классов, учащихся колледжей и студентов с возможностями конференции и условиями участия.</p></div>
+    <div class="card"><h3 style="margin-top:0">🗂 Принять в работу</h3><p>Помочь с регистрацией проектов, определить наставников и сроки подачи работ до окончания отборочного этапа.</p></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><b style="color:#fff">«Старт в инновации»</b> — международная конференция проектных работ экосистемы Физтеха. Организаторы: Фонд развития Физтех-школ, Физтех-лицей им. П. Л. Капицы, МФТИ.</p>
+    <p>Сезон 2026/27 · Участие бесплатное · Регистрация: <a href="https://starttoinnovate.go2phystech.ru/" target="_blank" rel="noopener">starttoinnovate.go2phystech.ru</a></p>
+  </div>
+</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('vis'); io.unobserve(e.target); } });
+  }, {threshold:.12});
+  document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+});
+</script>
+</body>
+</html>
