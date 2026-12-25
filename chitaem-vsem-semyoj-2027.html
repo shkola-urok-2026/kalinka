@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Читаем всей семьёй — 2027 | Приказ и материалы</title>
+<style>
+:root{
+  --cream:#FAF3E7; --paper:#FFFDF8; --ink:#3E2C1E; --ink2:#6B5442;
+  --terra:#A8422F; --gold:#C99A4B; --gold-d:#A87828; --green:#3E5641;
+  --line:#E7D9C4; --soft:#F3E8D5;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Georgia,'Times New Roman',serif;background:var(--cream);color:var(--ink);line-height:1.6;font-size:17px}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+a{color:var(--terra)}
+:focus-visible{outline:3px solid var(--gold-d);outline-offset:2px}
+
+/* HERO */
+.hero{position:relative;overflow:hidden;background:linear-gradient(160deg,#4A3728 0%,#6B4A33 55%,#8A5A35 100%);color:#FDF6EA;padding:64px 0 72px}
+.hero::before{content:"";position:absolute;inset:0;opacity:.08;
+ background-image:repeating-linear-gradient(90deg,#FDF6EA 0 2px,transparent 2px 46px),repeating-linear-gradient(0deg,#FDF6EA 0 2px,transparent 2px 46px)}
+.hero .wrap{position:relative;display:flex;gap:40px;align-items:center;flex-wrap:wrap}
+.hero-txt{flex:1 1 380px}
+.kicker{font-family:"PT Sans",Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;font-size:13px;color:#E8C77F;margin-bottom:14px}
+.hero h1{font-size:clamp(34px,5.2vw,52px);line-height:1.12;margin-bottom:16px}
+.hero h1 em{font-style:italic;color:#E8C77F}
+.hero p.sub{font-size:19px;max-width:560px;color:#F3E4CC}
+.hero-badges{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.hb{font-family:"PT Sans",Arial,sans-serif;font-size:14px;background:rgba(253,246,234,.12);border:1px solid rgba(232,199,127,.55);color:#F6E7C8;padding:7px 14px;border-radius:999px}
+.hero-art{flex:0 1 300px;display:flex;justify-content:center}
+
+/* NAV */
+nav{background:var(--green);position:sticky;top:0;z-index:5;box-shadow:0 2px 10px rgba(62,44,30,.18)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:0 12px}
+nav a{font-family:"PT Sans",Arial,sans-serif;color:#F1E7D2;text-decoration:none;font-size:14.5px;padding:12px 13px;white-space:nowrap;border-bottom:3px solid transparent;transition:.2s}
+nav a:hover{border-color:var(--gold);color:#fff}
+
+/* SECTIONS */
+section{padding:58px 0 30px}
+h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:10px;position:relative;padding-left:46px}
+h2::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:30px;height:5px;background:var(--gold);border-radius:3px}
+.lead{color:var(--ink2);max-width:720px;margin-bottom:28px}
+.lead b{color:var(--ink)}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+.rv.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.stat{background:var(--paper);border:1px solid var(--line);border-left:6px solid var(--gold);border-radius:12px;padding:22px 20px;box-shadow:0 3px 12px rgba(62,44,30,.06)}
+.stat .n{font-size:38px;font-weight:bold;color:var(--terra);line-height:1.1}
+.stat .t{font-family:"PT Sans",Arial,sans-serif;font-size:14.5px;color:var(--ink2);margin-top:6px}
+
+/* CARDS */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:24px;box-shadow:0 3px 12px rgba(62,44,30,.06);transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(62,44,30,.13)}
+.card .ic{width:46px;height:46px;border-radius:12px;background:var(--soft);display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.card h3{font-size:20px;margin-bottom:8px}
+.card p{font-size:15.5px;color:var(--ink2)}
+.card .tag{display:inline-block;font-family:"PT Sans",Arial,sans-serif;font-size:12.5px;background:var(--gold);color:#fff;border-radius:999px;padding:3px 11px;margin-bottom:10px}
+
+/* STEPS */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;counter-reset:st}
+.step{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px;position:relative}
+.step::before{counter-increment:st;content:counter(st);position:absolute;top:-16px;left:20px;width:34px;height:34px;border-radius:50%;background:var(--terra);color:#fff;font-family:"PT Sans",Arial,sans-serif;font-weight:bold;display:flex;align-items:center;justify-content:center;font-size:16px}
+.step h3{font-size:18px;margin:8px 0 6px}
+.step p{font-size:15px;color:var(--ink2)}
+.hashtag{display:inline-block;font-family:"PT Sans",Arial,sans-serif;background:var(--soft);border:1px dashed var(--gold-d);color:var(--ink);border-radius:8px;padding:4px 10px;font-size:14px;margin-top:8px}
+
+/* NEWS 2027 */
+.news{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.news .n{background:linear-gradient(135deg,#FDF6EA,#F6E7C8);border:1px solid var(--gold);border-radius:12px;padding:18px 20px}
+.news h3{font-size:17px;margin-bottom:6px}
+.news p{font-size:14.5px;color:var(--ink2)}
+
+/* TABLE */
+.tbl{overflow-x:auto;margin-top:20px;border-radius:12px;box-shadow:0 3px 12px rgba(62,44,30,.08)}
+table{width:100%;border-collapse:collapse;background:var(--paper);font-size:15px;min-width:640px}
+th{background:var(--green);color:#F1E7D2;font-family:"PT Sans",Arial,sans-serif;font-size:14px;text-align:left;padding:12px 14px;letter-spacing:.03em}
+td{padding:12px 14px;border-top:1px solid var(--line);vertical-align:top}
+tr:nth-child(even) td{background:#FBF6EC}
+td b{color:var(--terra)}
+
+/* DOCUMENT */
+.doc{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:38px 40px;box-shadow:0 6px 20px rgba(62,44,30,.1);max-width:860px;margin:26px auto 0;font-family:"Times New Roman",Georgia,serif}
+.doc .doc-head{text-align:center;border-bottom:2px solid var(--ink);padding-bottom:14px;margin-bottom:20px}
+.doc .doc-head .name{font-size:17px;white-space:pre-line}
+.doc .doc-head .rekv{font-size:15px;color:var(--ink2);margin-top:6px}
+.doc .stamp{font-family:"PT Sans",Arial,sans-serif;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--terra);border:1.5px solid var(--terra);display:inline-block;padding:5px 14px;border-radius:4px;margin-bottom:12px}
+.doc h3.doc-title{text-align:center;font-size:18px;margin-bottom:18px;text-transform:uppercase;letter-spacing:.04em}
+.doc p,.doc li{font-size:16px}
+.doc ol{padding-left:26px;display:grid;gap:10px}
+.doc .under{border-bottom:1px solid var(--ink);display:inline-block;min-width:150px}
+.doc .sign{display:flex;justify-content:space-between;gap:16px;margin-top:26px;flex-wrap:wrap}
+.doc .note{font-size:13.5px;color:var(--ink2);font-style:italic;margin-top:16px}
+.doc .app{border-top:2px solid var(--ink);margin-top:34px;padding-top:18px}
+
+/* QUOTE */
+blockquote{background:var(--soft);border-left:6px solid var(--gold);border-radius:0 12px 12px 0;padding:24px 28px;font-size:19px;font-style:italic;margin:28px 0 6px;color:var(--ink)}
+blockquote .who{font-style:normal;font-family:"PT Sans",Arial,sans-serif;font-size:14px;color:var(--ink2);margin-top:12px}
+
+/* POSTS */
+.post{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 3px 12px rgba(62,44,30,.08);margin-top:22px}
+.post .ph{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--soft);padding:12px 18px;font-family:"PT Sans",Arial,sans-serif;font-size:14.5px;font-weight:bold}
+.post .ph button{font-family:"PT Sans",Arial,sans-serif;font-size:13px;background:var(--terra);color:#fff;border:none;border-radius:8px;padding:7px 14px;cursor:pointer;transition:.2s}
+.post .ph button:hover{background:#8A3324}
+.post pre{white-space:pre-wrap;padding:22px 24px;font-family:Georgia,serif;font-size:15.5px;line-height:1.55}
+.copied{background:var(--green)!important}
+
+/* CONTACTS */
+.contact{display:flex;gap:14px;flex-wrap:wrap;margin-top:22px}
+.contact a{display:flex;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 20px;text-decoration:none;color:var(--ink);font-family:"PT Sans",Arial,sans-serif;font-size:15.5px;transition:.2s;box-shadow:0 3px 10px rgba(62,44,30,.06)}
+.contact a:hover{border-color:var(--gold);transform:translateY(-3px)}
+
+footer{background:var(--green);color:#E9DFC8;padding:34px 0;margin-top:56px;font-size:14.5px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+@media (max-width:640px){.doc{padding:26px 18px}section{padding:44px 0 20px}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-txt">
+      <div class="kicker">Приказ о сопровождении участия · материалы для школы</div>
+      <h1>Конкурс <em>«Читаем всей семьёй — 2027»</em></h1>
+      <p class="sub">Всероссийский конкурс семейного чтения по поручению Президента России: семейный видеоролик, любимая книга и путешествие в подарок.</p>
+      <div class="hero-badges">
+        <span class="hb">Старт сезона — 13 декабря 2026</span>
+        <span class="hb">Заявки 1-го этапа — до 5 февраля 2027</span>
+        <span class="hb">#ЗнаниеЧитаемВсейСемьей</span>
+      </div>
+    </div>
+    <div class="hero-art">
+      <svg width="260" height="220" viewBox="0 0 260 220" fill="none" role="img" aria-label="Семья читает книгу">
+        <ellipse cx="130" cy="200" rx="105" ry="12" fill="#000" opacity=".18"/>
+        <rect x="30" y="150" width="200" height="16" rx="4" fill="#C99A4B"/>
+        <rect x="40" y="132" width="180" height="16" rx="4" fill="#E8C77F"/>
+        <rect x="55" y="114" width="150" height="16" rx="4" fill="#FDF6EA"/>
+        <path d="M60 96h60a14 14 0 0 1 10 4v30h-70a8 8 0 0 1-8-8V104a8 8 0 0 1 8-8Z" fill="#A8422F"/>
+        <path d="M200 96h-60a14 14 0 0 0-10 4v30h70a8 8 0 0 0 8-8V104a8 8 0 0 0-8-8Z" fill="#8A3324"/>
+        <path d="M128 100v30" stroke="#F3E8D5" stroke-width="3"/>
+        <circle cx="70" cy="66" r="16" fill="#FDF6EA"/><path d="M54 96c0-9 7-16 16-16s16 7 16 16" fill="#FDF6EA"/>
+        <circle cx="130" cy="56" r="19" fill="#F6E7C8"/><path d="M110 92c0-11 9-20 20-20s20 9 20 20" fill="#F6E7C8"/>
+        <circle cx="192" cy="66" r="16" fill="#FDF6EA"/><path d="M176 96c0-9 7-16 16-16s16 7 16 16" fill="#FDF6EA"/>
+        <circle cx="108" cy="34" r="7" fill="#E8C77F"/>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<nav aria-label="Разделы страницы">
+  <div class="wrap">
+    <a href="#about">О конкурсе</a>
+    <a href="#prizes">Награды</a>
+    <a href="#how">Как участвовать</a>
+    <a href="#stages">Этапы и сроки</a>
+    <a href="#news">Новинки 2027</a>
+    <a href="#order">Приказ</a>
+    <a href="#apps">Приложения</a>
+    <a href="#posts">Посты</a>
+    <a href="#contacts">Контакты</a>
+  </div>
+</nav>
+
+<div class="wrap">
+
+<section id="about" class="rv">
+  <h2>О конкурсе</h2>
+  <p class="lead"><b>«Читаем всей семьёй»</b> проводится по поручению Президента России и призван укреплять семейные ценности через совместное чтение. У каждой семьи своя история, связанная с книгами: любимая сказка из детства, которую теперь читают детям перед сном; походы в библиотеку по выходным; семейные чтения по ролям или обсуждение интересной книги за чашкой чая.</p>
+  <div class="stats">
+    <div class="stat"><div class="n">120 000</div><div class="t">человек приняли участие в конкурсе в 2026 году</div></div>
+    <div class="stat"><div class="n">14 000+</div><div class="t">заявок от семей по всей стране</div></div>
+    <div class="stat"><div class="n">17,6 млн</div><div class="t">информационный охват проекта</div></div>
+  </div>
+</section>
+
+<section id="prizes" class="rv">
+  <h2>Награды</h2>
+  <p class="lead">Участие доступно каждому, а лучшие семьи и учреждения получают значимые призы.</p>
+  <div class="cards">
+    <div class="card"><div class="tag">30 семей-победителей</div><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1 3-6z" fill="#C99A4B"/></svg></div><h3>«Читаем вместе»</h3><p>Книжный набор и увлекательное семейное путешествие, включая поездку в Москву.</p></div>
+    <div class="card"><div class="tag">Номинация</div><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" fill="#A8422F"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8" fill="#A8422F"/></svg></div><h3>«Читай с нами, страна!»</h3><p>Отдельная награда семьям, которые вовлекают друзей и знакомых в совместное чтение.</p></div>
+    <div class="card"><div class="tag">9 учреждений</div><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M3 10l9-6 9 6v2H3v-2z" fill="#3E5641"/><path d="M5 12v7h5v-4h4v4h5v-7" fill="#3E5641"/></svg></div><h3>«Проводники чтения»</h3><p>Библиотеки, школы и культурные центры получают комплекты художественной литературы.</p></div>
+    <div class="card"><div class="tag">Регион</div><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z" stroke="#A87828" stroke-width="2" fill="none"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" stroke="#A87828" stroke-width="2" fill="none"/></svg></div><h3>«Регион-лидер»</h3><p>Отдельная награда регионам, показавшим лучшие результаты по вовлечению семей.</p></div>
+  </div>
+</section>
+
+<section id="how" class="rv">
+  <h2>Как участвовать</h2>
+  <p class="lead">Не нужно готовить сложные декорации, учить сценарий или профессионально монтировать видео. Просто соберитесь всей семьёй, возьмите любимую книгу и поделитесь моментом, который дорог именно вам.</p>
+  <div class="steps">
+    <div class="step"><h3>Снимите ролик</h3><p>Семейное видео о совместном чтении продолжительностью от 1 до 5 минут.</p></div>
+    <div class="step"><h3>Опубликуйте его</h3><p>Во «ВКонтакте» или «Одноклассниках» на своей странице или в сообществе.</p><span class="hashtag">#ЗнаниеЧитаемВсейСемьей</span></div>
+    <div class="step"><h3>Подайте заявку</h3><p>На сайте конкурса, прикрепив ссылку на опубликованный ролик.</p></div>
+    <div class="step"><h3>Пригласите друзей</h3><p>Участие семей друзей и знакомых — это ещё и номинация «Читай с нами, страна!».</p></div>
+    <div class="step"><h3>Получите награду</h3><p>Сертификаты — всем участникам, дипломы — призёрам, путешествия — победителям.</p></div>
+  </div>
+</section>
+
+<section id="stages" class="rv">
+  <h2>Этапы и сроки</h2>
+  <p class="lead">Конкурс проходит в три этапа в течение 2027 года — от приёма работ до торжественных церемоний награждения.</p>
+  <div class="tbl"><table>
+    <tr><th>Этап</th><th>Содержание</th><th>Сроки</th></tr>
+    <tr><td><b>Первый этап</b></td><td>Съёмка и публикация роликов, приём заявок от семей</td><td>до 5 февраля 2027 года</td></tr>
+    <tr><td><b>Второй этап</b></td><td>Региональный отбор лучших семейных работ</td><td>по положению конкурса</td></tr>
+    <tr><td><b>Третий этап</b></td><td>Финал и торжественные церемонии награждения победителей</td><td>по положению конкурса</td></tr>
+  </table></div>
+  <p class="lead" style="margin-top:14px;font-size:15px">Точные даты второго и третьего этапов уточняются на сайте и в сообществе конкурса — следите за обновлениями.</p>
+</section>
+
+<section id="news" class="rv">
+  <h2>Новинки сезона 2027</h2>
+  <div class="news">
+    <div class="n"><h3>Регион по доле населения</h3><p>Номинация «Регион-лидер» теперь оценивается по доле участников от населения региона.</p></div>
+    <div class="n"><h3>Регистрация с 14 лет</h3><p>Участником может стать семья, где одному из членов уже исполнилось 14 лет.</p></div>
+    <div class="n"><h3>ВКонтакте или Одноклассники</h3><p>Ролик можно публиковать в любой из двух социальных сетей — на выбор семьи.</p></div>
+    <div class="n"><h3>Сроки первого этапа</h3><p>Приём заявок первого этапа продлён до 5 февраля 2027 года.</p></div>
+  </div>
+</section>
+
+<section id="order" class="rv">
+  <h2>Приказ о сопровождении участия</h2>
+  <p class="lead">Внутренний приказ общеобразовательной организации по письму Минобрнауки Херсонской области от 10.12.2026 № 04-8046 и поручениям Президента России № Пр-232 и № Пр-1723.</p>
+  <div class="doc">
+    <div class="doc-head">
+      <div class="name">__________________________________________
+(наименование общеобразовательной организации)</div>
+      <div class="rekv">__________________________________________</div>
+    </div>
+    <div class="stamp">Проект</div>
+    <h3 class="doc-title">ПРИКАЗ</h3>
+    <p style="text-align:center">от «___» __________ 20___ г. &nbsp;&nbsp;№ ______</p>
+    <br>
+    <p><b>Об организации сопровождения участия семей обучающихся во Всероссийском конкурсе «Читаем всей семьёй — 2027»</b></p>
+    <br>
+    <p>В соответствии с письмом Минобрнауки Херсонской области от 10.12.2026 № 04-8046, во исполнение поручения Президента Российской Федерации от 26.05.2025 № Пр-232 и от 01.12.2025 № Пр-1723 <b>приказываю:</b></p>
+    <br>
+    <ol>
+      <li>Провести информирование педагогических работников, обучающихся и родителей (законных представителей) о Всероссийском конкурсе «Читаем всей семьёй — 2027», включая правила участия, этапы и сроки проведения конкурса. <i>Срок: до «___» __________ 20___ г.</i></li>
+      <li>Разместить на официальном сайте организации и в социальных сетях информационные материалы о конкурсе. <i>Срок: до «___» __________ 20___ г.</i></li>
+      <li>Классным руководителям 1–11 классов довести информацию о конкурсе до родителей (законных представителей) на классных родительских собраниях и через родительские чаты. <i>Срок: до «___» __________ 20___ г.</i></li>
+      <li>Назначить ответственным за организацию сопровождения участия семей обучающихся в конкурсе ________________ (должность, Ф.И.О.).</li>
+      <li>Обеспечить план сопровождения участия семей согласно приложению 2 к настоящему приказу.</li>
+      <li>Контроль за исполнением настоящего приказа оставляю за собой.</li>
+    </ol>
+    <div class="sign"><span>Директор _________________ / _______________</span><span>«___» __________ 20___ г.</span></div>
+  </div>
+</section>
+
+<section id="apps" class="rv">
+  <h2>Приложения к приказу</h2>
+
+  <div class="doc">
+    <div class="app">
+      <h3 class="doc-title">Приложение 1. Информация о конкурсе</h3>
+      <p><b>Конкурс:</b> Всероссийский конкурс «Читаем всей семьёй — 2027», проводится по поручению Президента Российской Федерации.</p>
+      <br>
+      <p><b>Цель:</b> укрепление семейных ценностей через совместное семейное чтение.</p>
+      <br>
+      <p><b>Участники:</b> семьи, зарегистрированные с 14 лет; в команде — не менее двух членов семьи, включая ребёнка.</p>
+      <br>
+      <p><b>Как участвовать:</b></p>
+      <ol>
+        <li>Снять семейный видеоролик о совместном чтении продолжительностью от 1 до 5 минут.</li>
+        <li>Опубликовать его во «ВКонтакте» или «Одноклассниках» с хештегом #ЗнаниеЧитаемВсейСемьей.</li>
+        <li>Подать заявку на сайте конкурса, прикрепив ссылку на опубликованный ролик.</li>
+        <li>Пригласить к участию друзей и знакомых.</li>
+      </ol>
+      <br>
+      <p><b>Награды:</b> сертификаты всем участникам; дипломы призёрам; номинация «Читаем вместе» — 30 семей-победителей получают книжный набор и семейное путешествие, включая поездку в Москву; номинация «Читай с нами, страна!»; номинация «Проводники чтения» — комплекты художественной литературы для 9 учреждений; номинация «Регион-лидер».</p>
+      <br>
+      <p><b>Итоги сезона 2026:</b> 120 000 участников, более 14 000 заявок, информационный охват 17,6 млн.</p>
+      <br>
+      <p><b>Этапы 2027 года:</b> первый этап — приём заявок до 5 февраля 2027 года; далее — региональный отбор и финал с церемониями награждения.</p>
+    </div>
+  </div>
+
+  <div class="doc">
+    <div class="doc-head" style="border-bottom:none;padding-bottom:0;margin-bottom:8px">
+      <div class="name">Приложение 2 к приказу от «___» __________ 20___ г. № ______</div>
+    </div>
+    <h3 class="doc-title">План мероприятий по сопровождению участия семей обучающихся в конкурсе <span style="text-transform:none">(рекомендательный)</span></h3>
+    <div class="tbl"><table>
+      <tr><th>Мероприятие</th><th>Сроки</th><th>Ответственные</th></tr>
+      <tr><td>Информирование педагогов о конкурсе на совещании</td><td>до «___» ________</td><td>заместитель директора по УВР</td></tr>
+      <tr><td>Размещение информации на сайте организации</td><td>до «___» ________</td><td>ответственный за сайт</td></tr>
+      <tr><td>Публикации в социальных сетях организации</td><td>до «___» ________</td><td>ответственный за соцсети</td></tr>
+      <tr><td>Родительские собрания с рассказом о конкурсе</td><td>до «___» ________</td><td>классные руководители</td></tr>
+      <tr><td>Сопровождение семей при регистрации и подаче заявок</td><td>в течение этапа</td><td>ответственный за сопровождение</td></tr>
+      <tr><td>Мониторинг участия семей и отчёт</td><td>по итогам этапа</td><td>заместитель директора по ВР</td></tr>
+    </table></div>
+    <div class="sign"><span>Директор _________________ / _______________</span><span>«___» __________ 20___ г.</span></div>
+  </div>
+
+  <div class="doc">
+    <div class="doc-head" style="border-bottom:none;padding-bottom:0;margin-bottom:8px">
+      <div class="name">Приложение 3 к приказу от «___» __________ 20___ г. № ______</div>
+    </div>
+    <h3 class="doc-title">Информационное сообщение для родителей</h3>
+    <p>Уважаемые родители! Приглашаем ваши семьи принять участие во Всероссийском конкурсе «Читаем всей семьёй — 2027», который проводится по поручению Президента России.</p>
+    <br>
+    <p>Снимите семейный видеоролик о совместном чтении (от 1 до 5 минут), опубликуйте его во «ВКонтакте» или «Одноклассниках» с хештегом #ЗнаниеЧитаемВсейСемьей и подайте заявку на сайте конкурса. Участники получают сертификаты, а семьи-победители — книжные наборы и семейное путешествие.</p>
+    <br>
+    <p><b>Приём заявок первого этапа — до 5 февраля 2027 года.</b> Регистрация участников — с 14 лет, в команде — не менее двух членов семьи, включая ребёнка. За вопросами обращайтесь к классному руководителю.</p>
+  </div>
+</section>
+
+<section id="posts" class="rv">
+  <h2>Готовые посты</h2>
+  <p class="lead">Тексты для публикации в социальных сетях и родительских чатах.</p>
+
+  <div class="post">
+    <div class="ph"><span>Пост для социальных сетей</span><button data-copy="p1">Скопировать</button></div>
+<pre id="p1">❤️ Семейное путешествие в подарок: участвуйте в конкурсе «Читаем всей семьёй»!
+
+13 декабря 2026 года стартовал новый сезон Всероссийского конкурса «Читаем всей семьёй», который проводится по поручению Президента.
+
+Приглашаем семьи присоединиться и показать, как чтение объединяет поколения! У каждой семьи своя история, связанная с книгами. Любимая сказка из детства, которую теперь читают детям перед сном. Походы в библиотеку по выходным. Семейные чтения по ролям или обсуждение интересной книги за чашкой чая.
+
+Как принять участие? Всё просто!
+🎬 Снимите семейный видеоролик продолжительностью от 1 до 5 минут о совместном чтении.
+📱 Опубликуйте его во «ВКонтакте» или «Одноклассниках» с хештегом #ЗнаниеЧитаемВсейСемьей.
+📝 Подайте заявку на сайте конкурса, прикрепив ссылку на опубликованный ролик.
+
+Не нужно готовить сложные декорации, учить сценарий или профессионально монтировать видео. Просто соберитесь всей семьёй, возьмите любимую книгу и поделитесь моментом, который дорог именно вам.
+
+🎁 Что получат участники?
+Все участники — сертификаты, лучшие работы — дипломы призёров, а семьи-победители отправятся в увлекательное семейное путешествие! Побеждают и учреждения: «Проводники чтения» получат комплекты художественной литературы.
+
+📅 Приём заявок первого этапа — до 5 февраля 2027 года.
+💬 Сообщество проекта: https://vk.ru/znaniebiblioteka
+
+Ждём ваши семейные истории! ❤️
+#ЗнаниеЧитаемВсейСемьей</pre>
+  </div>
+
+  <div class="post">
+    <div class="ph"><span>Пост для родительского чата</span><button data-copy="p2">Скопировать</button></div>
+<pre id="p2">📖 Дорогие родители!
+
+Наш класс приглашают на Всероссийский конкурс «Читаем всей семьёй» — он проводится по поручению Президента России.
+
+Снимите семейный ролик о совместном чтении (1–5 минут), опубликуйте его во «ВКонтакте» или «Одноклассниках» с хештегом #ЗнаниеЧитаемВсейСемьей и подайте заявку на сайте конкурса. Профессиональная съёмка не нужна — важна ваша семья и любимая книга!
+
+🎁 Участники получают сертификаты, а семьи-победители — книжный набор и семейное путешествие!
+
+📅 Приём заявок — до 5 февраля 2027 года. Вопросы — классному руководителю.</pre>
+  </div>
+</section>
+
+<section id="contacts" class="rv">
+  <h2>Контакты и полезные ссылки</h2>
+  <div class="contact">
+    <a href="https://vk.ru/znaniebiblioteka" target="_blank" rel="noopener">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#3E5641"/><path d="M6.5 9c.2 3 1.9 5.7 5 6.9 2 .8 4.2.7 6-.3.6-.3.6-1.2 0-1.5l-2-.8c-.4-.2-.9 0-1.2.3l-.5.6c-1.6-.7-2.7-2-3.2-3.6l.7-.3c.5-.2.7-.7.6-1.1l-.6-2c-.2-.7-1-.9-1.4-.4-.9 1-1.4 2.2-1.4 3.6" stroke="#F1E7D2" stroke-width="0" fill="#F1E7D2" opacity="0"/><path d="M7 8.8c.2 3.4 2.2 6.4 5.5 7.7 2.2.9 4.6.7 6.5-.5.7-.4.5-1.4-.3-1.7l-1.9-.7c-.5-.2-1 0-1.3.4l-.4.5c-1.8-.8-3.1-2.3-3.6-4.1l.6-.3c.6-.2.8-.8.7-1.4l-.5-1.9c-.2-.7-1-1-1.5-.5C8.9 7.3 7.9 8.5 7 8.8z" fill="#F1E7D2"/></svg>
+      Сообщество «Знание. Библиотеки»
+    </a>
+  </div>
+  <blockquote>Совместное семейное чтение объединяет поколения: любимые книги становятся общей историей семьи, а конкурсы семейного чтения помогают находить общий язык между взрослыми и детьми.</blockquote>
+</section>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Материалы подготовлены для общеобразовательной организации · конкурс «Читаем всей семьёй — 2027»</span>
+    <span>#ЗнаниеЧитаемВсейСемьей</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var els = document.querySelectorAll('.rv');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('on'); io.unobserve(e.target);} });
+    }, {threshold:.12});
+    els.forEach(function(el){ io.observe(el); });
+  } else { els.forEach(function(el){ el.classList.add('on'); }); }
+
+  document.querySelectorAll('.post button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var id = btn.getAttribute('data-copy');
+      var pre = document.getElementById(id);
+      if (pre && navigator.clipboard) {
+        navigator.clipboard.writeText(pre.textContent).then(function(){
+          btn.textContent = 'Скопировано ✓'; btn.classList.add('copied');
+          setTimeout(function(){ btn.textContent = 'Скопировать'; btn.classList.remove('copied'); }, 2200);
+        });
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
