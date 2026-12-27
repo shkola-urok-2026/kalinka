@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Звуковые паспорта аватарок — урок музыки</title>
+<style>
+  :root{
+    --bg:#f7f4e7; --card:#fffdf5; --line:#e4dfc8;
+    --green:#7c8b4e; --green-dark:#4d5a2c; --ink:#3d4426; --soft:#6f7554;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; font-family:"PT Sans",Arial,sans-serif; color:var(--ink); background:var(--bg); line-height:1.5}
+  .wrap{max-width:880px; margin:0 auto; padding:28px 16px 60px}
+  header{margin-bottom:26px}
+  h1{font-size:30px; margin:0 0 6px; color:var(--green-dark)}
+  .sub{color:var(--soft); font-size:16px; margin:0}
+  .label{display:inline-block; background:var(--green); color:#fff; border-radius:20px; padding:3px 12px; font-size:13px; letter-spacing:.4px; margin-bottom:10px}
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+  @media (max-width:640px){ .grid{grid-template-columns:1fr} }
+  .card{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px 18px; transition:box-shadow .25s, transform .25s}
+  .card:hover{box-shadow:0 6px 18px rgba(77,90,44,.12); transform:translateY(-2px)}
+  .card.active{box-shadow:0 0 0 3px rgba(124,139,78,.45)}
+  .card-top{display:flex; align-items:center; gap:10px; margin-bottom:8px}
+  .num{width:34px; height:34px; border-radius:50%; background:var(--green); color:#fff; font-weight:bold; display:flex; align-items:center; justify-content:center; flex:none}
+  .card h2{font-size:19px; margin:0}
+  .badges{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px}
+  .badge{background:#eef0df; color:var(--green-dark); border-radius:14px; padding:2px 10px; font-size:13px}
+  .icon{flex:none; margin-left:auto}
+  ul.spec{margin:0 0 10px; padding-left:18px; font-size:15px}
+  ul.spec li{margin-bottom:4px}
+  .phrase{border-top:1px dashed var(--line); padding-top:9px; font-size:15px; font-style:italic; color:var(--green-dark)}
+  .btn{cursor:pointer; border:none; border-radius:12px; padding:10px 18px; font-size:15px; font-family:inherit; background:var(--green); color:#fff; transition:background .2s, transform .1s}
+  .btn:hover{background:var(--green-dark)}
+  .btn:active{transform:scale(.97)}
+  .btn:disabled{opacity:.45; cursor:default}
+  .btn.secondary{background:#eef0df; color:var(--green-dark)}
+  .btn.secondary:hover{background:#e2e5cb}
+  .card-btn{margin-top:10px}
+  h2.section{font-size:22px; color:var(--green-dark); margin:34px 0 8px}
+  .quiz{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px}
+  .answers{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:12px}
+  @media (max-width:640px){ .answers{grid-template-columns:repeat(2,1fr)} }
+  .feedback{margin-top:12px; min-height:24px; font-size:16px; font-weight:bold; color:var(--green-dark)}
+  .feedback.err{color:#a04b2b}
+  .hint{margin-top:26px; background:#eef0df; border-radius:12px; padding:12px 16px; font-size:14px; color:var(--ink)}
+  .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+  footer{margin-top:40px; color:var(--soft); font-size:13px; text-align:center}
+  @media (prefers-reduced-motion: reduce){ *{transition:none !important} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="label">Урок музыки · «Галерея со звуком»</span>
+    <h1>Звуковые паспорта аватарок</h1>
+    <p class="sub">Каждая аватарка имеет характер — а у характера есть темп, лад и тембр. Нажимайте кнопку, слушайте и угадывайте.</p>
+  </header>
+
+  <div class="grid" id="cards">
+
+    <div class="card" id="card-0">
+      <div class="card-top"><span class="num">1</span><h2>Дремлющие котики с бантом</h2>
+        <svg class="icon" width="40" height="40" viewBox="0 0 40 40"><path d="M20 6a12 12 0 1 0 12 14c-6 3-14-2-12-14z" fill="#7c8b4e"/><path d="M27 9l1.2 2.8L31 13l-2.8 1.2L27 17l-1.2-2.8L23 13l2.8-1.2z" fill="#b9c47f"/></svg>
+      </div>
+      <div class="badges"><span class="badge">♩ 60–70 уд/мин</span><span class="badge">мягкий мажор</span><span class="badge">колыбельная</span></div>
+      <ul class="spec">
+        <li><b>Темп:</b> медленный, темп сна на подоконнике</li>
+        <li><b>Лад:</b> приглушённый, «зелёный» мажор</li>
+        <li><b>Тембр:</b> флейта, пианино, арфа, бархатный бас</li>
+        <li><b>Ритм:</b> качается, как колыбельная</li>
+      </ul>
+      <div class="phrase">«Колыбельная, в которой уснули сами инструменты»</div>
+      <button class="btn card-btn" data-play="0">Слушать</button>
+    </div>
+
+    <div class="card" id="card-1">
+      <div class="card-top"><span class="num">2</span><h2>Семь котиков в шапочках</h2>
+        <svg class="icon" width="40" height="40" viewBox="0 0 40 40"><rect x="12" y="20" width="16" height="6" rx="2" fill="#7c8b4e"/><rect x="17" y="12" width="6" height="8" rx="2" fill="#9aab5f"/><path d="M20 8l4 5h-8z" fill="#7c8b4e"/><path d="M8 30h24M8 34h24" stroke="#b9c47f" stroke-width="2.5" stroke-linecap="round"/></svg>
+      </div>
+      <div class="badges"><span class="badge">♩ 110–120 уд/мин</span><span class="badge">деловитый мажор</span><span class="badge">марш</span></div>
+      <ul class="spec">
+        <li><b>Темп:</b> бодрый, темп утреннего сбора в школу</li>
+        <li><b>Лад:</b> светлый мажор, «все по форме»</li>
+        <li><b>Тембр:</b> деревянные духовые, пиццикато струнных, барабан</li>
+        <li><b>Ритм:</b> чёткий шаг: топ-топ-топ</li>
+      </ul>
+      <div class="phrase">«Марш маленькой котовой армии перед подъёмом»</div>
+      <button class="btn card-btn" data-play="1">Слушать</button>
+    </div>
+
+    <div class="card" id="card-2">
+      <div class="card-top"><span class="num">3</span><h2>Кот в шляпе с компаньоном</h2>
+        <svg class="icon" width="40" height="40" viewBox="0 0 40 40"><path d="M8 20c0-7 5-12 12-12s12 5 12 12" stroke="#7c8b4e" stroke-width="3" fill="none"/><rect x="4" y="20" width="32" height="5" rx="2.5" fill="#7c8b4e"/><circle cx="20" cy="30" r="4" fill="#b9c47f"/></svg>
+      </div>
+      <div class="badges"><span class="badge">♩ 80–90 уд/мин</span><span class="badge">тёплый мажор</span><span class="badge">вальс</span></div>
+      <ul class="spec">
+        <li><b>Темп:</b> неторопливый, с достоинством</li>
+        <li><b>Лад:</b> тёплый мажор с лёгкой иронией</li>
+        <li><b>Тембр:</b> виолончель ведёт, кларнет отвечает</li>
+        <li><b>Ритм:</b> мягкий вальсовый раз-два-три</li>
+      </ul>
+      <div class="phrase">«Вальс кота, который носит шляпу и знает себе цену»</div>
+      <button class="btn card-btn" data-play="2">Слушать</button>
+    </div>
+
+    <div class="card" id="card-3">
+      <div class="card-top"><span class="num">4</span><h2>Четыре смеющихся котика</h2>
+        <svg class="icon" width="40" height="40" viewBox="0 0 40 40"><circle cx="14" cy="22" r="9" fill="#7c8b4e"/><circle cx="29" cy="26" r="6" fill="#9aab5f"/><path d="M11 22c1 2 5 2 6 0" stroke="#f7f4e7" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M26 26c.8 1.6 4 1.6 4.8 0" stroke="#f7f4e7" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M31 8l1 2.4L34.4 11 32 12l-1 2.4L30 12l-2.4-1L30 10.4z" fill="#b9c47f"/></svg>
+      </div>
+      <div class="badges"><span class="badge">♩ 130–140 уд/мин</span><span class="badge">праздничный мажор</span><span class="badge">перепалка</span></div>
+      <ul class="spec">
+        <li><b>Темп:</b> быстрый и пружинистый</li>
+        <li><b>Лад:</b> открытый мажор, громче всех</li>
+        <li><b>Тембр:</b> скрипки стаккато, ложки, контрабас</li>
+        <li><b>Ритм:</b> прыгучий, спотыкается от смеха</li>
+      </ul>
+      <div class="phrase">«Перепалка смеха четырёх лучших друзей»</div>
+      <button class="btn card-btn" data-play="3">Слушать</button>
+    </div>
+
+  </div>
+
+  <h2 class="section">Услышь котика</h2>
+  <div class="quiz">
+    <p style="margin:0 0 4px">Сыграем загадку: музыка возьмёт случайную аватарку, а вы — угадайте, какая она. Работает в парах «дизайнер + эксперт».</p>
+    <div class="row">
+      <button class="btn" id="start">Сыграть загадку</button>
+      <button class="btn secondary" id="replay" disabled>Повторить</button>
+      <button class="btn secondary" id="stop-all">Стоп</button>
+    </div>
+    <div class="answers">
+      <button class="btn secondary" data-ans="0" disabled>№1</button>
+      <button class="btn secondary" data-ans="1" disabled>№2</button>
+      <button class="btn secondary" data-ans="2" disabled>№3</button>
+      <button class="btn secondary" data-ans="3" disabled>№4</button>
+    </div>
+    <div class="feedback" id="result">Нажмите «Сыграть загадку» — и слушайте.</div>
+  </div>
+
+  <div class="hint">
+    <b>Подсказка учителю:</b> карточки идут в порядке контраста — начните с №1 и №4, разница колыбельной и перепалки видна сразу. Загадку можно проводить всей группой: кто первый поднял руку — тот и отвечает. Если звук тихий на проекторных колонках, увеличьте громкость на компьютере.
+  </div>
+
+  <footer>Звук синтезируется прямо в браузере — интернет и файлы музыки не нужны. Работает офлайн.</footer>
+</div>
+
+<script>
+(function(){
+  var N={C3:130.81,D3:146.83,E3:164.81,F3:174.61,G3:196.00,A3:220.00,B3:246.94,
+         C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392.00,A4:440.00,B4:493.88,
+         C5:523.25,D5:587.33,E5:659.25,G5:783.99,A5:880.00};
+  var TRACKS=[
+    {ph:'Колыбельная, в которой уснули сами инструменты',bpm:66,beats:24,ev:[ /* №1 колыбельная, 8 тактов 3/4 */
+      [0,3,'C3',.14,'sine',900],[3,3,'G3',.14,'sine',900],[6,3,'C3',.14,'sine',900],[9,3,'F3',.14,'sine',900],
+      [12,3,'G3',.14,'sine',900],[15,3,'F3',.14,'sine',900],[18,3,'G3',.14,'sine',900],[21,3,'C3',.14,'sine',900],
+      [0,3,'C4',.17,'triangle',1400],[3,3,'E4',.17,'triangle',1400],
+      [6,1,'G4',.16,'triangle',1500],[7,1,'A4',.16,'triangle',1500],[8,1,'G4',.16,'triangle',1500],
+      [9,3,'E4',.17,'triangle',1400],[12,3,'F4',.17,'triangle',1400],[15,3,'E4',.17,'triangle',1400],
+      [18,1,'D4',.16,'triangle',1400],[19,1,'E4',.16,'triangle',1400],[20,1,'D4',.16,'triangle',1400],
+      [21,3,'C4',.17,'triangle',1400]
+    ]},
+    {ph:'Марш маленькой котовой армии перед подъёмом',bpm:116,beats:16,ev:[ /* №2 марш, 8 тактов 2/4 */
+      [0,.5,'C4',.18,'square',2600],[.5,.5,'C4',.18,'square',2600],[1,1,'E4',.18,'square',2600],
+      [2,.5,'G4',.18,'square',2600],[2.5,.5,'E4',.18,'square',2600],[3,1,'G4',.18,'square',2600],
+      [4,.5,'A4',.18,'square',2600],[4.5,.5,'A4',.18,'square',2600],[5,1,'G4',.18,'square',2600],
+      [6,.5,'F4',.18,'square',2600],[6.5,.5,'E4',.18,'square',2600],[7,1,'D4',.18,'square',2600],
+      [8,.5,'C4',.18,'square',2600],[8.5,.5,'C4',.18,'square',2600],[9,1,'E4',.18,'square',2600],
+      [10,.5,'G4',.18,'square',2600],[10.5,.5,'E4',.18,'square',2600],[11,1,'G4',.18,'square',2600],
+      [12,1,'C5',.18,'square',2600],[13,.5,'B4',.18,'square',2600],[13.5,.5,'A4',.18,'square',2600],
+      [14,2,'G4',.18,'square',2600]
+    ]},
+    {ph:'Вальс кота, который носит шляпу и знает себе цену',bpm:85,beats:24,ev:[ /* №3 вальс, 8 тактов 3/4 */
+      [0,1,'C3',.2,'sine',700],[3,1,'C3',.2,'sine',700],[6,1,'C3',.2,'sine',700],[9,1,'C3',.2,'sine',700],
+      [12,1,'G3',.2,'sine',700],[15,1,'C3',.2,'sine',700],[18,1,'G3',.2,'sine',700],[21,1,'C3',.2,'sine',700],
+      /* аккорды на 2-й и 3-й доли */
+      [1,.8,'E4',.07,'triangle',2200],[2,.8,'G4',.07,'triangle',2200],
+      [4,.8,'E4',.07,'triangle',2200],[5,.8,'G4',.07,'triangle',2200],
+      [7,.8,'E4',.07,'triangle',2200],[8,.8,'G4',.07,'triangle',2200],
+      [10,.8,'E4',.07,'triangle',2200],[11,.8,'G4',.07,'triangle',2200],
+      [13,.8,'D4',.07,'triangle',2200],[14,.8,'B4',.07,'triangle',2200],
+      [16,.8,'E4',.07,'triangle',2200],[17,.8,'G4',.07,'triangle',2200],
+      [19,.8,'D4',.07,'triangle',2200],[20,.8,'B4',.07,'triangle',2200],
+      [22,.8,'E4',.07,'triangle',2200],[23,.8,'G4',.07,'triangle',2200],
+      /* мелодия-«виолончель» */
+      [0,1,'C4',.16,'sawtooth',900],[1,1,'E4',.16,'sawtooth',900],[2,1,'G4',.16,'sawtooth',900],
+      [3,2,'A4',.16,'sawtooth',900],[5,1,'G4',.16,'sawtooth',900],
+      [6,1,'F4',.16,'sawtooth',900],[7,1,'E4',.16,'sawtooth',900],[8,1,'D4',.16,'sawtooth',900],
+      [9,3,'C4',.16,'sawtooth',900],
+      [12,1,'G4',.16,'sawtooth',900],[13,1,'B4',.16,'sawtooth',900],[14,1,'D5',.16,'sawtooth',900],
+      [15,2,'C5',.16,'sawtooth',900],[17,1,'B4',.16,'sawtooth',900],
+      [18,1,'A4',.16,'sawtooth',900],[19,1,'G4',.16,'sawtooth',900],[20,1,'F4',.16,'sawtooth',900],
+      [21,3,'E4',.16,'sawtooth',900]
+    ]},
+    {ph:'Перепалка смеха четырёх лучших друзей',bpm:132,beats:16,ev:[ /* №4 весёлая перепалка, 8 тактов 4/4 */
+      [0,.5,'G5',.15,'square',3800],[.5,.5,'G5',.15,'square',3800],[1.25,.5,'E5',.15,'square',3800],
+      [2,.5,'G5',.15,'square',3800],[2.5,.5,'G5',.15,'square',3800],[3,.5,'E5',.15,'square',3800],
+      [4,.5,'E5',.15,'square',3800],[.75+4,.5,'G5',.15,'square',3800],[5.5,.5,'A5',.15,'square',3800],
+      [6.5,.5,'G5',.15,'square',3800],[7.25,.5,'E5',.15,'square',3800],
+      [8,.5,'G5',.15,'square',3800],[8.5,.5,'G5',.15,'square',3800],[9.25,.5,'E5',.15,'square',3800],
+      [10,.5,'G5',.15,'square',3800],[10.5,.5,'G5',.15,'square',3800],[11,.5,'E5',.15,'square',3800],
+      [12.75,.5,'A5',.15,'square',3800],[13.5,.5,'G5',.15,'square',3800],
+      [14.25,.5,'E5',.15,'square',3800],[15,.5,'C5',.25,'square',3800]
+    ]}
+  ];
+  /* шумовые удары: барабан (№2) и ложки (№4) добавим при планировании */
+  function noiseHits(tr){ var out=[];
+    if(tr===1){ for(var b=0;b<16;b++) out.push([b,.12,b%2===0?.2:.12]); }
+    if(tr===3){ for(var b2=0;b2<16;b2+=4){ out.push([b2,.08,.2]); out.push([b2+2,.08,.2]); out.push([b2+3.5,.06,.14]); } }
+    return out; }
+
+  var ctx=null, master=null, timer=null, playing=-1;
+  function ensureAudio(){ if(ctx) return true;
+    try{ ctx=new (window.AudioContext||window.webkitAudioContext)();
+      master=ctx.createGain(); master.gain.value=.5; master.connect(ctx.destination); return true;
+    }catch(e){ return false; } }
+  function tone(t,dur,f,type,vol,cut){
+    if(!isFinite(t)||!isFinite(dur)||!isFinite(f)||!isFinite(vol)) return;
+    var o=ctx.createOscillator(), g=ctx.createGain(), fl=ctx.createBiquadFilter();
+    o.type=type; o.frequency.value=f; fl.type='lowpass'; fl.frequency.value=cut;
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.02);
+    g.gain.setValueAtTime(vol,Math.max(t+.02,t+dur-.06)); g.gain.linearRampToValueAtTime(.0001,t+dur+.08);
+    o.connect(fl); fl.connect(g); g.connect(master); o.start(t); o.stop(t+dur+.15);
+  }
+  function noise(t,dur,vol){
+    var len=Math.max(1,Math.floor(ctx.sampleRate*(dur+.05))), buf=ctx.createBuffer(1,len,ctx.sampleRate), d=buf.getChannelData(0);
+    for(var i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len);
+    var s=ctx.createBufferSource(), g=ctx.createGain(), fl=ctx.createBiquadFilter();
+    s.buffer=buf; fl.type='highpass'; fl.frequency.value=1800; g.gain.value=vol;
+    s.connect(fl); fl.connect(g); g.connect(master); s.start(t);
+  }
+  function scheduleLoop(id,t0){
+    var tr=TRACKS[id], spb=60/tr.bpm;
+    tr.ev.forEach(function(e){ tone(t0+e[0]*spb, e[1]*spb, N[e[2]], e[4], e[3], e[5]); });
+    noiseHits(id).forEach(function(h){ noise(t0+h[0]*spb, h[1], h[2]); });
+    return tr.beats*spb;
+  }
+  function stopAll(){
+    if(timer){ clearInterval(timer); timer=null; }
+    playing=-1;
+    if(master){ try{ master.disconnect(); }catch(e){} master=null; }
+    document.querySelectorAll('.card').forEach(function(c){ c.classList.remove('active'); });
+    document.querySelectorAll('[data-play]').forEach(function(b){ b.textContent='Слушать'; });
+  }
+  function play(id){
+    if(!ensureAudio()){ return; }
+    if(ctx.state==='suspended'){ ctx.resume(); }
+    stopAll();
+    playing=id; master=ctx.createGain(); master.gain.value=.5; master.connect(ctx.destination);
+    document.getElementById('card-'+id).classList.add('active');
+    document.querySelector('[data-play="'+id+'"]').textContent='Стоп';
+    var loop=scheduleLoop(id,ctx.currentTime+.06);
+    timer=setInterval(function(){ if(playing===id){ scheduleLoop(id,ctx.currentTime+.06); } }, loop*1000-80);
+  }
+
+  /* Загадка */
+  var answer=-1, result=document.getElementById('result'), ansBtns=document.querySelectorAll('[data-ans]'), startBtn=document.getElementById('start'), replayBtn=document.getElementById('replay');
+  function reveal(right,picked){
+    ansBtns.forEach(function(b){ b.disabled=true; });
+    replayBtn.disabled=false; startBtn.disabled=false;
+    if(right){ result.className='feedback'; result.textContent='Верно! Это №'+(answer+1)+': «'+TRACKS[answer].ph+'»'; }
+    else{ result.className='feedback err'; result.textContent='Почти! Это был №'+(answer+1)+': «'+TRACKS[answer].ph+'»'; }
+  }
+  startBtn.addEventListener('click',function(){
+    if(!ensureAudio()){ result.textContent='Браузер не поддерживает звук — проверьте на другом устройстве.'; return; }
+    answer=Math.floor(Math.random()*4); window.__answer=answer;
+    startBtn.disabled=true; replayBtn.disabled=true;
+    result.className='feedback'; result.textContent='Слушаем… Кто это?';
+    play(answer);
+    setTimeout(function(){ if(playing===answer){ /* мелодия играет, кнопки открыты */ } }, 0);
+    ansBtns.forEach(function(b){ b.disabled=false; });
+  });
+  replayBtn.addEventListener('click',function(){ if(answer>=0){ play(answer); } });
+  document.getElementById('stop-all').addEventListener('click',function(){ stopAll(); result.textContent='Пауза. Нажмите «Сыграть загадку» ещё раз.'; });
+  ansBtns.forEach(function(b){ b.addEventListener('click',function(){ reveal(Number(b.dataset.ans)===answer, Number(b.dataset.ans)); }); });
+  document.querySelectorAll('[data-play]').forEach(function(b){
+    b.addEventListener('click',function(){ var id=Number(b.dataset.play); if(playing===id){ stopAll(); } else { play(id); } });
+  });
+})();
+</script>
+</body>
+</html>
