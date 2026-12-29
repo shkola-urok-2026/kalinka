@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Поздравление от Деда Мороза</title>
+<style>
+  :root{
+    --night:#12264f; --night2:#0b1a38; --red:#b3202e; --red2:#8f1723;
+    --gold:#e8b84b; --gold2:#c9992f; --cream:#fdf6e8; --snow:#ffffff;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:"PT Sans", Arial, sans-serif;
+    background:linear-gradient(180deg, var(--night2) 0%, var(--night) 60%, #16305f 100%);
+    color:var(--cream); min-height:100vh; padding:24px 14px 60px;
+  }
+  .wrap{max-width:560px; margin:0 auto;}
+  header{display:flex; align-items:center; gap:14px; margin-bottom:22px;}
+  header .star{flex:none;}
+  h1{font-size:26px; line-height:1.2; color:var(--cream);}
+  h1 span{color:var(--gold);}
+  .card{
+    background:var(--cream); color:#33302a; border-radius:16px;
+    padding:22px 20px; margin-bottom:18px; border:2px solid var(--gold);
+    box-shadow:0 6px 24px rgba(0,0,0,.35);
+  }
+  .card h2{font-size:20px; margin-bottom:10px; color:var(--red);}
+  .card p{font-size:16px; line-height:1.45; margin-bottom:10px;}
+  label{display:block; font-weight:bold; margin:14px 0 6px; font-size:16px;}
+  input[type=text]{
+    width:100%; font:inherit; font-size:17px; padding:11px 12px;
+    border:2px solid var(--gold2); border-radius:10px; background:#fff; color:#33302a;
+  }
+  input[type=text]:focus{outline:3px solid var(--gold); outline-offset:1px;}
+  .btn{
+    display:inline-block; font:inherit; font-size:17px; font-weight:bold;
+    background:var(--red); color:#fff; border:2px solid var(--gold);
+    border-radius:12px; padding:12px 22px; cursor:pointer; transition:transform .15s, background .15s;
+  }
+  .btn:hover{background:var(--red2); transform:translateY(-1px);}
+  .btn:disabled{opacity:.45; cursor:default; transform:none;}
+  .btn.ghost{background:#fff; color:var(--red);}
+  .btn.ghost:hover{background:#f6ead2;}
+  .photoline{display:flex; align-items:center; gap:14px; margin-top:6px;}
+  .preview{
+    width:84px; height:84px; border-radius:50%; overflow:hidden; flex:none;
+    border:3px solid var(--gold); background:#e8e2d4; display:flex; align-items:center; justify-content:center;
+    color:#9a9284; font-size:12px; text-align:center;
+  }
+  .preview img{width:100%; height:100%; object-fit:cover;}
+  .hidden{display:none !important;}
+  .steps{display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;}
+  .step{font-size:13px; padding:4px 10px; border-radius:20px; border:1px solid var(--gold2); color:var(--gold);}
+  .step.on{background:var(--gold); color:#3a2c05; font-weight:bold;}
+  #videoBox{position:relative; border-radius:16px; overflow:hidden; border:2px solid var(--gold); background:#000;}
+  canvas{display:block; width:100%; height:auto;}
+  .row{display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;}
+  .note{font-size:13px; color:#c8c2b4; margin-top:12px; line-height:1.4;}
+  .bar{height:8px; background:#24406e; border-radius:6px; margin-top:12px; overflow:hidden;}
+  .bar i{display:block; height:100%; width:0; background:var(--gold); transition:width .3s;}
+  #progressText{font-size:13px; margin-top:6px; color:var(--gold);}
+  @media (prefers-reduced-motion: reduce){ *{transition:none !important;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <svg class="star" width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+      <path d="M22 2l5 13 14 1-11 9 4 14-12-8-12 8 4-14L3 16l14-1z" fill="#e8b84b"/>
+      <circle cx="22" cy="21" r="5" fill="#fdf6e8"/>
+    </svg>
+    <h1>Поздравление <span>от Деда Мороза</span></h1>
+  </header>
+
+  <section id="setup">
+    <div class="card">
+      <h2>Шаг 1. Фото и имя</h2>
+      <p>Загрузите портрет ребёнка и впишите имя — Дед Мороз сам «узнает» виновника торжества в своём волшебном зеркальце.</p>
+      <label for="photo">Фото ребёнка</label>
+      <div class="photoline">
+        <div class="preview" id="preview">нет фото</div>
+        <div>
+          <input type="file" id="photo" accept="image/*" style="display:none">
+          <label for="photo" class="btn ghost" style="margin:0">Выбрать фото</label>
+        </div>
+      </div>
+      <label for="name">Имя ребёнка</label>
+      <input type="text" id="name" maxlength="30" placeholder="Например: Соня" autocomplete="off">
+      <div class="row" style="margin-top:18px">
+        <button class="btn" id="make">Создать видео</button>
+      </div>
+    </div>
+    <div class="note">Фото обрабатывается только в вашем браузере и никуда не отправляется. Ролик озвучивается голосом прямо на странице; в скачиваемом файле — сама анимация со снегом, зеркальцем и поздравлением.</div>
+  </section>
+
+  <section id="player" class="hidden">
+    <div class="steps">
+      <span class="step on" id="stPlay">Просмотр</span>
+      <span class="step" id="stSave">Скачивание</span>
+    </div>
+    <div id="videoBox"><canvas id="cv" width="720" height="1280"></canvas></div>
+    <div class="bar"><i id="barFill"></i></div>
+    <div id="progressText">Готовимся к чуду...</div>
+    <div class="row">
+      <button class="btn ghost" id="replay">Смотреть заново</button>
+      <button class="btn" id="save" disabled>Скачать видео</button>
+      <button class="btn ghost" id="back">Другое фото</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  var photoImg = null, childName = '', playing = false, startT = 0, rafId = null;
+  var recorder = null, chunks = [], blobUrl = null, savedName = '';
+  var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  var DUR = 24;
+
+  var flakes = [];
+  for (var i = 0; i < 130; i++){
+    flakes.push({x: Math.random()*720, y: Math.random()*1280, r: 1.5+Math.random()*3.5, s: 18+Math.random()*45, w: Math.random()*6.28});
+  }
+
+  function fitText(text, maxW, size){
+    ctx.font = 'bold ' + size + 'px "PT Sans", Arial';
+    while (ctx.measureText(text).width > maxW && size > 18){
+      size -= 2;
+      ctx.font = 'bold ' + size + 'px "PT Sans", Arial';
+    }
+    return size;
+  }
+  function bigText(text, y, size, color, alpha, maxW){
+    if (alpha <= 0) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.textAlign = 'center';
+    var s = fitText(text, maxW || 640, size);
+    ctx.font = 'bold ' + s + 'px "PT Sans", Arial';
+    ctx.shadowColor = 'rgba(0,0,0,.55)';
+    ctx.shadowBlur = 8;
+    ctx.fillStyle = color;
+    ctx.fillText(text, 360, y);
+    ctx.restore();
+  }
+  function ramp(t, a, b){ return Math.max(0, Math.min(1, (t-a)/(b-a))); }
+  function out(t, a, b){ return 1 - ramp(t, a, b); }
+
+  function drawBackground(t){
+    var g = ctx.createLinearGradient(0,0,0,1280);
+    g.addColorStop(0,'#0a1730'); g.addColorStop(.6,'#173565'); g.addColorStop(1,'#20406f');
+    ctx.fillStyle = g; ctx.fillRect(0,0,720,1280);
+    // звёзды
+    for (var i = 0; i < 60; i++){
+      var sx = (i*97)%720, sy = (i*211)%640;
+      var tw = .4 + .6*Math.abs(Math.sin(t*1.3 + i));
+      ctx.globalAlpha = tw*.9;
+      ctx.fillStyle = '#fdf6e8';
+      ctx.beginPath(); ctx.arc(sx, sy, (i%3)*0.6+1, 0, 6.29); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    // луна
+    ctx.fillStyle = '#f7edd2';
+    ctx.beginPath(); ctx.arc(590, 150, 46, 0, 6.29); ctx.fill();
+    ctx.fillStyle = '#20406f';
+    ctx.beginPath(); ctx.arc(572, 138, 40, 0, 6.29); ctx.fill();
+    // ёлки
+    ctx.fillStyle = '#0d2144';
+    var trees = [[40,1000,120],[130,1020,90],[640,990,130],[560,1030,95],[300,1005,70]];
+    for (var j = 0; j < trees.length; j++){
+      var tr = trees[j], bx = tr[0], by = tr[1], w = tr[2];
+      for (var k = 0; k < 3; k++){
+        var yy = by - k*70, ww = w*(1 - k*0.26);
+        ctx.beginPath();
+        ctx.moveTo(bx, yy - 110); ctx.lineTo(bx - ww/2, yy); ctx.lineTo(bx + ww/2, yy);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.fillRect(bx-6, by, 12, 40);
+    }
+    // снег на земле
+    ctx.fillStyle = '#eef3fa';
+    ctx.beginPath();
+    ctx.moveTo(0, 1040);
+    ctx.quadraticCurveTo(180, 1000, 380, 1045);
+    ctx.quadraticCurveTo(560, 1085, 720, 1035);
+    ctx.lineTo(720, 1280); ctx.lineTo(0, 1280); ctx.closePath(); ctx.fill();
+  }
+
+  function drawSnow(t, dt){
+    ctx.fillStyle = '#ffffff';
+    for (var i = 0; i < flakes.length; i++){
+      var f = flakes[i];
+      f.y += f.s*dt; f.x += Math.sin(t*1.2 + f.w)*18*dt;
+      if (f.y > 1300){ f.y = -20; f.x = Math.random()*720; }
+      ctx.globalAlpha = .5 + .5*Math.sin(f.w);
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.29); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawMoroz(x, y, s, t, handUp){
+    ctx.save();
+    ctx.translate(x, y + Math.sin(t*2)*5);
+    ctx.scale(s, s);
+    // тень
+    ctx.fillStyle = 'rgba(10,20,45,.45)';
+    ctx.beginPath(); ctx.ellipse(0, 18, 105, 20, 0, 0, 6.29); ctx.fill();
+    // мешок
+    ctx.fillStyle = '#8f1723';
+    ctx.beginPath(); ctx.ellipse(96, -95, 52, 60, .3, 0, 6.29); ctx.fill();
+    ctx.strokeStyle = '#e8b84b'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(72, -140); ctx.lineTo(104, -118); ctx.stroke();
+    // шуба
+    ctx.fillStyle = '#b3202e';
+    ctx.beginPath();
+    ctx.moveTo(-58, 18); ctx.quadraticCurveTo(-70, -150, -40, -230);
+    ctx.lineTo(40, -230); ctx.quadraticCurveTo(70, -150, 58, 18);
+    ctx.closePath(); ctx.fill();
+    // опушка низа
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.ellipse(0, 16, 62, 14, 0, 0, 6.29); ctx.fill();
+    // застёжки
+    ctx.fillStyle = '#e8b84b';
+    for (var i = 0; i < 3; i++){ ctx.beginPath(); ctx.arc(-16, -190 + i*52, 5, 0, 6.29); ctx.fill(); }
+    // рука поднята (приветствует)
+    ctx.strokeStyle = '#b3202e'; ctx.lineWidth = 26; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(30, -200);
+    if (handUp){ ctx.quadraticCurveTo(85, -260, 92, -320); }
+    else { ctx.quadraticCurveTo(80, -240, 96, -200); }
+    ctx.stroke();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(92, handUp ? -322 : -202, 17, 0, 6.29); ctx.fill();
+    ctx.fillStyle = '#f2c9a0';
+    ctx.beginPath(); ctx.arc(92, handUp ? -322 : -202, 10, 0, 6.29); ctx.fill();
+    // левая рука — держит посох
+    ctx.strokeStyle = '#b3202e';
+    ctx.beginPath(); ctx.moveTo(-30, -200); ctx.quadraticCurveTo(-70, -230, -84, -250); ctx.stroke();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(-86, -252, 16, 0, 6.29); ctx.fill();
+    ctx.strokeStyle = '#e8b84b'; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.moveTo(-88, -270); ctx.lineTo(-96, -40); ctx.stroke();
+    ctx.fillStyle = '#e8f4ff';
+    ctx.beginPath(); ctx.arc(-90, -282, 14, 0, 6.29); ctx.fill();
+    // борода
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(-30, -262);
+    ctx.quadraticCurveTo(-34, -205, 0, -196);
+    ctx.quadraticCurveTo(34, -205, 30, -262);
+    ctx.closePath(); ctx.fill();
+    // лицо
+    ctx.fillStyle = '#f2c9a0';
+    ctx.beginPath(); ctx.arc(0, -278, 30, 0, 6.29); ctx.fill();
+    // румянец
+    ctx.fillStyle = 'rgba(224,110,90,.5)';
+    ctx.beginPath(); ctx.arc(-16, -270, 7, 0, 6.29); ctx.fill();
+    ctx.beginPath(); ctx.arc(16, -270, 7, 0, 6.29); ctx.fill();
+    // усы и рот
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.ellipse(-11, -256, 11, 5, .2, 0, 6.29); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(11, -256, 11, 5, -.2, 0, 6.29); ctx.fill();
+    // глаза
+    ctx.fillStyle = '#3a2c1a';
+    ctx.beginPath(); ctx.arc(-11, -284, 4, 0, 6.29); ctx.fill();
+    ctx.beginPath(); ctx.arc(11, -284, 4, 0, 6.29); ctx.fill();
+    // шапка
+    ctx.fillStyle = '#b3202e';
+    ctx.beginPath();
+    ctx.moveTo(-32, -296); ctx.quadraticCurveTo(-34, -330, 0, -336);
+    ctx.quadraticCurveTo(34, -330, 32, -296); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.ellipse(0, -298, 38, 10, 0, 0, 6.29); ctx.fill();
+    ctx.beginPath(); ctx.arc(40, -338, 12, 0, 6.29); ctx.fill();
+    ctx.restore();
+  }
+
+  function sparkle(x, y, t, n){
+    ctx.fillStyle = '#ffe9a8';
+    for (var i = 0; i < n; i++){
+      var a = t*2.5 + i*6.28/n, rr = 10 + ((i*37)%40);
+      var px = x + Math.cos(a)*rr, py = y + Math.sin(a)*rr*0.6;
+      ctx.globalAlpha = .5 + .5*Math.sin(t*6 + i);
+      ctx.beginPath(); ctx.arc(px, py, 3, 0, 6.29); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawMirror(t, alpha, photoAlpha){
+    if (alpha <= 0) return;
+    var mx = 360, my = 560, rw = 190, rh = 235;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.scale(1, 1);
+    // сияние
+    var glow = ctx.createRadialGradient(mx, my, 60, mx, my, 300);
+    glow.addColorStop(0, 'rgba(232,184,75,.55)'); glow.addColorStop(1, 'rgba(232,184,75,0)');
+    ctx.fillStyle = glow; ctx.fillRect(0, 260, 720, 640);
+    // рамка
+    ctx.strokeStyle = '#e8b84b'; ctx.lineWidth = 14;
+    ctx.beginPath(); ctx.ellipse(mx, my, rw, rh, 0, 0, 6.29); ctx.stroke();
+    ctx.strokeStyle = '#c9992f'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.ellipse(mx, my, rw+12, rh+12, 0, 0, 6.29); ctx.stroke();
+    // стекло
+    ctx.save();
+    ctx.beginPath(); ctx.ellipse(mx, my, rw, rh, 0, 0, 6.29); ctx.clip();
+    ctx.fillStyle = '#dce9f8'; ctx.fillRect(mx-rw, my-rh, rw*2, rh*2);
+    if (photoImg && photoAlpha > 0){
+      var im = photoImg;
+      var sc = Math.max(rw*2/im.width, rh*2/im.height);
+      ctx.globalAlpha = photoAlpha * alpha;
+      ctx.drawImage(im, mx - im.width*sc/2, my - im.height*sc/2, im.width*sc, im.height*sc);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = 'rgba(200,225,250,.18)';
+      ctx.fillRect(mx-rw, my-rh, rw*2, rh*2);
+    }
+    ctx.restore();
+    sparkle(mx, my - rh - 20, t, 6);
+    ctx.restore();
+  }
+
+  function drawFinal(t, alpha){
+    if (alpha <= 0) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = 'rgba(10,22,48,.72)';
+    ctx.fillRect(0, 0, 720, 1280);
+    // рамка-портрет
+    var mx = 360, my = 470, rw = 165, rh = 205;
+    ctx.strokeStyle = '#e8b84b'; ctx.lineWidth = 12;
+    ctx.beginPath(); ctx.ellipse(mx, my, rw, rh, 0, 0, 6.29); ctx.stroke();
+    if (photoImg){
+      ctx.save();
+      ctx.beginPath(); ctx.ellipse(mx, my, rw, rh, 0, 0, 6.29); ctx.clip();
+      var sc = Math.max(rw*2/photoImg.width, rh*2/photoImg.height);
+      ctx.drawImage(photoImg, mx - photoImg.width*sc/2, my - photoImg.height*sc/2, photoImg.width*sc, photoImg.height*sc);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = '#dce9f8';
+      ctx.beginPath(); ctx.ellipse(mx, my, rw, rh, 0, 0, 6.29); ctx.fill();
+    }
+    sparkle(mx, my + rh + 24, t, 7);
+    drawMoroz(590, 1120, .62, t, true);
+    ctx.restore();
+  }
+
+  var said = {};
+  function speak(key, text){
+    if (said[key]) return;
+    said[key] = true;
+    try{
+      if ('speechSynthesis' in window){
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = 'ru-RU'; u.rate = .95; u.pitch = 1.05;
+        speechSynthesis.cancel();
+        speechSynthesis.speak(u);
+      }
+    }catch(e){}
+  }
+
+  function frame(now){
+    var t = (now - startT)/1000;
+    var dt = Math.min(.05, (now - (frame.prev || now))/1000);
+    frame.prev = now;
+    var T = Math.max(0, Math.min(t, DUR));
+    drawBackground(T);
+    drawSnow(T, dt);
+
+    // Дед Мороз входит
+    var dmA = ramp(T, .3, 1.2);
+    ctx.save();
+    ctx.globalAlpha = dmA;
+    var dx = 360 - (1 - dmA)*160;
+    drawMoroz(dx, 1060, 1.05, T, T > 5.2);
+    ctx.restore();
+
+    // зеркальце
+    var mirA = ramp(T, 4.2, 5.2) * out(T, 17.5, 18.8);
+    var phA = ramp(T, 6.4, 7.6);
+    drawMirror(T, mirA, phA);
+
+    // имя над зеркальцем
+    if (childName){
+      var nA = ramp(T, 7.6, 8.4) * out(T, 16.8, 18);
+      if (nA > 0){
+        bigText(childName + '!', 880, 84, '#ffe9a8', nA, 620);
+        bigText('Так вот кто это!', 812, 40, '#fdf6e8', nA, 620);
+      }
+    }
+
+    // подписи сцен
+    bigText('Тук-тук-тук!', 220, 56, '#ffe9a8', out(T, 2.6, 3.4)*ramp(T, .3, 1));
+    bigText('Кто-то очень важный сегодня у меня в гостях...', 220, 38, '#fdf6e8', ramp(T, 2.8, 3.6)*out(T, 4.4, 5.2));
+    bigText('Сейчас посмотрю в волшебное зеркальце!', 250, 40, '#fdf6e8', ramp(T, 5.2, 6)*out(T, 6.6, 7.4));
+    bigText('Я всё про тебя знаю:', 240, 44, '#fdf6e8', ramp(T, 9.4, 10.2)*out(T, 11.6, 12.4));
+    bigText('ты — настоящая умница!', 292, 44, '#ffe9a8', ramp(T, 9.4, 10.2)*out(T, 11.6, 12.4));
+    bigText('Желаю в Новом году', 240, 42, '#fdf6e8', ramp(T, 12.6, 13.4)*out(T, 15, 15.8));
+    bigText('волшебства, весёлых дней', 290, 42, '#fdf6e8', ramp(T, 12.6, 13.4)*out(T, 15, 15.8));
+    bigText('и добрых друзей!', 340, 42, '#ffe9a8', ramp(T, 12.6, 13.4)*out(T, 15, 15.8));
+    bigText('Слушай мой сказ до конца...', 240, 38, '#c8d6ee', ramp(T, 15.6, 16.4)*out(T, 17.6, 18.4));
+
+    // финальная открытка
+    var finA = ramp(T, 18.6, 19.8);
+    drawFinal(T, finA);
+    if (finA > 0){
+      var fy = 780;
+      bigText('С Новым годом,', fy, 64, '#ffe9a8', finA);
+      bigText(childName ? childName + '!' : 'друг!', fy + 70, 76, '#ffffff', finA);
+      bigText('Пусть 2027 год принесёт чудеса!', fy + 180, 40, '#fdf6e8', ramp(T, 20.2, 21));
+      bigText('Твой Дед Мороз', fy + 250, 34, '#c8d6ee', ramp(T, 20.6, 21.4));
+    }
+
+    // голос
+    if (T > 1 && T < 3) speak('knock', 'Тук-тук-тук! Это Дед Мороз!');
+    if (T > 4.4 && T < 6) speak('mirror', 'Сейчас посмотрю в волшебное зеркальце!');
+    if (T > 8.2 && T < 10 && childName) speak('name', 'Ага! Так вот кто это! Это же ' + childName + '!');
+    if (T > 10.4 && T < 12.4) speak('kind', 'Я всё про тебя знаю: ты настоящая умница!');
+    if (T > 12.8 && T < 16) speak('wish', 'Желаю в Новом году волшебства, весёлых дней и добрых друзей!');
+    if (T > 20 && T < 23) speak('final', 'С Новым годом! Твой Дед Мороз.');
+
+    // прогресс
+    var pct = Math.round(T/DUR*100);
+    document.getElementById('barFill').style.width = pct + '%';
+    document.getElementById('progressText').textContent = pct < 100 ? 'Ролик идёт: ' + pct + '%' : 'Ролик готов!';
+
+    if (t >= DUR){
+      playing = false;
+      if (recorder && recorder.state === 'recording') recorder.stop();
+      try{ speechSynthesis.cancel(); }catch(e){}
+      document.getElementById('stSave').classList.add('on');
+      return;
+    }
+    rafId = requestAnimationFrame(frame);
+  }
+
+  function pickMime(){
+    if (typeof MediaRecorder === 'undefined') return null;
+    var list = ['video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+    for (var i = 0; i < list.length; i++){
+      try{ if (MediaRecorder.isTypeSupported(list[i])) return list[i]; }catch(e){}
+    }
+    return null;
+  }
+
+  function startShow(){
+    document.getElementById('setup').classList.add('hidden');
+    document.getElementById('player').classList.remove('hidden');
+    document.getElementById('stPlay').classList.add('on');
+    document.getElementById('stSave').classList.remove('on');
+    document.getElementById('save').disabled = true;
+    said = {};
+    frame.prev = null;
+    startT = performance.now();
+    playing = true;
+    if (blobUrl){ try{ URL.revokeObjectURL(blobUrl); }catch(e){} blobUrl = null; }
+    var mime = pickMime();
+    if (mime && cv.captureStream){
+      try{
+        var stream = cv.captureStream(30);
+        recorder = new MediaRecorder(stream, {mimeType: mime});
+        chunks = [];
+        recorder.ondataavailable = function(e){ if (e.data.size) chunks.push(e.data); };
+        recorder.onstop = function(){
+          var ext = mime.indexOf('mp4') > -1 ? 'mp4' : 'webm';
+          var blob = new Blob(chunks, {type: mime});
+          blobUrl = URL.createObjectURL(blob);
+          var btn = document.getElementById('save');
+          btn.disabled = false;
+          btn.dataset.ext = ext;
+        };
+        recorder.start();
+      }catch(e){ recorder = null; }
+    } else { recorder = null; }
+    cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(frame);
+  }
+
+  document.getElementById('make').addEventListener('click', function(){
+    var nm = document.getElementById('name').value.trim();
+    childName = nm;
+    if (!photoImg){
+      alert('Сначала выберите фото!');
+      return;
+    }
+    if (!nm){
+      alert('Впишите имя ребёнка — Дед Мороз должен знать, кого поздравляет!');
+      return;
+    }
+    startShow();
+  });
+
+  document.getElementById('replay').addEventListener('click', function(){ if (!playing) startShow(); });
+
+  document.getElementById('save').addEventListener('click', function(){
+    if (!blobUrl) return;
+    var ext = this.dataset.ext || 'webm';
+    var nm = (childName || 'rebenok').replace(/[^\wА-Яа-яЁё\- ]+/g, '').replace(/\s+/g, '-');
+    var a = document.createElement('a');
+    a.href = blobUrl;
+    a.download = 'pozdravlenie-' + nm + '.' + ext;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  });
+
+  document.getElementById('back').addEventListener('click', function(){
+    playing = false;
+    cancelAnimationFrame(rafId);
+    if (recorder && recorder.state === 'recording') recorder.stop();
+    try{ speechSynthesis.cancel(); }catch(e){}
+    document.getElementById('player').classList.add('hidden');
+    document.getElementById('setup').classList.remove('hidden');
+  });
+
+  document.getElementById('photo').addEventListener('change', function(){
+    var f = this.files && this.files[0];
+    if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function(){
+      var im = new Image();
+      im.onload = function(){
+        photoImg = im;
+        var pv = document.getElementById('preview');
+        pv.innerHTML = '';
+        var el = document.createElement('img');
+        el.src = rd.result;
+        pv.appendChild(el);
+      };
+      im.src = rd.result;
+    };
+    rd.readAsDataURL(f);
+  });
+})();
+</script>
+</body>
+</html>
