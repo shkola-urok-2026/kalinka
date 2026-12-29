@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Личная сказка — книга с фото ребёнка</title>
+<style>
+  :root{
+    --night:#16264a; --night2:#22355f; --frost:#eaf4ff; --gold:#f2c14e;
+    --gold2:#e0a32e; --red:#c0392b; --paper:#fdf6e9; --ink:#2c2a26;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  [hidden]{display:none !important}
+  body{font-family:"PT Sans", Arial, sans-serif; background:var(--night); color:var(--ink); min-height:100vh}
+  #setup{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px 14px;
+    background:radial-gradient(1200px 700px at 70% -10%, #2c4680 0%, var(--night) 60%)}
+  .setup-card{background:var(--paper); max-width:640px; width:100%; border-radius:18px; padding:26px 26px 30px;
+    box-shadow:0 18px 50px rgba(0,0,0,.45)}
+  .setup-card h1{font-family:Georgia, "Times New Roman", serif; font-size:30px; color:var(--night); line-height:1.2}
+  .setup-card .sub{color:#5a554a; margin:8px 0 20px; font-size:16px}
+  .field{margin-bottom:16px}
+  .field label{display:block; font-weight:bold; margin-bottom:6px; font-size:15px}
+  .field input[type=text], .field input[type=file]::file-selector-button{
+    font-family:inherit}
+  .field input[type=text]{width:100%; padding:11px 14px; border:2px solid #d8cfbd; border-radius:10px;
+    font-size:17px; background:#fff; color:var(--ink)}
+  .field input[type=text]:focus{border-color:var(--gold2); outline:2px solid rgba(224,163,46,.35)}
+  .chips{display:flex; gap:10px}
+  .chip{flex:1; padding:11px; border:2px solid #d8cfbd; border-radius:10px; background:#fff; font-size:16px;
+    cursor:pointer; font-family:inherit; transition:.2s}
+  .chip[aria-pressed="true"]{border-color:var(--gold2); background:#fdf1d7; font-weight:bold}
+  .drop{border:2px dashed #c8bda6; border-radius:12px; padding:14px; text-align:center; background:#fff; cursor:pointer}
+  .drop b{color:var(--red)}
+  .photo-preview{width:120px; height:120px; border-radius:50%; border:4px solid var(--gold);
+    object-fit:cover; margin:10px auto 2px; display:block; background:#dfe8f5}
+  .btn{display:inline-block; border:none; border-radius:12px; padding:14px 22px; font-size:17px; font-weight:bold;
+    cursor:pointer; font-family:inherit; transition:.2s}
+  .btn:focus-visible, .chip:focus-visible, .iconbtn:focus-visible{outline:3px solid var(--gold); outline-offset:2px}
+  .btn-gold{background:var(--gold); color:#3a2a05; width:100%}
+  .btn-gold:hover{background:var(--gold2)}
+  .btn-ghost{background:transparent; color:var(--frost); border:2px solid rgba(255,255,255,.5)}
+  .btn-ghost:hover{background:rgba(255,255,255,.12)}
+  .hint{font-size:14px; color:#7a7466; margin-top:14px; text-align:center}
+
+  #bookview{min-height:100vh; padding:18px 12px 30px; display:flex; flex-direction:column; align-items:center;
+    background:radial-gradient(1000px 600px at 50% -10%, #2c4680 0%, var(--night) 60%)}
+  .book-page{width:min(92vw, 680px); background:var(--paper); border-radius:14px; overflow:hidden;
+    box-shadow:0 16px 44px rgba(0,0,0,.5); display:flex; flex-direction:column; position:relative}
+  .page-scene{width:100%; aspect-ratio:5/2.9; background:linear-gradient(180deg,#cfe3f7 0%,#eaf4ff 100%); flex:none}
+  .page-scene svg{width:100%; height:100%; display:block}
+  .page-body{padding:18px 26px 22px; flex:1; display:flex; flex-direction:column}
+  .page-title{font-family:Georgia, serif; font-size:clamp(20px,4.5vw,27px); color:var(--red); margin-bottom:10px}
+  .page-text{font-family:Georgia, serif; font-size:clamp(16px,3.6vw,19.5px); line-height:1.5; color:var(--ink); flex:1}
+  .page-num{align-self:flex-end; font-size:13px; color:#8d8677; margin-top:12px}
+  .cover{background:linear-gradient(180deg,#1a2c55 0%,#31518f 100%); color:var(--frost)}
+  .cover .cover-inner{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:26px 22px; text-align:center; position:relative; z-index:1}
+  .cover .kicker{letter-spacing:.18em; font-size:13px; text-transform:uppercase; color:var(--gold); margin-bottom:14px}
+  .cover-photo{width:clamp(140px,34vw,200px); height:clamp(140px,34vw,200px)}
+  .cover-photo svg{width:100%; height:100%}
+  .cover h1{font-family:Georgia, serif; font-size:clamp(30px,7vw,46px); color:#fff; margin:16px 0 8px;
+    text-shadow:0 2px 10px rgba(0,0,0,.35)}
+  .cover .name-line{color:var(--gold); font-size:clamp(16px,3.4vw,20px)}
+  .cover .bottom{margin-top:20px; font-size:14px; color:rgba(234,244,255,.75)}
+  .snowdot{position:absolute; border-radius:50%; background:rgba(255,255,255,.75); top:-8px; pointer-events:none}
+  @media (prefers-reduced-motion: reduce){.snowdot{display:none}}
+  .final .page-body{align-items:center; text-align:center; justify-content:center}
+  .final .big{font-family:Georgia, serif; font-size:clamp(26px,6vw,38px); color:var(--night); margin:14px 0 10px}
+  .final .sign{font-size:15px; color:#6b6455; margin-top:14px}
+  .final-photo{width:clamp(110px,26vw,150px); height:clamp(110px,26vw,150px); margin-top:8px}
+  .final-photo svg{width:100%; height:100%}
+
+  .controls{width:min(92vw,680px); margin-top:16px; display:flex; gap:10px; align-items:center; justify-content:center;
+    flex-wrap:wrap}
+  .iconbtn{border:2px solid rgba(255,255,255,.5); background:rgba(255,255,255,.08); color:var(--frost);
+    border-radius:10px; padding:10px 16px; font-size:16px; cursor:pointer; font-family:inherit; transition:.2s}
+  .iconbtn:hover{background:rgba(255,255,255,.18)}
+  .iconbtn:disabled{opacity:.35; cursor:default}
+  .counter{color:var(--frost); font-size:15px; min-width:64px; text-align:center}
+  .toolbar{width:min(92vw,680px); margin-top:14px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap}
+  @media print{
+    body{background:#fff}
+    #setup,.controls,.toolbar,#printNote{display:none !important}
+    #bookview{display:block; padding:0; background:#fff}
+    .book-page{box-shadow:none; border-radius:0; width:100%; max-width:none; break-after:page; margin:0}
+    .page-scene{aspect-ratio:5/2.9}
+  }
+</style>
+</head>
+<body>
+
+<section id="setup">
+  <div class="setup-card">
+    <h1>Личная сказка на Новый год</h1>
+    <p class="sub">Загрузите фото ребёнка, впишите имя — и получите книгу, где герой сказки — именно он или она.</p>
+    <div class="field">
+      <label for="photo">Фото ребёнка</label>
+      <div class="drop" id="drop">
+        <input type="file" id="photo" accept="image/*" hidden>
+        <span>Нажмите, чтобы <b>выбрать фото</b> с телефона или компьютера</span>
+      </div>
+      <img id="preview" class="photo-preview" alt="" hidden>
+    </div>
+    <div class="field">
+      <label for="childName">Имя ребёнка</label>
+      <input type="text" id="childName" maxlength="30" placeholder="Например, Соня">
+    </div>
+    <div class="field">
+      <label>Герой сказки —</label>
+      <div class="chips">
+        <button type="button" class="chip" id="gM" aria-pressed="true">мальчик</button>
+        <button type="button" class="chip" id="gF" aria-pressed="false">девочка</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="fav">Что ребёнок любит больше всего <span style="font-weight:normal">(необязательно)</span></label>
+      <input type="text" id="fav" maxlength="40" placeholder="например: рисовать, собаки, ракеты">
+    </div>
+    <button class="btn btn-gold" id="createBtn">Создать книгу</button>
+    <p class="hint">Фото обрабатывается только на вашем устройстве и никуда не отправляется.</p>
+  </div>
+</section>
+
+<section id="bookview" hidden>
+  <div class="book-page" id="pageBox"></div>
+  <div class="controls">
+    <button class="iconbtn" id="prev">← Назад</button>
+    <span class="counter" id="counter">1 / 8</span>
+    <button class="iconbtn" id="next">Вперёд →</button>
+  </div>
+  <div class="toolbar">
+    <button class="iconbtn" id="savePage">⬇ Сохранить страницу (JPG)</button>
+    <button class="iconbtn" id="printBtn">🖨 Вся книга в PDF</button>
+    <button class="iconbtn" id="editBtn">✎ Изменить данные</button>
+  </div>
+</section>
+
+<script>
+"use strict";
+var photoData = null, gender = "m", cur = 0, total = 8;
+var $ = function(id){ return document.getElementById(id); };
+
+/* ---------- данные из формы ---------- */
+$("drop").addEventListener("click", function(){ $("photo").click(); });
+$("photo").addEventListener("change", function(e){
+  var f = e.target.files[0]; if(!f) return;
+  var r = new FileReader();
+  r.onload = function(){ photoData = r.result; var p = $("preview"); p.src = photoData; p.hidden = false; };
+  r.readAsDataURL(f);
+});
+$("gM").addEventListener("click", function(){ setG("m"); });
+$("gF").addEventListener("click", function(){ setG("f"); });
+function setG(g){
+  gender = g;
+  $("gM").setAttribute("aria-pressed", g === "m");
+  $("gF").setAttribute("aria-pressed", g === "f");
+}
+$("editBtn").addEventListener("click", function(){
+  $("bookview").hidden = true; $("setup").hidden = false;
+  window.scrollTo(0, 0);
+});
+
+/* ---------- склонения ---------- */
+function suffix(txt){
+  return txt
+    .replace(/\(([^()\/]+)\/([^()\/]+)\)/g, gender === "m" ? "$1" : "$2")
+    .replace(/\(ся\/ась\)/g, gender === "m" ? "ся" : "ась")
+    .replace(/\(ой\/ая\)/g, gender === "m" ? "ой" : "ая")
+    .replace(/\(й\/иня\)/g, gender === "m" ? "й" : "иня")
+    .replace(/\(а\)/g, gender === "f" ? "а" : "")
+    .replace(/\(я\)/g, gender === "f" ? "я" : "");
+}
+function apply(txt){
+  var name = ($("childName").value || "Друг").trim();
+  var fav  = ($("fav").value || "чудеса").trim();
+  return suffix(txt).replace(/NAME/g, name).replace(/FAV/g, fav);
+}
+
+/* ---------- сцены (SVG) ---------- */
+function SNOW(n){
+  var s = "";
+  for(var i = 0; i < n; i++){
+    var x = (i * 97 % 400), y = (i * 53 % 240), r = 1.5 + (i % 3);
+    s += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#ffffff" opacity="' + (0.4 + (i % 4) * 0.15) + '"/>';
+  }
+  return s;
+}
+function FIR(x, y, s, col){
+  return '<path d="M' + x + ' ' + (y - 60*s) + ' L' + (x - 28*s) + ' ' + y + ' L' + (x + 28*s) + ' ' + y + ' Z M'
+    + x + ' ' + (y - 90*s) + ' L' + (x - 22*s) + ' ' + (y - 34*s) + ' L' + (x + 22*s) + ' ' + (y - 34*s) + ' Z M'
+    + x + ' ' + (y - 115*s) + ' L' + (x - 16*s) + ' ' + (y - 68*s) + ' L' + (x + 16*s) + ' ' + (y - 68*s) + ' Z" fill="' + col + '"/>';
+}
+function MOON(x, y, r){
+  return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#f7ead0"/>'
+    + '<circle cx="' + (x + r*0.5) + '" cy="' + (y - r*0.3) + '" r="' + r + '" fill="#dfe9f7"/>';
+}
+var scenes = {
+  cover: function(){
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">'
+      + MOON(340, 40, 26)
+      + '<path d="M0 200 Q100 175 200 195 T400 190 L400 240 L0 240 Z" fill="#2c4680"/>'
+      + FIR(40, 205, 0.9, "#1d3a6b") + FIR(360, 210, 1.1, "#1d3a6b")
+      + '<path d="M200 90 L206 108 L225 108 L210 120 L215 139 L200 128 L185 139 L190 120 L175 108 L194 108 Z" fill="#f2c14e"/>'
+      + SNOW(26) + '</svg>';
+  },
+  p1: function(){
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232">'
+      + '<rect width="400" height="232" fill="#fdf6e9"/>'
+      + '<rect x="0" y="176" width="400" height="56" fill="#cfe3f7"/>'
+      + '<rect x="0" y="176" width="400" height="8" fill="#b9d4ef"/>'
+      + FIR(60, 176, 0.85, "#3f7d52") + FIR(340, 176, 0.7, "#3f7d52")
+      + '<g transform="translate(200 108) rotate(-6)">'
+      + '<rect x="-56" y="-38" width="112" height="76" rx="6" fill="#ffffff" stroke="#e0a32e" stroke-width="4"/>'
+      + '<path d="M-56 -38 L0 6 L56 -38" fill="none" stroke="#e0a32e" stroke-width="4"/>'
+      + '<circle cx="34" cy="-26" r="9" fill="#c0392b"/>'
+      + '</g>'
+      + SNOW(14) + '</svg>';
+  },
+  p2: function(){
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232">'
+      + '<rect width="400" height="232" fill="#1a2c55"/>'
+      + MOON(56, 44, 22)
+      + '<path d="M0 190 Q120 168 240 186 T400 180 L400 232 L0 232 Z" fill="#e9f2fb"/>'
+      + '<path d="M150 170 L172 170 L172 152 L196 146 L196 138 L214 142 L226 136 L232 146 L228 158 L216 158 L216 170 L252 170" fill="#8a5a2b" stroke="#6b4420" stroke-width="3"/>'
+      + '<path d="M120 172 L260 172 L250 188 L130 188 Z" fill="#c0392b"/>'
+      + '<rect x="128" y="152" width="60" height="22" rx="8" fill="#f2c14e"/>'
+      + '<path d="M262 158 q14 -10 26 -2 q-10 4 -12 12 q-8 -2 -14 -10" fill="#8a5a2b"/>'
+      + SNOW(22) + '</svg>';
+  },
+  p3: function(){
+    var img = photoData
+      ? '<image href="' + photoData + '" x="-140" y="-190" width="280" height="380" preserveAspectRatio="xMidYMid slice" clip-path="url(#mclip)"/>'
+      : '<g clip-path="url(#mclip)"><rect x="-140" y="-190" width="280" height="380" fill="#cdd9ea"/>'
+        + '<circle cx="0" cy="-18" r="46" fill="#7f8ea6"/><path d="M-92 178 q92 -110 184 0 Z" fill="#7f8ea6"/></g>';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232">'
+      + '<defs><clipPath id="mclip"><circle cx="200" cy="106" r="76"/></clipPath></defs>'
+      + '<rect width="400" height="232" fill="#22355f"/>'
+      + '<circle cx="200" cy="106" r="86" fill="#f2c14e"/>'
+      + '<circle cx="200" cy="106" r="78" fill="#fff8e6"/>'
+      + '<g transform="translate(200 106)">' + img + '</g>'
+      + '<g fill="#fff"><path d="M84 40 l5 12 12 5 -12 5 -5 12 -5 -12 -12 -5 12 -5 Z"/>'
+      + '<path d="M318 160 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4 Z"/>'
+      + '<path d="M312 44 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z"/></g>'
+      + '<rect x="0" y="210" width="400" height="22" fill="#1a2c55"/>' + SNOW(12) + '</svg>';
+  },
+  p4: function(){
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232">'
+      + '<rect width="400" height="232" fill="#3b5787"/>'
+      + '<path d="M20 60 q80 -30 160 0 t200 -10" stroke="#cfe3f7" stroke-width="6" fill="none" opacity=".5"/>'
+      + '<path d="M0 110 q100 -34 190 -4 t210 -16" stroke="#cfe3f7" stroke-width="5" fill="none" opacity=".65"/>'
+      + '<path d="M0 160 q110 -36 200 -6 t200 -18" stroke="#eaf4ff" stroke-width="4" fill="none" opacity=".8"/>'
+      + '<path d="M0 210 q110 -30 210 0 t190 -14" stroke="#eaf4ff" stroke-width="4" fill="none"/>'
+      + SNOW(34) + '</svg>';
+  },
+  p5: function(){
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232">'
+      + '<rect width="400" height="232" fill="#16264a"/>'
+      + MOON(58, 40, 18)
+      + '<g transform="translate(200 40)">'
+      + '<path d="M0 -26 L8 -8 L28 -8 L12 4 L18 24 L0 12 L-18 24 L-12 4 L-28 -8 L-8 -8 Z" fill="#f2c14e"/>'
+      + '<g stroke="#f2c14e" stroke-width="3" opacity=".65">'
+      + '<line x1="-46" y1="0" x2="-30" y2="0"/><line x1="30" y1="0" x2="46" y2="0"/>'
+      + '<line x1="-30" y1="-22" x2="-20" y2="-13"/><line x1="20" y1="-13" x2="30" y2="-22"/>'
+      + '<line x1="-30" y1="22" x2="-20" y2="13"/><line x1="20" y1="13" x2="30" y2="22"/></g></g>'
+      + '<path d="M200 232 L200 96" stroke="#4a3a28" stroke-width="8"/>'
+      + FIR(200, 226, 1.5, "#2c6247")
+      + '<path d="M0 226 Q100 214 200 222 T400 216 L400 232 L0 232 Z" fill="#e9f2fb"/>'
+      + SNOW(18) + '</svg>';
+  },
+  p6: function(){
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232">'
+      + '<rect width="400" height="232" fill="#22355f"/>'
+      + '<g fill="#f2c14e"><path d="M60 36 l5 13 13 5 -13 5 -5 13 -5 -13 -13 -5 13 -5 Z"/>'
+      + '<path d="M330 30 l4 11 11 4 -11 4 -4 11 -4 -11 -11 -4 11 -4 Z"/>'
+      + '<path d="M300 130 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3 Z"/></g>'
+      + '<circle cx="120" cy="90" r="6" fill="#e8734a"/><circle cx="280" cy="70" r="6" fill="#7ec8e3"/>'
+      + '<circle cx="200" cy="44" r="6" fill="#f2c14e"/>'
+      + FIR(120, 214, 1.1, "#2c6247") + FIR(280, 214, 1.1, "#2c6247")
+      + '<rect x="150" y="150" width="34" height="30" rx="4" fill="#c0392b"/>'
+      + '<rect x="147" y="158" width="40" height="8" fill="#f2c14e"/>'
+      + '<path d="M260 214 q-6 -40 14 -58 q18 22 12 58 Z" fill="#8a5a2b"/>'
+      + '<path d="M0 214 Q100 204 200 210 T400 206 L400 232 L0 232 Z" fill="#e9f2fb"/>'
+      + SNOW(16) + '</svg>';
+  },
+  p7: function(){
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232">'
+      + '<rect width="400" height="232" fill="#fdf6e9"/>'
+      + '<g transform="translate(200 104)">'
+      + '<rect x="-70" y="-30" width="140" height="90" rx="8" fill="#c0392b"/>'
+      + '<rect x="-12" y="-30" width="24" height="90" fill="#f2c14e"/>'
+      + '<rect x="-70" y="2" width="140" height="18" fill="#f2c14e"/>'
+      + '<circle cx="0" cy="-38" r="18" fill="#f2c14e"/><circle cx="0" cy="-38" r="10" fill="#c0392b"/>'
+      + '</g>'
+      + '<g fill="#f2c14e"><path d="M70 40 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4 Z"/>'
+      + '<path d="M330 170 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4 Z"/></g>'
+      + SNOW(10) + '</svg>';
+  }
+};
+function sceneFor(key, w, h){
+  var s = scenes[key]();
+  return s.replace('<svg ', '<svg width="' + w + '" height="' + h + '" ');
+}
+
+/* ---------- тексты страниц ---------- */
+var pages = [
+  { title: "Таинственный конверт",
+    text: "Однажды декабрьским вечером NAME наш(ёл/ла) под ёлкой конверт с серебряной печатью. «Здравствуй, NAME! — писала Снегурочка. — Волшебная звезда на самой высокой ели Ледяного леса погасла, и Новый год не может наступить. Все говорят, что герой, который нам нужен, — это ты!»",
+    scene: "p1", photo: false },
+  { title: "Сани у окна",
+    text: "Не успел(а) NAME дочитать письмо, как за окном звеньнули колокольчики: во дворе стояли сани, запряжённые северным оленем. «Скорее садись! — позвала Снегурочка. — Пока звезда не зажглась, часы будут стоять на месте. А до полуночи — бежать далеко!»",
+    scene: "p2", photo: false },
+  { title: "Волшебное зеркальце",
+    text: "В санях лежало волшебное зеркальце: оно показывает только того, кто верит в чудеса. NAME взглянул(а) — и увидел(а) в нём настоящего героя сказки. «Это ты, — улыбнул(ся/ась) Дед Мороз. — Каждая настоящая сказка начинается с героя, который в неё верит.»",
+    scene: "p3", photo: true },
+  { title: "Снежная буря",
+    text: "В Ледяном лесу дорогу перегородила снежная буря: «Пропущу только того, кто назовёт самое тёплое чудо зимы!» NAME не растерял(ся/ась) и вспомнил(а) самое любимое: FAV. «Вот оно — самое тёплое чудо!» И буря расступилась, расчищая путь.",
+    scene: "p4", photo: false },
+  { title: "Звезда",
+    text: "На вершине самой высокой ели висела погасшая звезда. «Она зажигается от добрых сердец, — сказал Дед Мороз. — Подумай о тех, кого любишь». NAME закрыл(а) глаза и вспомнил(а) маму и папу, друзей и тех, кто ждёт дома. И в тот же миг звезда вспыхнула — ярче тысячи фонариков!",
+    scene: "p5", photo: false },
+  { title: "Праздник",
+    text: "А потом наступил Новый год! В Ледяном лесу засверкали гирлянды, заяц-барабанщик забил в барабан, и все закружились в хороводе. Дед Мороз поднял руку: «Молодец, NAME! Ты — настоящий герой этой зимней сказки. Пусть твоя звезда светит весь год!»",
+    scene: "p6", photo: false }
+];
+var finalText = "Пусть в новом году исполнится всё, о чём ты мечтал(а), — и пусть новые сказки ждут тебя на каждой странице. С любовью, твои самые близкие.";
+
+/* ---------- сборка страниц на экране ---------- */
+function personSVG(size){
+  var src = photoData
+    ? '<image href="' + photoData + '" x="-100" y="-135" width="200" height="270" preserveAspectRatio="xMidYMid slice" clip-path="url(#pclip)"/>'
+    : '<g clip-path="url(#pclip)"><rect x="-100" y="-135" width="200" height="270" fill="#cdd9ea"/>'
+      + '<circle cx="0" cy="-12" r="34" fill="#7f8ea6"/><path d="M-66 128 q66 -84 132 0 Z" fill="#7f8ea6"/></g>';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -135 200 270">'
+    + '<defs><clipPath id="pclip"><circle cx="0" cy="0" r="92"/></clipPath></defs>'
+    + '<circle cx="0" cy="0" r="98" fill="#f2c14e"/><circle cx="0" cy="0" r="92" fill="#fff8e6"/>'
+    + '<g transform="translate(0 0)">' + src + '</g></svg>';
+}
+function coverHTML(){
+  return '<div class="cover" style="min-height:100%">'
+    + '<div class="cover-inner">'
+    + '<div class="kicker">Личная сказка на Новый год</div>'
+    + '<div class="cover-photo">' + personSVG() + '</div>'
+    + '<h1 id="coverTitle">Звезда героя</h1>'
+    + '<div class="name-line" id="coverName"></div>'
+    + '<div class="bottom">Сказка, где главный герой — ты</div>'
+    + '</div></div>';
+}
+function storyHTML(i){
+  var p = pages[i - 1];
+  return '<div class="page-scene" id="sceneBox">' + scenes[p.scene]() + '</div>'
+    + '<div class="page-body"><div class="page-title">' + p.title + '</div>'
+    + '<div class="page-text">' + apply(p.text) + '</div>'
+    + '<div class="page-num">— ' + i + ' —</div></div>';
+}
+function finalHTML(){
+  return '<div class="page-scene">' + scenes.p7() + '</div>'
+    + '<div class="page-body final"><div class="big">С Новым годом!</div>'
+    + '<div class="page-text">' + apply(finalText) + '</div>'
+    + '<div class="final-photo" id="finalPhoto"></div></div>';
+}
+function showPage(i){
+  cur = i;
+  var box = $("pageBox");
+  if(i === 0){
+    box.innerHTML = coverHTML();
+    $("coverTitle").textContent = (($("childName").value || "Звезда героя").trim());
+    $("coverName").textContent = suffix("Геро(й/иня) этой зимней сказки");
+    if(photoData) startSnow(box);
+  } else if(i === total - 1){
+    box.innerHTML = finalHTML();
+    $("finalPhoto").innerHTML = personSVG();
+  } else {
+    box.innerHTML = storyHTML(i);
+  }
+  box.classList.remove("pageflip"); void box.offsetWidth; box.classList.add("pageflip");
+  $("counter").textContent = (cur + 1) + " / " + total;
+  $("prev").disabled = (cur === 0);
+  $("next").disabled = (cur === total - 1);
+}
+function startSnow(box){
+  var old = box.querySelectorAll(".snowdot");
+  for(var k = 0; k < old.length; k++) old[k].remove();
+  if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for(var i = 0; i < 18; i++){
+    var d = document.createElement("i");
+    d.className = "snowdot";
+    var sz = 3 + Math.random() * 5;
+    d.style.cssText = "left:" + (Math.random() * 100) + "%;width:" + sz + "px;height:" + sz + "px;"
+      + "animation:snowfall " + (6 + Math.random() * 7) + "s linear " + (Math.random() * 6) + "s infinite";
+    box.appendChild(d);
+  }
+}
+var styleSheet = document.createElement("style");
+styleSheet.textContent = "@keyframes snowfall{to{transform:translateY(110vh);}}";
+document.head.appendChild(styleSheet);
+
+/* ---------- навигация ---------- */
+$("prev").addEventListener("click", function(){ if(cur > 0) showPage(cur - 1); });
+$("next").addEventListener("click", function(){ if(cur < total - 1) showPage(cur + 1); });
+
+/* ---------- создание книги ---------- */
+$("createBtn").addEventListener("click", function(){
+  $("setup").hidden = true; $("bookview").hidden = false;
+  window.scrollTo(0, 0);
+  showPage(0);
+});
+
+/* ---------- скачивание страницы в JPG ---------- */
+function wrapText(ctx, text, x, y, maxW, lineH){
+  var words = text.split(" "), line = "", yy = y;
+  for(var i = 0; i < words.length; i++){
+    var test = line ? line + " " + words[i] : words[i];
+    if(ctx.measureText(test).width > maxW && line){ ctx.fillText(line, x, yy); line = words[i]; yy += lineH; }
+    else line = test;
+  }
+  if(line) ctx.fillText(line, x, yy);
+  return yy;
+}
+function loadSVG(s){
+  return new Promise(function(res){
+    var b = new Blob([s], {type: "image/svg+xml;charset=utf-8"});
+    var url = URL.createObjectURL(b);
+    var im = new Image();
+    im.onload = function(){ URL.revokeObjectURL(url); res(im); };
+    im.onerror = function(){ URL.revokeObjectURL(url); res(null); };
+    im.src = url;
+  });
+}
+function drawPhotoCircle(ctx, cx, cy, r){
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, r + 10, 0, 7); ctx.fillStyle = "#f2c14e"; ctx.fill();
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fillStyle = "#fff8e6"; ctx.fill();
+  ctx.clip();
+  if(photoData){
+    var im = new Image();
+    im.src = photoData;
+    try{
+      var s = Math.max((r * 2) / im.width, (r * 2) / im.height) || 1;
+      ctx.drawImage(im, cx - im.width * s / 2, cy - im.height * s / 2, im.width * s, im.height * s);
+    }catch(e){ drawSilhouette(ctx, cx, cy, r); }
+  } else drawSilhouette(ctx, cx, cy, r);
+  ctx.restore();
+}
+function drawSilhouette(ctx, cx, cy, r){
+  ctx.fillStyle = "#7f8ea6";
+  ctx.beginPath(); ctx.arc(cx, cy - r * 0.15, r * 0.38, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(cx, cy + r * 1.2, r * 0.75, Math.PI, 0); ctx.fill();
+}
+function snowOnCanvas(ctx, n, w, h){
+  ctx.fillStyle = "rgba(255,255,255,.8)";
+  for(var i = 0; i < n; i++){
+    ctx.beginPath();
+    ctx.arc((i * 97 % w), (i * 53 % h), 1.5 + (i % 3), 0, 7);
+    ctx.fill();
+  }
+}
+$("savePage").addEventListener("click", function(){
+  var c = document.createElement("canvas");
+  c.width = 1200; c.height = 1600;
+  var ctx = c.getContext("2d");
+  var name = ($("childName").value || "Друг").trim();
+  if(cur === 0){
+    var gr = ctx.createLinearGradient(0, 0, 0, 1600);
+    gr.addColorStop(0, "#1a2c55"); gr.addColorStop(1, "#31518f");
+    ctx.fillStyle = gr; ctx.fillRect(0, 0, 1200, 1600);
+    loadSVG(sceneFor("cover", 1200, 560)).then(function(im){
+      if(im) ctx.drawImage(im, 0, 1040, 1200, 560);
+      snowOnCanvas(ctx, 60, 1200, 1600);
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#f2c14e"; ctx.font = "bold 34px 'PT Sans', Arial";
+      ctx.fillText("ЛИЧНАЯ СКАЗКА НА НОВЫЙ ГОД", 600, 120);
+      drawPhotoCircle(ctx, 600, 470, 190);
+      ctx.fillStyle = "#ffffff"; ctx.font = "bold 96px Georgia, serif";
+      var yy = wrapText(ctx, name, 600, 860, 1040, 104);
+      ctx.fillStyle = "rgba(234,244,255,.85)"; ctx.font = "34px 'PT Sans', Arial";
+      ctx.fillText(suffix("Геро(й/иня) этой зимней сказки"), 600, yy + 80);
+      var a = document.createElement("a");
+      a.download = "kniga-stranitsa-1.jpg";
+      a.href = c.toDataURL("image/jpeg", 0.92); a.click();
+    });
+  } else {
+    ctx.fillStyle = "#fdf6e9"; ctx.fillRect(0, 0, 1200, 1600);
+    var p = (cur === total - 1) ? null : pages[cur - 1];
+    var key = (cur === total - 1) ? "p7" : p.scene;
+    loadSVG(sceneFor(key, 1200, 696)).then(function(im){
+      if(im) ctx.drawImage(im, 0, 0, 1200, 696);
+      ctx.fillStyle = "rgba(44,42,38,.8)"; ctx.font = "bold 30px 'PT Sans', Arial";
+      ctx.fillText((cur === total - 1) ? "ПОСВЯЩЕНИЕ" : p.title.toUpperCase(), 90, 790);
+      ctx.fillStyle = "#2c2a26"; ctx.font = "38px Georgia, serif";
+      var body = (cur === total - 1)
+        ? "С Новым годом, " + name + "! " + apply(finalText)
+        : apply(p.text);
+      var yy = wrapText(ctx, body, 90, 850, 1020, 56);
+      if(cur === total - 1) drawPhotoCircle(ctx, 600, Math.min(yy + 220, 1440), 130);
+      ctx.fillStyle = "#8d8677"; ctx.font = "26px 'PT Sans', Arial";
+      ctx.fillText("— " + (cur + 1) + " —", 1110, 1540);
+      var a = document.createElement("a");
+      a.download = "kniga-stranitsa-" + (cur + 1) + ".jpg";
+      a.href = c.toDataURL("image/jpeg", 0.92); a.click();
+    });
+  }
+});
+
+/* ---------- печать всей книги ---------- */
+$("printBtn").addEventListener("click", function(){
+  var save = showPage;
+  var build = function(){
+    var wrap = document.createElement("div");
+    wrap.id = "printWrap";
+    for(var i = 0; i < total; i++){
+      var d = document.createElement("div");
+      d.className = "book-page";
+      if(i === 0){ d.innerHTML = coverHTML();
+        d.querySelector("#coverTitle").textContent = (($("childName").value || "Звезда героя").trim());
+        d.querySelector("#coverName").textContent = suffix("Геро(й/иня) этой зимней сказки");
+      } else if(i === total - 1){ d.innerHTML = finalHTML(); d.querySelector(".final-photo").innerHTML = personSVG(); }
+      else d.innerHTML = storyHTML(i);
+      wrap.appendChild(d);
+    }
+    document.body.appendChild(wrap);
+  };
+  build();
+  window.print();
+  setTimeout(function(){ var w = $("printWrap"); if(w) w.remove(); }, 1200);
+});
+
+/* инициализация: показываем форму */
+$("setup").hidden = false;
+</script>
+</body>
+</html>
